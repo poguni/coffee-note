@@ -1,8 +1,11 @@
-import { Link } from 'react-router'
+import { Link, Outlet } from 'react-router'
+import { RecordCard } from '../../components/RecordCard/RecordCard'
 import { HeroIllustration } from '../../components/Illustration/HeroIllustration'
 import { Icon } from '../../components/icons/Icon'
 import ui from '../../components/ui.module.css'
 import { useTheme } from '../../theme/ThemeContext'
+import type { Theme } from '../../theme/themes'
+import { useRecentRecords } from '../record/api'
 import styles from './HomePage.module.css'
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
@@ -81,11 +84,54 @@ function Hero() {
   )
 }
 
-/** 홈 (M0: 인사 영역과 빈 기록 안내. 요약·지도·최근 기록은 M1~M4에서 채웁니다) */
+const RECENT_TITLE: Record<Theme, string> = {
+  roastery: '최근 기록',
+  lab: '최근 샘플',
+  kissaten: '최근 승차권',
+}
+
+/** 최근 기록 카드 목록 (구현 계획 1-7) */
+function RecentRecords() {
+  const { theme } = useTheme()
+  const { data, isPending, isError } = useRecentRecords()
+  if (isPending) return <p role="status">기록을 불러오는 중…</p>
+  if (isError)
+    return (
+      <p className={ui.alert} role="alert">
+        기록을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.
+      </p>
+    )
+  if (data.length === 0) return <EmptyState />
+  return (
+    <section className={styles.recent} aria-labelledby="recent-title">
+      <h2 id="recent-title" className={styles.recentTitle}>
+        {RECENT_TITLE[theme]}
+      </h2>
+      <ul className={styles.cards}>
+        {data.map((r) => (
+          <li key={r.id}>
+            <RecordCard record={r} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** 홈: 인사 영역과 최근 기록. 요약 4칸·지도는 M3·M4에서 더합니다. 빠른 기록(/new)은 이 화면 위에 열립니다 */
 export function HomePage() {
   return (
     <>
       <Hero />
+      <RecentRecords />
+      <Outlet />
+    </>
+  )
+}
+
+function EmptyState() {
+  return (
+    <>
       <section className={`${ui.panel} ${styles.empty}`} aria-labelledby="empty-title">
         <h2 id="empty-title" className={styles.emptyTitle}>
           아직 기록한 커피가 없어요

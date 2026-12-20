@@ -3,7 +3,9 @@ import { GuestOnly, RequireAuth } from '../features/auth/guards'
 import { LoginPage } from '../features/auth/LoginPage'
 import { ResetPasswordPage } from '../features/auth/ResetPasswordPage'
 import { UpdatePasswordPage } from '../features/auth/UpdatePasswordPage'
+import { DrinkPage } from '../features/drink/DrinkPage'
 import { HomePage } from '../features/home/HomePage'
+import { EditRecordDialog, NewRecordDialog } from '../features/record/RecordDialogs'
 import { AppLayout } from './layouts/AppLayout'
 import { NotFoundPage } from './NotFoundPage'
 import { PlannedPage } from './PlannedPage'
@@ -29,7 +31,17 @@ export const routes = [
       {
         element: <AppLayout />,
         children: [
-          { path: '/', element: <HomePage /> },
+          {
+            path: '/',
+            element: <HomePage />,
+            // 빠른 기록: 홈 위에 대화상자로 (모바일 전체 화면, 데스크톱 모달)
+            children: [{ path: 'new', element: <NewRecordDialog /> }],
+          },
+          {
+            path: '/drinks/:id',
+            element: <DrinkPage />,
+            children: [{ path: 'edit', element: <EditRecordDialog /> }],
+          },
           {
             path: '/settings',
             lazy: () =>
@@ -37,7 +49,6 @@ export const routes = [
                 Component: m.SettingsPage,
               })),
           },
-          { path: '/new', element: <PlannedPage title="빠른 기록" milestone="M1" /> },
           { path: '/map', element: <PlannedPage title="한일 지도" milestone="M3" /> },
           { path: '/glossary', element: <PlannedPage title="용어 사전" milestone="M2" /> },
           { path: '/taste', element: <PlannedPage title="내 취향" milestone="M4" /> },

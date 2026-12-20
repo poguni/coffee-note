@@ -23,7 +23,7 @@
   --cn-rating-off: transparent;
   --cn-kr: #f07a63; /* 어두운 바탕 위 한국 */
   --cn-jp: #7fb3a3; /* 어두운 바탕 위 일본 */
-  --cn-kr-paper: #b8452f; /* 종이 위 한국 */
+  --cn-kr-paper: #a93f2b; /* 종이 위 한국 (시안 #B8452F는 종이 위 대비 4.25:1이라 4.87:1로 진하게) */
   --cn-jp-paper: #2f6b5a; /* 종이 위 일본 */
   --cn-help-bg: #f1e4cc;
   --cn-help-ink: #2a1e17;

@@ -1,13 +1,47 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react'
+import { RecordCard } from '../../components/RecordCard/RecordCard'
+import type { DrinkRecord } from '../record/types'
 import { loadThemeFonts } from '../../theme/fonts'
 import { useTheme } from '../../theme/ThemeContext'
 import { THEMES, THEME_INFO, type Theme } from '../../theme/themes'
 import styles from './SettingsPage.module.css'
 
+/** 미리보기용 기록 (DESIGN.md 10장: 실제 기록 카드로 보여 줌) */
+const SAMPLE: DrinkRecord = {
+  id: 'sample',
+  seq: 42,
+  name: '에티오피아 구지',
+  drinkType: 'black',
+  brewMethod: 'pour_over',
+  temperature: 'hot',
+  stars: 4.5,
+  note: null,
+  flavorTags: ['꽃 · 자스민', '시트러스 · 레몬'],
+  intensity: { aroma: 4, acidity: 4, sweetness: 3, bitterness: 1, body: 2, finish: 3 },
+  visitId: 'sample',
+  visitedAt: '2026-12-14',
+  isDetailed: true,
+  cafe: {
+    id: 'sample',
+    name: '모노 로스터스',
+    name_alias: null,
+    country: 'KR',
+    city: '서울',
+    district: '성수',
+    city_en: 'SEOUL',
+    address: null,
+    provider: 'manual',
+    provider_place_id: null,
+    lat: 37.54,
+    lng: 127.05,
+  },
+  photos: [],
+  cover: null,
+}
+
 /**
  * 테마 선택 (DESIGN.md 10장). 카드마다 data-theme을 붙여 그 테마의 토큰으로 미리 보여 줍니다.
  * 고르는 즉시 화면 전체에 적용되고(새로 고침 없음) 계정에 저장됩니다(SettingsSync).
- * 실제 기록 카드 미리보기는 M1(기록 카드)에서 이 자리에 넣습니다.
  */
 export function ThemePicker() {
   const { theme, setTheme } = useTheme()
@@ -51,11 +85,7 @@ export function ThemePicker() {
               {t === 'roastery' && <span className={styles.themeDefault}>기본</span>}
             </span>
             <span className={styles.themeDesc}>{info.description}</span>
-            <span className={styles.swatches} aria-hidden="true">
-              <span className={styles.swatchKr}>서울</span>
-              <span className={styles.swatchJp}>교토</span>
-              <span className={styles.swatchBtn}>빠른 기록</span>
-            </span>
+            <RecordCard record={SAMPLE} theme={t} preview />
             {selected && <span className={styles.themeChecked}>사용 중</span>}
           </button>
         )

@@ -1,0 +1,207 @@
+.card {
+  --country: var(--cn-kr);
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  text-align: left;
+  text-decoration: none;
+  color: var(--cn-ink);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.card[data-country='jp'] {
+  --country: var(--cn-jp);
+}
+a.card:hover,
+a.card:focus-visible {
+  box-shadow: var(--cn-shadow-selected);
+  transform: translate(-3px, -3px);
+}
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.titleRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.cafe {
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.3;
+}
+.drink {
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* 보완 필요 배지 (DESIGN.md 6.7): 강조색 바탕 + 밝은 글자, 작은 알약 */
+.quick {
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.6;
+  padding: 0 8px;
+  border-radius: var(--cn-radius-pill);
+  background: var(--cn-accent);
+  color: var(--cn-on-accent);
+  white-space: nowrap;
+}
+
+/* ───── A: 원두 라벨 ───── */
+.card[data-variant='roastery'] {
+  background: var(--cn-surface);
+  border: var(--cn-border) solid var(--cn-ink);
+  border-radius: var(--cn-radius-md);
+  overflow: hidden;
+}
+.band {
+  width: 14px;
+  flex-shrink: 0;
+  background: var(--country);
+}
+.card[data-variant='roastery'] .main {
+  padding: 14px 16px;
+}
+.card[data-variant='roastery'] .cafe {
+  font-family: var(--cn-font-display);
+  font-size: 18px;
+}
+.card[data-variant='roastery'] .quick {
+  background: var(--cn-kr);
+  color: var(--cn-surface-2);
+}
+.metaRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--cn-ink-muted);
+}
+.dateStamp {
+  border: 1.5px solid var(--cn-ink-muted);
+  border-radius: 4px;
+  padding: 0 6px;
+  transform: rotate(-3deg);
+}
+.bottomRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tag {
+  font-size: 12px;
+  background: var(--cn-chip);
+  border-radius: var(--cn-radius-pill);
+  padding: 1px 10px;
+}
+
+/* ───── B: 시료 카드 ───── */
+.card[data-variant='lab'] {
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--cn-surface);
+  border: var(--cn-border) solid var(--cn-ink);
+}
+.radar {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+}
+.radarFrame {
+  fill: none;
+  stroke: var(--cn-line);
+}
+.radarShape {
+  fill: color-mix(in srgb, var(--cn-accent) 33%, transparent);
+  stroke: var(--cn-accent);
+  stroke-width: 2;
+}
+.meta {
+  font-family: var(--cn-font-accent);
+  font-size: 11px;
+  color: var(--cn-ink-muted);
+}
+.card[data-variant='lab'] .quick {
+  border-radius: 0;
+  font-family: var(--cn-font-accent);
+}
+
+/* ───── C: 기차표 ───── */
+.card[data-variant='kissaten'] {
+  background: var(--cn-surface-paper);
+  color: var(--cn-paper-ink);
+  border-radius: var(--cn-radius-md);
+  --country: var(--cn-kr-paper);
+}
+.card[data-variant='kissaten'][data-country='jp'] {
+  --country: var(--cn-jp-paper);
+}
+.card[data-variant='kissaten'] .main {
+  padding: 12px 16px;
+  gap: 2px;
+}
+.route {
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: color-mix(in srgb, var(--cn-paper-ink) 75%, var(--cn-surface-paper));
+}
+.card[data-variant='kissaten'] .cafe {
+  font-family: var(--cn-font-display);
+  font-weight: 800;
+  font-size: 18px;
+}
+.card[data-variant='kissaten'] .drink {
+  font-size: 13px;
+}
+.card[data-variant='kissaten'] .quick {
+  background: var(--cn-paper-ink);
+  color: var(--cn-surface-paper);
+}
+.perforation {
+  width: 0;
+  border-left: 2px dashed color-mix(in srgb, var(--cn-paper-ink) 35%, var(--cn-surface-paper));
+  margin: 8px 0;
+}
+.stub {
+  --stamp-ink: var(--country);
+  width: 78px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.notchTop,
+.notchBottom {
+  position: absolute;
+  right: 70px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--cn-bg);
+}
+.notchTop {
+  top: -8px;
+}
+.notchBottom {
+  bottom: -8px;
+}
+a.card[data-variant='kissaten']:hover,
+a.card[data-variant='kissaten']:focus-visible {
+  transform: none;
+  box-shadow: var(--cn-shadow-selected);
+}

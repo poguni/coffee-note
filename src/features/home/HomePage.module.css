@@ -143,3 +143,28 @@
     font-size: var(--cn-text-3xl);
   }
 }
+
+/* 최근 기록: 최소 폭만 정해 넓을수록 열이 늘어남 (DESIGN.md 5.1) */
+.recent {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.recentTitle {
+  font-size: var(--cn-text-2xl);
+}
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+.cards > li {
+  display: flex;
+  flex-direction: column;
+}
+.cards > li > * {
+  flex: 1;
+}
