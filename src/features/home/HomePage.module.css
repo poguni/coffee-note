@@ -1,0 +1,145 @@
+/* 인사 영역 (시안 A·B·C 데스크톱 홈) */
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 24px;
+  background: var(--cn-surface);
+  border: var(--cn-border) solid var(--cn-ink);
+  border-radius: var(--cn-radius-lg);
+  padding: 28px 32px;
+  box-shadow: var(--cn-shadow-hero);
+  overflow: hidden;
+}
+.heroText {
+  flex: 1 1 340px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+.art {
+  flex: 1 1 380px;
+  max-width: 560px;
+  display: flex;
+  align-items: center;
+}
+.eyebrow {
+  margin: 0;
+  font-family: var(--cn-font-accent);
+  font-size: 26px;
+  line-height: 1;
+  color: var(--cn-accent-text);
+}
+.title {
+  font-size: var(--cn-text-display);
+  line-height: 1.25;
+  letter-spacing: -0.5px;
+}
+.lead {
+  margin: 0;
+  color: var(--cn-ink-muted);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* B: 고정폭 실험 번호 */
+:global([data-theme='lab']) .eyebrow {
+  font-size: var(--cn-text-sm);
+  font-weight: 600;
+  line-height: 1.6;
+}
+:global([data-theme='lab']) .title {
+  font-size: 38px;
+  letter-spacing: -1px;
+}
+
+/* C: 여권 표지 + 밤 패널 */
+.passport {
+  padding: 0;
+  gap: 0;
+  border: 1px solid var(--cn-line);
+}
+.cover {
+  flex: 1 1 300px;
+  background: var(--cn-surface-deep);
+  padding: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+}
+.coverJa {
+  font-family: var(--cn-font-accent);
+  font-size: var(--cn-text-sm);
+  letter-spacing: 6px;
+  color: var(--cn-accent);
+}
+.coverTitle {
+  font-family: var(--cn-font-display);
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: 4px;
+}
+.passport .heroText {
+  flex: 2 1 420px;
+  padding: 30px 32px;
+}
+:global([data-theme='kissaten']) .eyebrow {
+  font-family: var(--cn-font-body);
+  font-size: var(--cn-text-sm);
+  letter-spacing: 2px;
+  line-height: 1.6;
+}
+:global([data-theme='kissaten']) .title {
+  font-weight: 800;
+}
+.mrz {
+  margin: 0;
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
+  letter-spacing: 2px;
+  color: var(--cn-ink-muted);
+  border-top: 1px dashed var(--cn-line);
+  padding-top: 12px;
+  overflow-wrap: anywhere;
+}
+
+/* 빈 기록 안내 */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+.emptyTitle {
+  font-size: var(--cn-text-2xl);
+}
+.emptyText {
+  margin: 0;
+  color: var(--cn-ink-muted);
+}
+
+@media (max-width: 767px) {
+  .hero {
+    padding: 20px;
+  }
+  .passport {
+    padding: 0;
+  }
+  .passport .heroText {
+    padding: 20px;
+  }
+  .title {
+    font-size: var(--cn-text-3xl);
+  }
+  :global([data-theme='lab']) .title {
+    font-size: var(--cn-text-3xl);
+  }
+}

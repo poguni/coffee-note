@@ -1,0 +1,80 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.words {
+  display: flex;
+  flex-direction: column;
+}
+.name {
+  font-family: var(--cn-font-display);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.2;
+}
+.sub {
+  font-size: 11px;
+  letter-spacing: 2px;
+  line-height: 1.5;
+  /* 어두운 메뉴 위(로스터리)에서는 앰버, 밝은 바탕에서는 대비가 충분한 강조 글자색 */
+  color: var(--cn-logo-sub, var(--cn-accent-text));
+}
+.markRing {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px dashed var(--cn-accent-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.markBox {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border: var(--cn-border) solid currentColor;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.markSvg {
+  flex-shrink: 0;
+}
+
+/* 좁은 머리글: 표시를 줄이고 첫 줄만 */
+.logo[data-compact] {
+  gap: 10px;
+}
+.logo[data-compact] .name {
+  font-size: 20px;
+}
+.logo[data-compact] .markRing {
+  width: auto;
+  height: auto;
+  border: 0;
+}
+.logo[data-compact] .markBox {
+  width: 36px;
+  height: 36px;
+}
+.logo[data-compact] .markSvg {
+  width: 34px;
+  height: 34px;
+}
+
+:global([data-theme='lab']) .sub {
+  font-family: var(--cn-font-accent);
+  letter-spacing: 0;
+  color: var(--cn-ink-muted);
+}
+:global([data-theme='kissaten']) .name {
+  font-weight: 800;
+  font-size: 21px;
+}
+:global([data-theme='kissaten']) .sub {
+  font-family: var(--cn-font-accent);
+  font-size: 12px;
+  color: var(--cn-ink-muted);
+}

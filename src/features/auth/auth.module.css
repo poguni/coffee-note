@@ -1,0 +1,73 @@
+.screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--cn-space-6);
+  padding: var(--cn-space-8) var(--cn-space-4);
+}
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--cn-space-4);
+  width: 100%;
+  max-width: 440px;
+}
+.art {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+.card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--cn-surface);
+  border: var(--cn-border) solid var(--cn-ink);
+  border-radius: var(--cn-radius-lg);
+  padding: 24px 28px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: var(--cn-shadow-hero);
+}
+:global([data-theme='kissaten']) .card {
+  border-color: var(--cn-line);
+}
+.title {
+  font-size: var(--cn-text-2xl);
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 14px;
+}
+.links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cn-touch);
+  color: var(--cn-accent-text);
+  font-weight: 700;
+}
+.shared {
+  margin: 0;
+  font-size: var(--cn-text-sm);
+  color: var(--cn-ink-muted);
+}
+.splash {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--cn-font-display);
+  font-size: 18px;
+  color: var(--cn-ink-muted);
+}

@@ -1,0 +1,48 @@
+/* B. 브루 랩 노트 — DESIGN.md 4.4 값 그대로, 시안에서 쓰는 보조 토큰만 더함 */
+[data-theme='lab'] {
+  --cn-bg: #f5f3ec;
+  --cn-bg-pattern:
+    linear-gradient(#e4e1d6 1px, transparent 1px),
+    linear-gradient(90deg, #e4e1d6 1px, transparent 1px); /* 24px 모눈 */
+  --cn-bg-size: 24px 24px;
+  --cn-surface: #ffffff;
+  --cn-surface-2: #eef2fd;
+  --cn-ink: #1d2b3a; /* 잉크 네이비 */
+  --cn-ink-muted: #4e5d6c;
+  --cn-line: #c5cedd;
+  --cn-accent: #2f5bd3; /* 코발트 */
+  --cn-on-accent: #ffffff;
+  --cn-accent-text: #2f5bd3;
+  --cn-accent-soft: #9fb6f5;
+  --cn-chip: #eef2fd;
+  --cn-rating-on: #2f5bd3;
+  --cn-rating-half: #9fb6f5;
+  --cn-rating-off: #ffffff;
+  --cn-compare: #b36b0c; /* "내 평균" 비교선 (진한 호박색) */
+  --cn-kr: #2f5bd3;
+  --cn-jp: #b36b0c;
+  --cn-kr-paper: #2f5bd3;
+  --cn-jp-paper: #b36b0c;
+  --cn-help-bg: #eef2fd;
+  --cn-help-ink: #1d2b3a;
+  --cn-help-accent: #2f5bd3;
+  --cn-nav-bg: #ffffff;
+  --cn-nav-ink: #1d2b3a;
+  --cn-nav-muted: #4e5d6c;
+  --cn-nav-active: #1d2b3a; /* 현재 메뉴는 네이비 칸 + 흰 글자 */
+  --cn-nav-active-ink: #ffffff;
+  --cn-nav-line: #1d2b3a;
+  --cn-font-display: 'IBM Plex Sans KR', 'Noto Serif JP', sans-serif;
+  --cn-font-body: 'IBM Plex Sans KR', 'Noto Sans JP', sans-serif;
+  --cn-font-accent: 'IBM Plex Mono', monospace;
+  --cn-radius-sm: 0;
+  --cn-radius-md: 0;
+  --cn-radius-lg: 0;
+  --cn-radius-pill: 999px;
+  --cn-radius-btn: 0; /* 주 버튼: 코발트 직각 */
+  --cn-border: 1.5px;
+  --cn-shadow-selected: 3px 3px 0 var(--cn-ink);
+  --cn-shadow-btn: 3px 3px 0 var(--cn-ink);
+  --cn-shadow-hero: 6px 6px 0 var(--cn-ink);
+  --cn-tilt: 0deg;
+}

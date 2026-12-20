@@ -1,0 +1,11 @@
+.hero {
+  display: block;
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+}
+.emblem {
+  display: block;
+  width: 130px;
+  height: 130px;
+}

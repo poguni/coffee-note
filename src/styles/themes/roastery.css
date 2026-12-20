@@ -1,0 +1,45 @@
+/* A. 로스터리 크래프트 (기본) — DESIGN.md 4.3 값 그대로, 시안에서 쓰는 보조 토큰만 더함 */
+[data-theme='roastery'] {
+  --cn-bg: #e8d9bf; /* 크래프트 */
+  --cn-bg-pattern: none;
+  --cn-bg-size: auto;
+  --cn-surface: #f4eada; /* 라벨지 */
+  --cn-surface-2: #fff8ec;
+  --cn-ink: #2a1c14; /* 에스프레소 */
+  --cn-ink-muted: #5a4334;
+  --cn-line: #c9b18c;
+  --cn-accent: #2a1c14; /* 주 버튼은 에스프레소 바탕 */
+  --cn-on-accent: #f4eada;
+  --cn-accent-text: #8a3e1e; /* 손글씨, 날짜, 소제목 */
+  --cn-accent-soft: #e3a574;
+  --cn-chip: #e3c49b; /* 캐러멜 */
+  --cn-rating-on: #7a3a1e; /* 다크 로스트 원두 */
+  --cn-rating-half: #d9a27a; /* 0.5점 */
+  --cn-rating-off: #f4eada;
+  --cn-kr: #b5532a; /* 로스트 */
+  --cn-jp: #3e5a45; /* 그린 라벨 */
+  --cn-kr-paper: #b5532a;
+  --cn-jp-paper: #3e5a45;
+  --cn-help-bg: #2a1c14;
+  --cn-help-ink: #f4eada;
+  --cn-help-accent: #e3a574; /* 앰버 */
+  --cn-nav-bg: #2a1c14;
+  --cn-nav-ink: #f3e6cf;
+  --cn-nav-muted: #d9c6a8;
+  --cn-nav-active: #f3e6cf; /* 현재 메뉴는 밝은 칸 + 어두운 글자 */
+  --cn-nav-active-ink: #2a1c14;
+  --cn-nav-line: #8c6a52;
+  --cn-font-display: 'Gowun Batang', 'Noto Serif JP', serif;
+  --cn-font-body: 'Gowun Dodum', 'Noto Sans JP', sans-serif;
+  --cn-font-accent: 'Nanum Pen Script', cursive;
+  --cn-radius-sm: 10px;
+  --cn-radius-md: 14px;
+  --cn-radius-lg: 18px;
+  --cn-radius-pill: 999px;
+  --cn-radius-btn: 999px; /* 주 버튼: 둥근 알약 */
+  --cn-border: 2px;
+  --cn-shadow-selected: 5px 5px 0 var(--cn-ink);
+  --cn-shadow-btn: none;
+  --cn-shadow-hero: none;
+  --cn-tilt: 1deg;
+}

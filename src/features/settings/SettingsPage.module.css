@@ -1,0 +1,207 @@
+.pageTitle {
+  font-size: var(--cn-text-3xl);
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+}
+.sectionTitle {
+  font-size: var(--cn-text-xl);
+}
+.help {
+  margin: 0;
+  font-size: var(--cn-text-sm);
+  color: var(--cn-ink-muted);
+}
+.row {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin: 0;
+  padding: 12px 0 0;
+  border: 0;
+  border-top: 1px dashed var(--cn-line);
+}
+.rowTitle {
+  font-weight: 700;
+  padding: 0;
+}
+/* fieldset 제목이 구분선 위에 걸치지 않고 다른 줄과 같은 자리에 오도록 */
+.legend {
+  float: left;
+  width: 100%;
+}
+
+/* 켜고 끄기 */
+.switch {
+  min-width: 88px;
+  min-height: var(--cn-touch);
+  padding: 0 16px;
+  border-radius: var(--cn-radius-pill);
+  border: var(--cn-border) solid var(--cn-ink);
+  background: transparent;
+  font-weight: 700;
+}
+.switch[aria-checked='true'] {
+  background: var(--cn-accent);
+  color: var(--cn-on-accent);
+}
+:global([data-theme='lab']) .switch {
+  border-radius: 0;
+}
+:global([data-theme='kissaten']) .switch {
+  border-color: var(--cn-accent);
+}
+
+/* 기본 국가: 붙어 있는 두 칸 */
+.segment {
+  display: flex;
+  width: 100%;
+}
+.segmentItem {
+  position: relative;
+  flex: 0 0 auto;
+}
+.segmentItem input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.segmentItem span {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cn-touch);
+  padding: 0 20px;
+  border: var(--cn-border) solid var(--cn-ink);
+  font-weight: 700;
+}
+.segmentItem + .segmentItem span {
+  border-left: 0;
+}
+.segmentItem:first-child span {
+  border-radius: var(--cn-radius-sm) 0 0 var(--cn-radius-sm);
+}
+.segmentItem:last-child span {
+  border-radius: 0 var(--cn-radius-sm) var(--cn-radius-sm) 0;
+}
+.segmentItem input:checked + span {
+  background: var(--cn-accent);
+  color: var(--cn-on-accent);
+}
+.segmentItem input:focus-visible + span {
+  outline: 3px solid var(--cn-accent-text);
+  outline-offset: 2px;
+}
+
+/* 테마 카드: 카드 자체에 data-theme이 붙어 그 테마의 토큰으로 그려집니다 */
+.themes {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+.themeCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 18px;
+  text-align: left;
+  background-color: var(--cn-bg);
+  background-image: var(--cn-bg-pattern);
+  background-size: var(--cn-bg-size);
+  color: var(--cn-ink);
+  font-family: var(--cn-font-body);
+  border: var(--cn-border) solid var(--cn-ink);
+  border-radius: var(--cn-radius-lg);
+  transition:
+    transform 0.15s,
+    box-shadow 0.15s;
+}
+.themeCard[data-theme='kissaten'] {
+  border-color: var(--cn-line);
+}
+.themeCard[aria-checked='true'] {
+  box-shadow: var(--cn-shadow-selected);
+  transform: translateY(-3px);
+}
+.themeCard[data-theme='kissaten'][aria-checked='true'] {
+  transform: none;
+}
+.themeName {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--cn-font-display);
+  font-weight: 700;
+  font-size: var(--cn-text-lg);
+}
+.themeDefault {
+  font-family: var(--cn-font-body);
+  font-size: var(--cn-text-xs);
+  border: 1px solid currentColor;
+  border-radius: var(--cn-radius-pill);
+  padding: 0 8px;
+}
+.themeDesc {
+  font-size: var(--cn-text-sm);
+  color: var(--cn-ink-muted);
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.swatchKr,
+.swatchJp,
+.swatchBtn {
+  font-size: var(--cn-text-xs);
+  font-weight: 700;
+  padding: 2px 10px;
+  border-radius: var(--cn-radius-pill);
+}
+/* 국가 색은 글자 바탕이 아니라 색 점으로: 작은 글자 대비를 지키고 색만으로 구분하지 않음 (DESIGN.md 4.6) */
+.swatchKr,
+.swatchJp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--cn-line);
+  background: var(--cn-surface);
+  color: var(--cn-ink);
+}
+.swatchKr::before,
+.swatchJp::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.swatchKr::before {
+  background: var(--cn-kr);
+}
+.swatchJp::before {
+  background: var(--cn-jp);
+}
+.swatchBtn {
+  background: var(--cn-accent);
+  color: var(--cn-on-accent);
+  border-radius: var(--cn-radius-btn);
+}
+.themeChecked {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: var(--cn-text-xs);
+  font-weight: 700;
+  color: var(--cn-accent-text);
+}

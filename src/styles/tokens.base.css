@@ -1,0 +1,115 @@
+/*
+ * 테마 공통 토큰과 기본 스타일 (DESIGN.md 4.1).
+ * 색·글꼴·모서리는 themes/*.css의 토큰만 씁니다. 부품 코드에 색상값을 직접 쓰지 않습니다.
+ */
+@import './themes/roastery.css';
+@import './themes/lab.css';
+@import './themes/kissaten.css';
+
+:root {
+  /* 간격 (4px 단위) */
+  --cn-space-1: 4px;
+  --cn-space-2: 8px;
+  --cn-space-3: 12px;
+  --cn-space-4: 16px;
+  --cn-space-5: 20px;
+  --cn-space-6: 24px;
+  --cn-space-8: 32px;
+  --cn-space-10: 40px;
+
+  /* 글자 크기 */
+  --cn-text-xs: 12px;
+  --cn-text-sm: 13px;
+  --cn-text-md: 15px;
+  --cn-text-lg: 17px;
+  --cn-text-xl: 20px;
+  --cn-text-2xl: 24px;
+  --cn-text-3xl: 28px;
+  --cn-text-display: 40px;
+  --cn-leading: 1.6;
+
+  /* 터치 영역 */
+  --cn-touch: 44px;
+
+  /* 배치 */
+  --cn-nav-width: 220px; /* 데스크톱 왼쪽 메뉴 */
+  --cn-page-pad-x: 40px; /* 데스크톱 좌우 여백 (모바일 16px) */
+  --cn-bottom-bar: 84px; /* 모바일 하단 메뉴 높이 */
+}
+@media (max-width: 767px) {
+  :root {
+    --cn-page-pad-x: 16px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+}
+body {
+  min-height: 100vh;
+  background-color: var(--cn-bg);
+  background-image: var(--cn-bg-pattern);
+  background-size: var(--cn-bg-size);
+  color: var(--cn-ink);
+  font-family: var(--cn-font-body);
+  font-size: var(--cn-text-md);
+  line-height: var(--cn-leading);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--cn-font-display);
+  line-height: 1.3;
+  margin: 0;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+a {
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--cn-accent-text);
+  outline-offset: 2px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+[hidden] {
+  display: none !important;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 움직임 줄이기 (DESIGN.md 8장, 9장) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

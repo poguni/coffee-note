@@ -1,0 +1,64 @@
+.shell {
+  min-height: 100vh;
+}
+.main {
+  min-width: 0;
+  padding: 32px var(--cn-page-pad-x) 56px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  outline: none;
+}
+
+.skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 50;
+  padding: 10px 16px;
+  background: var(--cn-accent);
+  color: var(--cn-on-accent);
+  border-radius: var(--cn-radius-sm);
+}
+.skip:focus {
+  top: 12px;
+}
+
+/* 데스크톱 */
+@media (min-width: 1024px) {
+  .shell {
+    display: grid;
+    grid-template-columns: var(--cn-nav-width) minmax(0, 1fr);
+  }
+  .side {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+  .side > nav {
+    min-height: 100%;
+  }
+  .mobileOnly {
+    display: none;
+  }
+}
+
+/* 태블릿 */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .mobileOnly {
+    display: none;
+  }
+}
+
+/* 모바일 */
+@media (max-width: 767px) {
+  .side {
+    display: none;
+  }
+  .main {
+    padding-top: 12px;
+    padding-bottom: calc(var(--cn-bottom-bar) + 32px + env(safe-area-inset-bottom));
+    gap: 20px;
+  }
+}

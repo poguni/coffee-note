@@ -1,0 +1,50 @@
+/* C. 킷사텐 패스포트 — DESIGN.md 4.5 값 그대로, 시안에서 쓰는 보조 토큰만 더함 */
+[data-theme='kissaten'] {
+  --cn-bg: #17110e; /* 밤 */
+  --cn-bg-pattern: none;
+  --cn-bg-size: auto;
+  --cn-surface: #241b16;
+  --cn-surface-2: #2e231c;
+  --cn-surface-paper: #f1e4cc; /* 기차표, 회화집 카드 (밝은 종이) */
+  --cn-surface-deep: #3b1f1a; /* 여권 표지 */
+  --cn-paper-ink: #2a1e17;
+  --cn-ink: #f1e4cc;
+  --cn-ink-muted: #b9a68c;
+  --cn-line: #3a2c22;
+  --cn-accent: #e8a44a; /* 금빛 */
+  --cn-on-accent: #17110e;
+  --cn-accent-text: #e8a44a;
+  --cn-accent-light: #f6c47e;
+  --cn-accent-soft: #f6c47e;
+  --cn-chip: transparent; /* 칩은 테두리만 */
+  --cn-rating-on: #f6c47e; /* 불빛 + 빛 번짐 */
+  --cn-rating-half: #b98a4e;
+  --cn-rating-glow: 0 0 10px 2px rgba(232, 164, 74, 0.55);
+  --cn-rating-off: transparent;
+  --cn-kr: #f07a63; /* 어두운 바탕 위 한국 */
+  --cn-jp: #7fb3a3; /* 어두운 바탕 위 일본 */
+  --cn-kr-paper: #b8452f; /* 종이 위 한국 */
+  --cn-jp-paper: #2f6b5a; /* 종이 위 일본 */
+  --cn-help-bg: #f1e4cc;
+  --cn-help-ink: #2a1e17;
+  --cn-help-accent: #8a4b1c;
+  --cn-nav-bg: #0f0b09;
+  --cn-nav-ink: #d9c8ae;
+  --cn-nav-muted: #b9a68c;
+  --cn-nav-active: #e8a44a; /* 현재 메뉴는 금색 테두리 */
+  --cn-nav-active-ink: #f1e4cc;
+  --cn-nav-line: #3a2c22;
+  --cn-font-display: 'Hahmlet', 'Noto Serif JP', serif;
+  --cn-font-body: 'Noto Sans KR', 'Noto Sans JP', sans-serif;
+  --cn-font-accent: 'Noto Serif JP', serif;
+  --cn-radius-sm: 4px;
+  --cn-radius-md: 6px;
+  --cn-radius-lg: 10px;
+  --cn-radius-pill: 999px;
+  --cn-radius-btn: 4px;
+  --cn-border: 1px;
+  --cn-shadow-selected: 0 0 0 2px var(--cn-accent);
+  --cn-shadow-btn: none;
+  --cn-shadow-hero: none;
+  --cn-tilt: 10deg; /* 점수 도장 기울기 */
+}

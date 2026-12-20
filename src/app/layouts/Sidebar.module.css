@@ -1,0 +1,193 @@
+/* 왼쪽 메뉴 (DESIGN.md 5.1, 시안 A·B·C 데스크톱) */
+.sidebar {
+  --cn-logo-sub: var(--cn-help-accent);
+  background: var(--cn-nav-bg);
+  color: var(--cn-nav-ink);
+  padding: 28px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+:global([data-theme='lab']) .sidebar {
+  --cn-logo-sub: var(--cn-ink-muted);
+  border-right: var(--cn-border) solid var(--cn-ink);
+  padding-inline: 18px;
+}
+:global([data-theme='kissaten']) .sidebar {
+  --cn-logo-sub: var(--cn-ink-muted);
+  border-right: 1px solid var(--cn-line);
+}
+
+.brand {
+  color: inherit;
+  text-decoration: none;
+  border-radius: var(--cn-radius-sm);
+}
+
+/* 빠른 기록: 모든 화면에서 한 번에 닿는 버튼 (DESIGN.md 1.2) */
+.quick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px;
+  border-radius: var(--cn-radius-btn);
+  font-weight: 700;
+  text-decoration: none;
+  background: var(--cn-nav-ink);
+  color: var(--cn-nav-bg);
+}
+:global([data-theme='lab']) .quick {
+  background: var(--cn-accent);
+  color: var(--cn-on-accent);
+  border: var(--cn-border) solid var(--cn-ink);
+  box-shadow: var(--cn-shadow-btn);
+}
+:global([data-theme='kissaten']) .quick {
+  background: var(--cn-accent);
+  color: var(--cn-on-accent);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--cn-touch);
+  padding: 10px 14px;
+  border-radius: var(--cn-radius-sm);
+  border: 1px solid transparent;
+  color: var(--cn-nav-ink);
+  text-decoration: none;
+}
+.icon {
+  display: inline-flex;
+}
+.link[aria-current='page'] {
+  background: var(--cn-nav-active);
+  color: var(--cn-nav-active-ink);
+  font-weight: 700;
+}
+
+/* B: 메뉴 번호(01)를 고정폭 글꼴로, 아이콘 대신. 장식이라 CSS로 그려 낭독 이름에 섞이지 않게 합니다 */
+:global([data-theme='lab']) .list {
+  gap: 2px;
+  counter-reset: nav;
+}
+:global([data-theme='lab']) .link {
+  padding: 10px 12px;
+}
+:global([data-theme='lab']) .icon {
+  display: none;
+}
+:global([data-theme='lab']) .link::before {
+  counter-increment: nav;
+  content: counter(nav, decimal-leading-zero);
+  font-family: var(--cn-font-accent);
+  font-size: 14px;
+  color: var(--cn-nav-muted);
+}
+:global([data-theme='lab']) .link[aria-current='page']::before {
+  color: var(--cn-accent-soft);
+}
+
+/* C: 현재 메뉴는 금색 테두리 */
+:global([data-theme='kissaten']) .link[aria-current='page'] {
+  background: transparent;
+  border-color: var(--cn-nav-active);
+}
+:global([data-theme='kissaten']) .link[aria-current='page'] .icon {
+  color: var(--cn-accent);
+}
+
+/* 입문 모드 상태 */
+.beginner {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  border: 1px dashed var(--cn-nav-line);
+  border-radius: var(--cn-radius-md);
+  color: inherit;
+  text-decoration: none;
+}
+.beginnerHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.beginnerTitle {
+  font-weight: 700;
+}
+.badge {
+  background: var(--cn-accent-soft);
+  color: var(--cn-nav-bg);
+  border-radius: var(--cn-radius-pill);
+  padding: 2px 10px;
+  font-size: var(--cn-text-xs);
+  font-weight: 700;
+}
+.beginnerText {
+  font-size: var(--cn-text-sm);
+  color: var(--cn-nav-muted);
+}
+:global([data-theme='lab']) .beginner {
+  border: var(--cn-border) dashed var(--cn-ink);
+}
+:global([data-theme='lab']) .badge {
+  font-family: var(--cn-font-accent);
+  background: var(--cn-accent);
+  color: var(--cn-on-accent);
+  border-radius: 0;
+  padding: 1px 8px;
+}
+:global([data-theme='kissaten']) .beginner {
+  border: 0;
+  background: var(--cn-surface);
+}
+:global([data-theme='kissaten']) .badge {
+  background: var(--cn-accent);
+  color: var(--cn-on-accent);
+}
+
+/* 태블릿: 메뉴가 위로 올라가 가로로 쌓임 (DESIGN.md 5.1) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .sidebar {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+    padding: 16px 24px;
+  }
+  :global([data-theme='lab']) .sidebar,
+  :global([data-theme='kissaten']) .sidebar {
+    border-right: 0;
+    border-bottom: var(--cn-border) solid var(--cn-nav-line);
+  }
+  .list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    order: 3;
+    width: 100%;
+  }
+  .quick {
+    margin-left: auto;
+  }
+  .beginner {
+    margin-top: 0;
+    padding: 8px 12px;
+  }
+  .beginnerText {
+    display: none;
+  }
+}

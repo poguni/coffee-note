@@ -1,0 +1,91 @@
+/* 여러 화면이 함께 쓰는 입력·버튼·안내 스타일. 색과 모서리는 테마 토큰만 씁니다 (DESIGN.md 6.7). */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.label {
+  font-weight: 700;
+  font-size: var(--cn-text-sm);
+}
+.input {
+  min-height: var(--cn-touch);
+  padding: 10px 14px;
+  border: var(--cn-border) solid var(--cn-ink);
+  border-radius: var(--cn-radius-sm);
+  background: var(--cn-surface-2);
+  color: var(--cn-ink);
+}
+.input::placeholder {
+  color: var(--cn-ink-muted);
+}
+.hint {
+  font-size: var(--cn-text-sm);
+  color: var(--cn-ink-muted);
+}
+
+/* 주 버튼: 높이 48px 이상. roastery 에스프레소 알약, lab 코발트 직각 + 3px 그림자, kissaten 금색 바탕 */
+.btnPrimary,
+.btnSecondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: var(--cn-radius-btn);
+  font-weight: 700;
+  font-size: 16px;
+  text-decoration: none;
+}
+.btnPrimary {
+  border: var(--cn-border) solid var(--cn-ink);
+  background: var(--cn-accent);
+  color: var(--cn-on-accent);
+  box-shadow: var(--cn-shadow-btn);
+}
+:global([data-theme='kissaten']) .btnPrimary {
+  border-color: var(--cn-accent);
+}
+.btnSecondary {
+  border: var(--cn-border) solid var(--cn-ink);
+  background: transparent;
+  color: var(--cn-ink);
+}
+:global([data-theme='kissaten']) .btnSecondary {
+  border-color: var(--cn-accent);
+}
+.btnPrimary:disabled,
+.btnSecondary:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.alert,
+.notice {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: var(--cn-radius-sm);
+  font-size: var(--cn-text-sm);
+}
+.alert {
+  border: var(--cn-border) solid var(--cn-kr);
+  color: var(--cn-ink);
+  background: var(--cn-surface-2);
+}
+.notice {
+  border: var(--cn-border) dashed var(--cn-line);
+  background: var(--cn-surface-2);
+}
+
+/* 카드·패널 */
+.panel {
+  background: var(--cn-surface);
+  border: var(--cn-border) solid var(--cn-ink);
+  border-radius: var(--cn-radius-lg);
+  padding: var(--cn-space-6);
+}
+:global([data-theme='kissaten']) .panel {
+  border-color: var(--cn-line);
+}
