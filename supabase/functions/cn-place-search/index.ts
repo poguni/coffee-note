@@ -2,6 +2,7 @@
 // 브라우저에 REST 키를 드러내지 않도록 카카오 로컬 API를 서버에서 부릅니다.
 // - { action: 'search', country: 'KR', query }  → 키워드 검색 (카페 분류를 앞에)
 // - { action: 'reverse', lat, lng }             → 좌표로 주소 찾기 (지도에서 직접 위치를 지정할 때)
+// - { action: 'building', query }               → 도로명 주소로 건물 이름 찾기 (매장을 저장할 때 한 번)
 // 일본·기타 국가(구글 Places)는 M3에서 추가합니다.
 // 비밀값: CN_KAKAO_REST_KEY (공용 프로젝트라 CN_ 접두사)
 
@@ -113,7 +114,14 @@ async function reverseKorea(lat: number, lng: number, key: string) {
   return {
     address: doc.address?.address_name ?? doc.road_address?.address_name ?? null,
     roadAddress: doc.road_address?.address_name ?? null,
+    buildingName: doc.road_address?.building_name || null,
   }
+}
+
+/** 도로명 주소 → 건물 이름 (예: 서울 종로구 삼봉로 81 → 두산위브파빌리온). 층·호수는 카카오 API에 없음 */
+async function buildingKorea(query: string, key: string) {
+  const data = await kakao('search/address.json', { query, size: '1' }, key)
+  return data.documents?.[0]?.road_address?.building_name || null
 }
 
 Deno.serve(async (req) => {
@@ -151,6 +159,11 @@ Deno.serve(async (req) => {
       )
         return json({ error: 'bad_request' }, 400)
       return json({ address: await reverseKorea(lat, lng, key) })
+    }
+    if (body.action === 'building') {
+      const query = typeof body.query === 'string' ? body.query.trim().slice(0, 200) : ''
+      if (!query) return json({ buildingName: null })
+      return json({ buildingName: await buildingKorea(query, key) })
     }
     return json({ error: 'bad_request' }, 400)
   } catch (e) {

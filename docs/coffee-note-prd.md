@@ -3,7 +3,7 @@
 | 항목 | 내용 |
 |---|---|
 | 앱 이름 | **커피 노트 (Coffee Note)** — 확정. 표기 규칙은 `DESIGN.md` 1.3 |
-| 문서 버전 | v0.4 |
+| 문서 버전 | v0.5 |
 | 작성일 | 2026-12-19 (수정 2026-12-20) |
 | 문서 상태 | 검토 중 |
 | 사용자 | 본인 1인 (개인용 앱) |
@@ -15,6 +15,7 @@
 | 버전 | 날짜 | 내용 |
 |---|---|---|
 | v0.1 | 2026-12-19 | 초안 |
+| v0.5 | 2026-12-21 | 매장 도로명 주소·건물명 저장과 표시(카드·상세·기록 화면), 사진 EXIF를 DB에 저장(P-04) |
 | v0.4 | 2026-12-20 | 구현 계획 3장 보완 사항 반영: 기록 번호(`cn_drinks.seq`), 도시·동네 열, 사이즈 열, 사진 썸네일, 빠른 기록 음료 유형 칩, 강도 입력 방식, 용어 29개 기준, 가입 화면 없음, 설정 메뉴, Edge Function 비밀값 이름 |
 | v0.3 | 2026-12-20 | 현재 폴더 구조와 Supabase 프로젝트 이름(Travel Apps) 반영, 테마 3종과 테마 선택(B-05)을 P0·1단계로 앞당김, 지도는 카카오 앱·구글 키를 새로 발급(7.5), 기술 스택 확정(10장), Q1·Q2 결정 |
 | v0.2.2 | 2026-12-19 | 앱 이름을 "커피 노트 (Coffee Note)"로 확정, 머리말 버전 표기 바로잡음 |
@@ -139,7 +140,7 @@
 | P-01 | 사진 첨부 | 방문 기록 1건에 사진 최대 3장. 카메라 촬영 또는 앨범 선택 | P0 |
 | P-02 | 사진 분류 | 사진마다 매장 / 음료 / 원두 중 하나를 지정하고, 음료 사진은 특정 음료와 연결 | P0 |
 | P-03 | 대표 사진 | 목록과 지도에 표시할 대표 사진 1장 지정 | P0 |
-| P-04 | 자동 압축 | 업로드 전에 기기에서 긴 변 1600px 원본과 긴 변 800px 썸네일을 WebP로 만들어 용량 절약 (WebP를 못 만드는 브라우저는 JPEG) | P0 |
+| P-04 | 자동 압축 | 업로드 전에 기기에서 긴 변 1600px 원본과 긴 변 800px 썸네일을 WebP로 만들어 용량 절약 (WebP를 못 만드는 브라우저는 JPEG). 줄인 파일에는 EXIF가 남지 않으므로, 올리기 전에 원본의 EXIF(촬영 시각, 카메라, 촬영 설정, GPS 위치 등)를 읽어 사진 행에 저장 | P0 |
 | P-05 | 사진 위치로 매장 추천 | 사진의 위치 정보(EXIF GPS)로 근처 매장을 먼저 제안 | P2 |
 | P-06 | AI 라벨 인식 | 원두 카드·메뉴판·봉투 라벨 사진에서 원두명, 산지, 가공 방식, 컵 노트를 자동 추출 | P2 |
 
@@ -483,7 +484,9 @@
 | city | text | 도시 (예: 서울, 교토) |
 | district | text | 동네 (예: 성수동, 祇園) |
 | city_en | text | 도시 영문 표기 (예: SEOUL, KYOTO). 킷사텐 패스포트 테마의 노선 표기용 |
-| address | text | 주소 |
+| address | text | 지번 주소 (도시·동네를 뽑는 데 씀) |
+| road_address | text | 도로명 주소 (예: 서울 종로구 삼봉로 81) |
+| building_name | text | 건물 이름 (예: 두산위브파빌리온). 화면에는 도로명 주소 + 건물 이름으로 표시. 층·호수는 카카오 API가 주지 않음 |
 | lat, lng | double precision | 좌표 |
 | provider | text | 'kakao', 'google', 'manual' |
 | provider_place_id | text | 카카오 장소 ID 또는 구글 장소 ID |
@@ -574,7 +577,10 @@
 | kind | text | 'cafe', 'drink', 'bean' |
 | storage_path | text | `{user_id}/{visit_id}/{uuid}.webp` |
 | thumb_path | text | 썸네일 `{user_id}/{visit_id}/{uuid}_thumb800.webp` |
-| width, height | integer | 원본 크기 |
+| width, height | integer | 줄인 사진 크기 |
+| exif | jsonb | 원본 사진의 EXIF 태그 전체 (바이너리 제외, 16KB 이하) |
+| taken_at | timestamptz | 촬영 시각 (EXIF) |
+| lat, lng | double precision | 촬영 위치 (EXIF GPS, 없으면 비움) |
 | is_cover | boolean | 대표 사진 여부 |
 | sort_order | smallint | 순서 |
 | created_at | timestamptz | |

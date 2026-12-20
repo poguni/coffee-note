@@ -83,14 +83,47 @@ export async function searchPlaces(country: 'KR', query: string): Promise<PlaceR
   return data.results
 }
 
-export async function reverseGeocode(
-  lat: number,
-  lng: number,
-): Promise<{ address: string | null; roadAddress: string | null } | null> {
-  const data = await callPlaceSearch<{
-    address: { address: string | null; roadAddress: string | null } | null
-  }>({ action: 'reverse', lat, lng })
+export interface ReverseAddress {
+  address: string | null
+  roadAddress: string | null
+  buildingName: string | null
+}
+
+export async function reverseGeocode(lat: number, lng: number): Promise<ReverseAddress | null> {
+  const data = await callPlaceSearch<{ address: ReverseAddress | null }>({
+    action: 'reverse',
+    lat,
+    lng,
+  })
   return data.address
+}
+
+/** 도로명 주소로 건물 이름 찾기 (매장을 저장할 때 한 번). 못 찾거나 실패하면 null */
+export async function findBuildingName(roadAddress: string | null): Promise<string | null> {
+  if (!roadAddress) return null
+  try {
+    const data = await callPlaceSearch<{ buildingName: string | null }>({
+      action: 'building',
+      query: roadAddress,
+    })
+    return data.buildingName
+  } catch {
+    return null // 건물 이름은 없어도 저장합니다
+  }
+}
+
+/**
+ * 화면에 보이는 매장 주소: 도로명 주소 + 건물 이름 (예: 서울 종로구 삼봉로 81 두산위브파빌리온).
+ * 도로명 주소가 없으면 지번 주소. 층·호수는 카카오 API가 주지 않습니다.
+ */
+export function cafeAddress(cafe: {
+  road_address?: string | null
+  building_name?: string | null
+  address?: string | null
+}): string | null {
+  const base = cafe.road_address || cafe.address
+  if (!base) return null
+  return cafe.building_name && cafe.road_address ? `${base} ${cafe.building_name}` : base
 }
 
 /** 지도 앱에서 열기 (PRD M-07): 카카오 장소 페이지, 직접 지정한 곳은 좌표로 */

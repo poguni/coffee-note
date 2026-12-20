@@ -7,7 +7,7 @@ import { ScoreBadge } from '../../components/ScoreBadge/ScoreBadge'
 import ui from '../../components/ui.module.css'
 import { PHOTO_KIND_LABEL, servedLabel } from '../../content/drinks'
 import { longDate } from '../../lib/dates'
-import { kakaoMapUrl } from '../../lib/places'
+import { cafeAddress, kakaoMapUrl } from '../../lib/places'
 import { recordNo } from '../../lib/recordNo'
 import { useTheme } from '../../theme/ThemeContext'
 import { deleteRecord, recordKeys, useDrink, useSignedUrls } from '../record/api'
@@ -63,7 +63,8 @@ export function DrinkPage() {
 
   const served = servedLabel(record.drinkType, record.brewMethod)
   const sub = [served, record.temperature?.toUpperCase()].filter(Boolean).join(' · ')
-  const place = [record.cafe.city, record.cafe.district].filter(Boolean).join(' ')
+  // 도로명 주소 + 건물 이름 (층·호수는 카카오 API가 주지 않음)
+  const address = cafeAddress(record.cafe)
 
   return (
     <>
@@ -97,10 +98,13 @@ export function DrinkPage() {
         <div className={styles.columns}>
           <dl className={styles.info}>
             <dt>매장</dt>
-            <dd>
-              {record.cafe.name}
-              {place && ` · ${place}`}
-            </dd>
+            <dd>{record.cafe.name}</dd>
+            {address && (
+              <>
+                <dt>주소</dt>
+                <dd>{address}</dd>
+              </>
+            )}
             <dt>방문일</dt>
             <dd>{longDate(record.visitedAt)}</dd>
             <dt>기록 번호</dt>

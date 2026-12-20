@@ -1,5 +1,5 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { parseKoreanAddress } from '../../lib/places'
+import { findBuildingName, parseKoreanAddress } from '../../lib/places'
 import { photoPaths } from '../../lib/photo'
 import { fromStored, toStored } from '../../lib/score'
 import { supabase } from '../../lib/supabase'
@@ -8,7 +8,7 @@ import type { Cafe, CafeChoice, DrinkRecord, Photo, PhotoDraft, RecordInput } fr
 export const BUCKET = 'cn-photos'
 
 const CAFE_COLUMNS =
-  'id, name, name_alias, country, city, district, city_en, address, provider, provider_place_id, lat, lng'
+  'id, name, name_alias, country, city, district, city_en, address, road_address, building_name, provider, provider_place_id, lat, lng'
 const PHOTO_COLUMNS = 'id, kind, drink_id, storage_path, thumb_path, is_cover, sort_order'
 const DRINK_COLUMNS =
   'id, seq, name, drink_type, brew_method, temperature, overall, note, flavor_tags, intensity, created_at'
@@ -197,6 +197,8 @@ async function resolveCafe(choice: CafeChoice): Promise<{ id: string; created: b
         name: p.name,
         country: 'KR',
         address: p.address,
+        road_address: p.roadAddress,
+        building_name: await findBuildingName(p.roadAddress),
         lat: p.lat,
         lng: p.lng,
         provider: p.provider,
@@ -222,6 +224,8 @@ async function resolveCafe(choice: CafeChoice): Promise<{ id: string; created: b
       name: choice.name.trim(),
       country: 'KR',
       address: choice.address,
+      road_address: choice.roadAddress,
+      building_name: choice.buildingName,
       lat: choice.lat,
       lng: choice.lng,
       provider: 'manual',
@@ -249,7 +253,7 @@ async function uploadNewPhotos(
 ) {
   for (const [index, draft] of drafts.entries()) {
     if (!draft.prepared) continue
-    const { full, thumb, ext, width, height } = draft.prepared
+    const { full, thumb, ext, width, height, exif } = draft.prepared
     const paths = photoPaths(userId, visitId, crypto.randomUUID(), ext)
     const type = ext === 'webp' ? 'image/webp' : 'image/jpeg'
     const uploaded: string[] = []
@@ -274,6 +278,11 @@ async function uploadNewPhotos(
           thumb_path: paths.thumb,
           width,
           height,
+          // 원본 사진의 EXIF (줄인 파일에는 남지 않으므로 행에 저장)
+          exif: exif.exif,
+          taken_at: exif.taken_at,
+          lat: exif.lat,
+          lng: exif.lng,
           is_cover: index === 0,
           sort_order: index,
         })

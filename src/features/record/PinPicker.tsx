@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Icon } from '../../components/icons/Icon'
 import ui from '../../components/ui.module.css'
 import { KAKAO_JS_KEY, loadKakaoSdk } from '../../lib/maps/kakao'
-import { reverseGeocode } from '../../lib/places'
+import { cafeAddress, reverseGeocode, type ReverseAddress } from '../../lib/places'
 import styles from './PinPicker.module.css'
 import type { CafeChoice } from './types'
 
@@ -30,11 +30,19 @@ export function PinPicker({
   )
   const [center, setCenter] = useState(START)
   /** 찾은 주소와, 그 주소를 찾은 좌표. 지금 가운데와 같을 때만 보여 주고 저장에 씁니다 */
-  const [found, setFound] = useState<{ lat: number; lng: number; address: string | null } | null>(
-    null,
-  )
-  const address =
-    found && found.lat === center.lat && found.lng === center.lng ? found.address : null
+  const [found, setFound] = useState<{
+    lat: number
+    lng: number
+    result: ReverseAddress | null
+  } | null>(null)
+  const result = found && found.lat === center.lat && found.lng === center.lng ? found.result : null
+  const address = result
+    ? cafeAddress({
+        road_address: result.roadAddress,
+        building_name: result.buildingName,
+        address: result.address,
+      })
+    : null
   const [name, setName] = useState('')
   const [error, setError] = useState<string | null>(null)
 
@@ -69,10 +77,8 @@ export function PinPicker({
     const { lat, lng } = center
     const t = setTimeout(() => {
       reverseGeocode(lat, lng)
-        .then(
-          (a) => !stale && setFound({ lat, lng, address: a?.address ?? a?.roadAddress ?? null }),
-        )
-        .catch(() => !stale && setFound({ lat, lng, address: null }))
+        .then((a) => !stale && setFound({ lat, lng, result: a }))
+        .catch(() => !stale && setFound({ lat, lng, result: null }))
     }, REVERSE_DELAY_MS)
     // 지도를 다시 옮기면 늦게 온 응답은 버립니다
     return () => {
@@ -98,7 +104,15 @@ export function PinPicker({
       document.getElementById(`${id}-name`)?.focus()
       return
     }
-    onPick({ kind: 'manual', name: name.trim(), lat: center.lat, lng: center.lng, address })
+    onPick({
+      kind: 'manual',
+      name: name.trim(),
+      lat: center.lat,
+      lng: center.lng,
+      address: result?.address ?? result?.roadAddress ?? null,
+      roadAddress: result?.roadAddress ?? null,
+      buildingName: result?.buildingName ?? null,
+    })
   }
 
   if (status === 'failed') {

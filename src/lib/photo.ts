@@ -2,8 +2,9 @@
  * 사진 줄이기 (PRD P-04, 구현 계획 4.7). 여행 수첩(lib/photo.ts)에서 검증한 방식을 옮겼습니다.
  * - 보기용: 긴 변 1600px, 장당 500KB 이하 목표 / 썸네일: 긴 변 800px
  * - WebP를 만들 수 없는 브라우저(아이폰 Safari 등)는 같은 크기의 JPEG
- * - 캔버스로 다시 그리므로 원본의 EXIF(위치 포함)는 남지 않습니다 (커피 노트는 촬영 정보를 저장하지 않음)
+ * - 캔버스로 다시 그리면 파일의 EXIF는 사라지므로, 원본에서 먼저 읽어 함께 돌려줍니다 (cn_photos.exif 등에 저장)
  */
+import { readExif, type PhotoExif } from './exif'
 
 export const FULL_SIZE = 1600
 export const THUMB_SIZE = 800
@@ -19,6 +20,8 @@ export interface PreparedPhoto {
   ext: 'webp' | 'jpg'
   width: number
   height: number
+  /** 원본 사진의 EXIF (없으면 빈 값) */
+  exif: PhotoExif
 }
 
 /** 긴 변이 max를 넘지 않게 줄인 크기 (키우지는 않음) */
@@ -91,6 +94,7 @@ async function encode(canvas: HTMLCanvasElement, type: string, target: number): 
 }
 
 export async function preparePhoto(file: File): Promise<PreparedPhoto> {
+  const exif = await readExif(file)
   let image: ImageBitmap
   try {
     image = await createImageBitmap(file, { imageOrientation: 'from-image' })
@@ -114,7 +118,7 @@ export async function preparePhoto(file: File): Promise<PreparedPhoto> {
       ext === 'webp' ? 'image/webp' : 'image/jpeg',
       THUMB_BYTES,
     )
-    return { full, thumb, ext, width: fullCanvas.width, height: fullCanvas.height }
+    return { full, thumb, ext, width: fullCanvas.width, height: fullCanvas.height, exif }
   } finally {
     image.close()
   }

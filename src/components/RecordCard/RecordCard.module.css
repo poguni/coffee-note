@@ -205,3 +205,13 @@ a.card[data-variant='kissaten']:focus-visible {
   transform: none;
   box-shadow: var(--cn-shadow-selected);
 }
+
+/* 매장 주소 줄 (B·C): 도로명 주소 + 건물 이름 */
+.address {
+  font-size: 12px;
+  color: var(--cn-ink-muted);
+}
+.card[data-variant='kissaten'] .address {
+  font-size: 11px;
+  color: color-mix(in srgb, var(--cn-paper-ink) 75%, var(--cn-surface-paper));
+}

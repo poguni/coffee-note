@@ -288,7 +288,17 @@ export async function installFakeBackend(page: Page, db: FakeDb) {
     db.placeCalls.push(body)
     if (body.action === 'reverse')
       return route.fulfill({
-        json: { address: { address: '서울 중구 태평로1가 31', roadAddress: null } },
+        json: {
+          address: {
+            address: '서울 중구 태평로1가 31',
+            roadAddress: '서울 중구 세종대로 110',
+            buildingName: '서울특별시청',
+          },
+        },
+      })
+    if (body.action === 'building')
+      return route.fulfill({
+        json: { buildingName: body.query === '서울 성동구 연무장길 1' ? '모노빌딩' : null },
       })
     const q = String(body.query ?? '')
     return route.fulfill({
@@ -317,6 +327,8 @@ export function seedRecord(
     district: '성수',
     city_en: 'SEOUL',
     address: '서울 성동구 성수동2가 315-63',
+    road_address: '서울 성동구 연무장길 1',
+    building_name: '모노빌딩',
     provider: 'kakao',
     provider_place_id: '1001',
     lat: 37.5446,

@@ -3,7 +3,7 @@ import { useEffect, useId, useState } from 'react'
 import { Dialog } from '../../components/Dialog/Dialog'
 import { Icon } from '../../components/icons/Icon'
 import ui from '../../components/ui.module.css'
-import { PlaceSearchError, searchPlaces } from '../../lib/places'
+import { cafeAddress, PlaceSearchError, searchPlaces } from '../../lib/places'
 import { useMyCafes } from './api'
 import styles from './CafePicker.module.css'
 import { PinPicker } from './PinPicker'
@@ -145,9 +145,7 @@ export function CafePicker({
                           onClick={() => onPick({ kind: 'existing', cafe: c })}
                         >
                           <span className={styles.itemName}>{c.name}</span>
-                          <span className={styles.itemSub}>
-                            {[c.city, c.district].filter(Boolean).join(' ') || c.address}
-                          </span>
+                          <span className={styles.itemSub}>{cafeAddress(c)}</span>
                         </button>
                       </li>
                     ))}

@@ -126,6 +126,7 @@
 .scoreBox {
   flex: 1 1 260px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 16px;
   border: var(--cn-border) solid var(--cn-ink);

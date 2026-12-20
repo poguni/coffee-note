@@ -4,6 +4,7 @@ import { ScoreInput } from '../../components/ScoreBadge/ScoreInput'
 import ui from '../../components/ui.module.css'
 import { QUICK_TYPES, quickTypeOf } from '../../content/drinks'
 import { todayISO } from '../../lib/dates'
+import { cafeAddress } from '../../lib/places'
 import { useTheme } from '../../theme/ThemeContext'
 import type { Theme } from '../../theme/themes'
 import { useSignedUrls } from './api'
@@ -32,14 +33,20 @@ function choiceLabel(choice: CafeChoice): { name: string; sub: string } {
     const c = choice.cafe
     return {
       name: c.name,
-      sub: [[c.city, c.district].filter(Boolean).join(' ') || c.address, '저장한 매장']
-        .filter(Boolean)
-        .join(' · '),
+      sub: [cafeAddress(c), '저장한 매장'].filter(Boolean).join(' · '),
     }
   }
   if (choice.kind === 'place')
-    return { name: choice.place.name, sub: `${choice.place.address} · 카카오 장소 검색` }
-  return { name: choice.name, sub: `${choice.address ?? '지도에서 지정한 위치'} · 직접 지정` }
+    return {
+      name: choice.place.name,
+      sub: `${choice.place.roadAddress ?? choice.place.address} · 카카오 장소 검색`,
+    }
+  const address = cafeAddress({
+    road_address: choice.roadAddress,
+    building_name: choice.buildingName,
+    address: choice.address,
+  })
+  return { name: choice.name, sub: `${address ?? '지도에서 지정한 위치'} · 직접 지정` }
 }
 
 /** 고치기: 저장된 한 잔에서 처음 값 */

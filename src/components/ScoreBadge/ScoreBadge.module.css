@@ -9,6 +9,9 @@
   font-weight: 700;
   font-size: 44px;
   line-height: 1;
+  /* 좁은 칸에서도 "4.5"가 쪼개지지 않게 */
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .roastery[data-size='sm'] .number {
   font-size: 20px;
@@ -17,6 +20,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
+  flex-shrink: 0;
 }
 .beans {
   display: flex;

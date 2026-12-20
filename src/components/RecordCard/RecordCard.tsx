@@ -45,13 +45,14 @@ export function RecordCard({ record, theme: forced, preview = false }: RecordCar
         </svg>
         <span className={styles.main}>
           <span className={styles.meta}>
-            {t.code} · {t.date} · {t.place}
+            {t.code} · {t.date}
           </span>
           <span className={styles.titleRow}>
             <span className={styles.cafe}>{t.cafeName}</span>
             {quick}
           </span>
           <span className={styles.drink}>{t.drink}</span>
+          <span className={styles.address}>{t.place}</span>
         </span>
         <ScoreBadge stars={record.stars} size="sm" theme={theme} />
       </>
@@ -66,6 +67,7 @@ export function RecordCard({ record, theme: forced, preview = false }: RecordCar
             {quick}
           </span>
           <span className={styles.drink}>{t.drink}</span>
+          <span className={styles.address}>{t.place}</span>
         </span>
         <span className={styles.perforation} aria-hidden="true" />
         <span className={styles.stub}>

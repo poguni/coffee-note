@@ -25,6 +25,8 @@ const base: DrinkRecord = {
     district: '성수',
     city_en: 'SEOUL',
     address: null,
+    road_address: null,
+    building_name: null,
     provider: 'kakao',
     provider_place_id: '1',
     lat: 37.5,
@@ -54,6 +56,19 @@ describe('기록 카드 글자 (DESIGN.md 6.3)', () => {
       cafe: { ...base.cafe, country: 'JP', city: '교토', district: '祇園', city_en: 'KYOTO' },
     }
     expect(cardText(jp)).toMatchObject({ code: 'JP-0041', route: 'KYOTO · 祇園 → ネルドリップ' })
+  })
+
+  test('도로명 주소가 있으면 도로명 주소 + 건물 이름을 보여 준다 (2026-12-21)', () => {
+    const cafe = {
+      ...base.cafe,
+      address: '서울 종로구 수송동 58',
+      road_address: '서울 종로구 삼봉로 81',
+      building_name: '두산위브파빌리온',
+    }
+    expect(cardText({ ...base, cafe }).place).toBe('서울 종로구 삼봉로 81 두산위브파빌리온')
+    expect(cardText({ ...base, cafe: { ...cafe, road_address: null } }).place).toBe(
+      '서울 종로구 수송동 58',
+    )
   })
 
   test('음료 이름에 이미 추출 방식이 있으면 겹쳐 쓰지 않는다', () => {

@@ -66,6 +66,7 @@ export type Database = {
       cn_cafes: {
         Row: {
           address: string | null
+          building_name: string | null
           city: string | null
           city_en: string | null
           country: string
@@ -80,6 +81,7 @@ export type Database = {
           name_alias: string | null
           provider: string
           provider_place_id: string | null
+          road_address: string | null
           tags: string[]
           updated_at: string
           user_id: string
@@ -87,6 +89,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           address?: string | null
+          building_name?: string | null
           city?: string | null
           city_en?: string | null
           country: string
@@ -101,12 +104,14 @@ export type Database = {
           name_alias?: string | null
           provider: string
           provider_place_id?: string | null
+          road_address?: string | null
           tags?: string[]
           updated_at?: string
           user_id?: string
         }
         Update: {
           address?: string | null
+          building_name?: string | null
           city?: string | null
           city_en?: string | null
           country?: string
@@ -121,6 +126,7 @@ export type Database = {
           name_alias?: string | null
           provider?: string
           provider_place_id?: string | null
+          road_address?: string | null
           tags?: string[]
           updated_at?: string
           user_id?: string
@@ -222,12 +228,16 @@ export type Database = {
         Row: {
           created_at: string
           drink_id: string | null
+          exif: NonNullable<Json>
           height: number | null
           id: string
           is_cover: boolean
           kind: string
+          lat: number | null
+          lng: number | null
           sort_order: number
           storage_path: string
+          taken_at: string | null
           thumb_path: string
           updated_at: string
           user_id: string
@@ -238,12 +248,16 @@ export type Database = {
         Insert: {
           created_at?: string
           drink_id?: string | null
+          exif?: NonNullable<Json>
           height?: number | null
           id?: string
           is_cover?: boolean
           kind: string
+          lat?: number | null
+          lng?: number | null
           sort_order?: number
           storage_path: string
+          taken_at?: string | null
           thumb_path: string
           updated_at?: string
           user_id?: string
@@ -253,12 +267,16 @@ export type Database = {
         Update: {
           created_at?: string
           drink_id?: string | null
+          exif?: NonNullable<Json>
           height?: number | null
           id?: string
           is_cover?: boolean
           kind?: string
+          lat?: number | null
+          lng?: number | null
           sort_order?: number
           storage_path?: string
+          taken_at?: string | null
           thumb_path?: string
           updated_at?: string
           user_id?: string

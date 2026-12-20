@@ -12,6 +12,8 @@ export interface Cafe {
   district: string | null
   city_en: string | null
   address: string | null
+  road_address: string | null
+  building_name: string | null
   provider: string
   provider_place_id: string | null
   lat: number
@@ -54,7 +56,15 @@ export interface DrinkRecord {
 export type CafeChoice =
   | { kind: 'existing'; cafe: Cafe }
   | { kind: 'place'; place: PlaceResult }
-  | { kind: 'manual'; name: string; lat: number; lng: number; address: string | null }
+  | {
+      kind: 'manual'
+      name: string
+      lat: number
+      lng: number
+      address: string | null
+      roadAddress: string | null
+      buildingName: string | null
+    }
 
 /** 입력 중인 사진 한 장: 이미 올린 사진이거나, 줄여 둔 새 사진 */
 export interface PhotoDraft {

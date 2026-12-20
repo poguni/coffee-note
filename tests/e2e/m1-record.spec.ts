@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
+import { SEOUL_CAFE_EXIF, withExif } from '../../src/test/exifJpeg'
 import { emptyDb, seedRecord } from './fakeDb'
 import { expect, FAKE_USER, loginAsFake, setStoredTheme, test } from './fixtures'
 
@@ -21,6 +22,20 @@ async function makePng(page: Page): Promise<Buffer> {
   return Buffer.from(base64, 'base64')
 }
 
+/** EXIF(카메라·촬영 설정·시각·GPS)를 넣은 시험용 JPEG */
+async function makeJpegWithExif(page: Page): Promise<Buffer> {
+  const base64 = await page.evaluate(() => {
+    const c = document.createElement('canvas')
+    c.width = 640
+    c.height = 480
+    const ctx = c.getContext('2d')!
+    ctx.fillStyle = '#3e5a45'
+    ctx.fillRect(0, 0, 640, 480)
+    return c.toDataURL('image/jpeg', 0.9).split(',')[1]
+  })
+  return Buffer.from(withExif(new Uint8Array(Buffer.from(base64, 'base64')), SEOUL_CAFE_EXIF))
+}
+
 async function openQuickRecord(page: Page) {
   await page.goto('/new')
   await expect(page.getByRole('dialog', { name: '빠른 기록' })).toBeVisible()
@@ -38,14 +53,15 @@ test.describe('M1 빠른 기록', () => {
     await picker.getByRole('button', { name: /모노 로스터스/ }).click()
     await expect(picker).toBeHidden()
     await expect(dialog.getByText('모노 로스터스')).toBeVisible()
+    await expect(dialog.getByText('서울 성동구 연무장길 1 · 카카오 장소 검색')).toBeVisible()
 
     await dialog.getByRole('textbox', { name: '무엇을 마셨나요?' }).fill('에티오피아 구지 함벨라')
     await dialog.getByRole('button', { name: '핸드드립' }).click()
     await dialog.getByRole('button', { name: 'HOT' }).click()
     await dialog.locator('input[type=file]').setInputFiles({
-      name: 'coffee.png',
-      mimeType: 'image/png',
-      buffer: await makePng(page),
+      name: 'coffee.jpg',
+      mimeType: 'image/jpeg',
+      buffer: await makeJpegWithExif(page),
     })
     await expect(dialog.getByRole('img', { name: '음료 사진 1' })).toBeVisible()
 
@@ -62,6 +78,7 @@ test.describe('M1 빠른 기록', () => {
     await expect(card).toBeVisible()
     await expect(card).toContainText('보완 필요')
     await expect(card).toContainText('에티오피아 구지 함벨라 · 핸드드립')
+    await expect(card).toContainText('서울 성동구 연무장길 1 모노빌딩')
 
     // 저장된 값 (구현 계획 3장 2·3, PRD E-01·P-04)
     const db = server.db
@@ -72,6 +89,8 @@ test.describe('M1 빠른 기록', () => {
       city: '서울',
       district: '성수',
       city_en: 'SEOUL',
+      road_address: '서울 성동구 연무장길 1',
+      building_name: '모노빌딩',
     })
     expect(db.cn_drinks[0]).toMatchObject({
       overall: 9,
@@ -84,8 +103,14 @@ test.describe('M1 빠른 기록', () => {
       kind: 'drink',
       is_cover: true,
       drink_id: db.cn_drinks[0].id,
-      width: 600,
+      width: 640,
     })
+    // EXIF는 줄인 파일에서 사라지므로 원본에서 읽어 행에 저장 (2026-12-21)
+    const photo = db.cn_photos[0] as Record<string, unknown>
+    expect(photo.exif).toMatchObject({ Make: 'Apple', Model: 'iPhone 15 Pro', ISO: 200 })
+    expect(photo.lat as number).toBeCloseTo(37.5726, 3)
+    expect(photo.lng as number).toBeCloseTo(126.9815, 3)
+    expect(String(photo.taken_at)).toMatch(/^2026-12-20T/)
     expect(db.uploads.map((u) => u.path)).toEqual([
       expect.stringMatching(new RegExp(`^${FAKE_USER.id}/${db.cn_visits[0].id}/[\\w-]+\\.webp$`)),
       expect.stringMatching(/_thumb800\.webp$/),
@@ -134,13 +159,13 @@ test.describe('M1 빠른 기록', () => {
     await dialog.getByRole('button', { name: '매장 찾기' }).click()
     await page.getByRole('button', { name: '지도에서 직접 위치 지정' }).click()
     const pin = page.getByRole('dialog', { name: '지도에서 위치 지정' })
-    await expect(pin.getByText('서울 중구 태평로1가 31')).toBeVisible()
+    await expect(pin.getByText('서울 중구 세종대로 110 서울특별시청')).toBeVisible()
     await pin.getByRole('button', { name: '이 위치로 정하기' }).click()
     await expect(pin.getByRole('alert')).toHaveText('매장 이름을 적어 주세요.')
     await pin.getByRole('textbox', { name: '매장 이름' }).fill('골목 끝 로스터리')
     await pin.getByRole('button', { name: '이 위치로 정하기' }).click()
     await expect(dialog.getByText('골목 끝 로스터리')).toBeVisible()
-    await expect(dialog.getByText(/직접 지정/)).toBeVisible()
+    await expect(dialog.getByText('서울 중구 세종대로 110 서울특별시청 · 직접 지정')).toBeVisible()
     expect(server.db.placeCalls.some((c) => c.action === 'reverse')).toBe(true)
   })
 })
@@ -228,7 +253,8 @@ test.describe('M1 세 테마 화면', () => {
       const cards = page.getByRole('link', { name: /모노 로스터스|喫茶 ほたる/ })
       await expect(cards).toHaveCount(2)
       if (theme === 'lab')
-        await expect(page.getByText(/KR-0001 · 12\.14 · 서울 성수/)).toBeVisible()
+        await expect(page.getByText('KR-0001 · 12.14', { exact: true })).toBeVisible()
+      await expect(page.getByText('서울 성동구 연무장길 1 모노빌딩').first()).toBeVisible()
       if (theme === 'kissaten')
         await expect(page.getByText('KYOTO · 祇園 → ネルドリップ')).toBeVisible()
       if (theme === 'roastery') await expect(page.getByText('12.14', { exact: true })).toBeVisible()

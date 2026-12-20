@@ -1,12 +1,15 @@
 import { servedLabel } from '../../content/drinks'
 import { shortDate } from '../../lib/dates'
+import { cafeAddress } from '../../lib/places'
 import { recordNo } from '../../lib/recordNo'
 import type { DrinkRecord } from '../../features/record/types'
 
 /** 카드에 보이는 글자 (세 테마가 같은 데이터에서 뽑음) */
 export function cardText(record: DrinkRecord) {
   const { cafe } = record
+  // 도로명 주소 + 건물 이름 (2026-12-21 사용자 요청). 주소가 없으면 도시·동네
   const place =
+    cafeAddress(cafe) ||
     [cafe.city, cafe.district].filter(Boolean).join(' ') ||
     (cafe.country === 'JP' ? '일본' : '한국')
   const served = servedLabel(record.drinkType, record.brewMethod)

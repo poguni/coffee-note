@@ -30,6 +30,8 @@ const SAMPLE: DrinkRecord = {
     district: '성수',
     city_en: 'SEOUL',
     address: null,
+    road_address: null,
+    building_name: null,
     provider: 'manual',
     provider_place_id: null,
     lat: 37.54,
