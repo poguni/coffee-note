@@ -1,0 +1,97 @@
+/* A: 큰 숫자 + 원두 */
+.roastery {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.number {
+  font-family: var(--cn-font-display);
+  font-weight: 700;
+  font-size: 44px;
+  line-height: 1;
+}
+.roastery[data-size='sm'] .number {
+  font-size: 20px;
+}
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.beans {
+  display: flex;
+  gap: 1px;
+}
+.word {
+  font-family: var(--cn-font-accent);
+  font-size: 22px;
+  line-height: 1.1;
+  color: var(--cn-accent-text);
+}
+
+/* B: 고정폭 숫자 */
+.lab {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+}
+.labScore {
+  font-family: var(--cn-font-accent);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1;
+}
+.lab[data-size='sm'] .labScore {
+  font-size: 20px;
+}
+.labMax {
+  font-size: 13px;
+  color: var(--cn-ink-muted);
+}
+.labWord {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--cn-accent-text);
+}
+
+/* C: 이중 테두리 원형 도장, 국가 색 */
+/* 바깥에서 --stamp-ink를 주면(기차표 위 종이용 국가 색) 그 색을 씁니다 */
+.stamp {
+  --ink: var(--stamp-ink, var(--cn-kr));
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 3px double var(--ink);
+  color: var(--ink);
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1.1;
+  transform: rotate(calc(var(--cn-tilt) * -1));
+}
+.stamp[data-country='jp'] {
+  --ink: var(--stamp-ink, var(--cn-jp));
+}
+.stampScore {
+  font-family: var(--cn-font-display);
+  font-weight: 800;
+  font-size: 22px;
+}
+.stampSub {
+  font-size: 10px;
+}
+.stamp[data-size='sm'] {
+  width: 50px;
+  height: 50px;
+  border-width: 2px;
+  border-style: solid;
+  transform: rotate(-12deg);
+}
+.stamp[data-size='sm'] .stampScore {
+  font-size: 17px;
+}
+.stamp[data-size='sm'] .stampSub {
+  font-size: 9px;
+}

@@ -1,0 +1,75 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 16px 24px;
+}
+.header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.title {
+  font-size: 21px;
+}
+.iconBtn {
+  width: var(--cn-touch);
+  height: var(--cn-touch);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  border-radius: var(--cn-radius-sm);
+}
+.searchRow {
+  display: flex;
+  gap: 8px;
+}
+.searchRow input {
+  flex: 1;
+  min-width: 0;
+}
+.searchRow button {
+  padding: 0 16px;
+}
+.note {
+  margin: -6px 0 0;
+  font-size: var(--cn-text-sm);
+  color: var(--cn-ink-muted);
+}
+.sub {
+  font-size: var(--cn-text-md);
+  margin-bottom: 6px;
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.item {
+  width: 100%;
+  min-height: var(--cn-touch);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 10px 14px;
+  text-align: left;
+  background: var(--cn-surface);
+  border: var(--cn-border) solid var(--cn-ink);
+  border-radius: var(--cn-radius-sm);
+}
+:global([data-theme='kissaten']) .item {
+  border-color: var(--cn-line);
+}
+.itemName {
+  font-weight: 700;
+}
+.itemSub {
+  font-size: var(--cn-text-sm);
+  color: var(--cn-ink-muted);
+}

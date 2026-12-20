@@ -1,0 +1,64 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.help {
+  margin: 0;
+  font-size: var(--cn-text-sm);
+  color: var(--cn-ink-muted);
+}
+.mapArea {
+  position: relative;
+  height: 300px;
+  border: var(--cn-border) solid var(--cn-ink);
+  border-radius: var(--cn-radius-md);
+  overflow: hidden;
+  background: var(--cn-surface-2);
+}
+.map {
+  position: absolute;
+  inset: 0;
+}
+.map:focus-visible {
+  outline-offset: -4px;
+}
+/* 가운데 고정 핀: 핀 끝이 정확히 가운데에 오도록 */
+.pin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -100%);
+  color: var(--cn-kr);
+  pointer-events: none;
+  z-index: 2;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.4));
+}
+.loading {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.address {
+  margin: 0;
+  font-size: var(--cn-text-sm);
+}
+.locate {
+  align-self: flex-start;
+  min-height: var(--cn-touch);
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--cn-accent-text);
+  font-weight: 700;
+  text-decoration: underline;
+}
+.actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}

@@ -1,0 +1,430 @@
+import { queryOptions, useQuery } from '@tanstack/react-query'
+import { parseKoreanAddress } from '../../lib/places'
+import { photoPaths } from '../../lib/photo'
+import { fromStored, toStored } from '../../lib/score'
+import { supabase } from '../../lib/supabase'
+import type { Cafe, CafeChoice, DrinkRecord, Photo, PhotoDraft, RecordInput } from './types'
+
+export const BUCKET = 'cn-photos'
+
+const CAFE_COLUMNS =
+  'id, name, name_alias, country, city, district, city_en, address, provider, provider_place_id, lat, lng'
+const PHOTO_COLUMNS = 'id, kind, drink_id, storage_path, thumb_path, is_cover, sort_order'
+const DRINK_COLUMNS =
+  'id, seq, name, drink_type, brew_method, temperature, overall, note, flavor_tags, intensity, created_at'
+
+export const recordKeys = {
+  all: ['records'] as const,
+  recent: (limit: number) => ['records', 'recent', limit] as const,
+  drink: (id: string) => ['records', 'drink', id] as const,
+  cafes: ['cafes', 'mine'] as const,
+}
+
+type DrinkRow = {
+  id: string
+  seq: number
+  name: string
+  drink_type: string
+  brew_method: string | null
+  temperature: string | null
+  overall: number
+  note: string | null
+  flavor_tags: string[]
+  intensity: unknown
+}
+type VisitRow = {
+  id: string
+  visited_at: string
+  is_detailed: boolean
+  cafe: Cafe | null
+  photos: Photo[]
+}
+
+function sortPhotos(photos: Photo[]): Photo[] {
+  return [...photos].sort(
+    (a, b) => Number(b.is_cover) - Number(a.is_cover) || a.sort_order - b.sort_order,
+  )
+}
+
+/** 이 잔의 대표 사진: 이 잔의 음료 사진 → 방문 대표 사진 → 첫 사진 */
+export function coverFor(drinkId: string, photos: Photo[]): Photo | null {
+  return (
+    photos.find((p) => p.drink_id === drinkId && p.kind === 'drink') ??
+    photos.find((p) => p.is_cover) ??
+    photos[0] ??
+    null
+  )
+}
+
+export function toDrinkRecord(drink: DrinkRow, visit: VisitRow): DrinkRecord {
+  const photos = sortPhotos(visit.photos ?? [])
+  const intensity =
+    drink.intensity && typeof drink.intensity === 'object'
+      ? (drink.intensity as Record<string, number>)
+      : {}
+  return {
+    id: drink.id,
+    seq: drink.seq,
+    name: drink.name,
+    drinkType: drink.drink_type,
+    brewMethod: drink.brew_method,
+    temperature:
+      drink.temperature === 'hot' || drink.temperature === 'ice' ? drink.temperature : null,
+    stars: fromStored(drink.overall),
+    note: drink.note,
+    flavorTags: drink.flavor_tags ?? [],
+    intensity,
+    visitId: visit.id,
+    visitedAt: visit.visited_at,
+    isDetailed: visit.is_detailed,
+    cafe: visit.cafe as Cafe,
+    photos,
+    cover: coverFor(drink.id, photos),
+  }
+}
+
+/** 최근 기록 (방문일 최신순, 한 방문의 여러 잔은 각각 카드 하나) */
+export function recentRecordsQuery(limit = 12) {
+  return queryOptions({
+    queryKey: recordKeys.recent(limit),
+    queryFn: async (): Promise<DrinkRecord[]> => {
+      const { data, error } = await supabase
+        .from('cn_visits')
+        .select(
+          `id, visited_at, is_detailed, created_at, cafe:cn_cafes(${CAFE_COLUMNS}), photos:cn_photos(${PHOTO_COLUMNS}), drinks:cn_drinks(${DRINK_COLUMNS})`,
+        )
+        .order('visited_at', { ascending: false })
+        .order('created_at', { ascending: false })
+        .limit(limit)
+      if (error) throw error
+      const rows = (data ?? []) as unknown as (VisitRow & {
+        drinks: (DrinkRow & { created_at: string })[]
+      })[]
+      return rows.flatMap((visit) =>
+        [...visit.drinks]
+          .sort((a, b) => a.created_at.localeCompare(b.created_at))
+          .map((d) => toDrinkRecord(d, visit)),
+      )
+    },
+  })
+}
+
+export function useRecentRecords(limit = 12) {
+  return useQuery(recentRecordsQuery(limit))
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+export function useDrink(id: string | undefined) {
+  return useQuery({
+    queryKey: recordKeys.drink(id ?? ''),
+    enabled: Boolean(id),
+    queryFn: async (): Promise<DrinkRecord | null> => {
+      // 주소의 id가 uuid 형식이 아니면 서버에 묻지 않고 "찾지 못함"
+      if (!UUID.test(id!)) return null
+      const { data, error } = await supabase
+        .from('cn_drinks')
+        .select(
+          `${DRINK_COLUMNS}, visit:cn_visits(id, visited_at, is_detailed, cafe:cn_cafes(${CAFE_COLUMNS}), photos:cn_photos(${PHOTO_COLUMNS}))`,
+        )
+        .eq('id', id!)
+        .maybeSingle()
+      if (error) throw error
+      if (!data) return null
+      const row = data as unknown as DrinkRow & { visit: VisitRow }
+      return toDrinkRecord(row, row.visit)
+    },
+  })
+}
+
+/** 내가 저장한 매장 (최근에 고친 순). 매장 찾기에서 검색 전에 먼저 보여 줍니다 */
+export function useMyCafes() {
+  return useQuery({
+    queryKey: recordKeys.cafes,
+    queryFn: async (): Promise<Cafe[]> => {
+      const { data, error } = await supabase
+        .from('cn_cafes')
+        .select(CAFE_COLUMNS)
+        .order('updated_at', { ascending: false })
+        .limit(20)
+      if (error) throw error
+      return (data ?? []) as Cafe[]
+    },
+  })
+}
+
+/** 사진 보기 주소 (비공개 버킷이라 서명된 주소, 1시간) */
+export function useSignedUrls(paths: string[]) {
+  const sorted = [...new Set(paths)].sort()
+  return useQuery({
+    queryKey: ['signed', ...sorted],
+    enabled: sorted.length > 0,
+    staleTime: 50 * 60 * 1000,
+    queryFn: async (): Promise<Record<string, string>> => {
+      const { data, error } = await supabase.storage.from(BUCKET).createSignedUrls(sorted, 3600)
+      if (error) throw error
+      const urls: Record<string, string> = {}
+      for (const item of data ?? [])
+        if (item.path && item.signedUrl) urls[item.path] = item.signedUrl
+      return urls
+    },
+  })
+}
+
+// ───────── 저장 ─────────
+
+/** 고른 매장의 id. 같은 장소 ID로 저장한 매장이 있으면 다시 씁니다. created는 이번에 새로 만들었는지 */
+async function resolveCafe(choice: CafeChoice): Promise<{ id: string; created: boolean }> {
+  if (choice.kind === 'existing') return { id: choice.cafe.id, created: false }
+
+  if (choice.kind === 'place') {
+    const p = choice.place
+    const findSaved = async () => {
+      const found = await supabase
+        .from('cn_cafes')
+        .select('id')
+        .eq('provider', p.provider)
+        .eq('provider_place_id', p.placeId)
+        .maybeSingle()
+      if (found.error) throw found.error
+      return found.data
+    }
+    const saved = await findSaved()
+    if (saved) return { id: saved.id, created: false }
+    const { data, error } = await supabase
+      .from('cn_cafes')
+      .insert({
+        name: p.name,
+        country: 'KR',
+        address: p.address,
+        lat: p.lat,
+        lng: p.lng,
+        provider: p.provider,
+        provider_place_id: p.placeId,
+        ...parseKoreanAddress(p.address),
+      })
+      .select('id')
+      .single()
+    if (error) {
+      // 그 사이 다른 기기에서 같은 장소를 저장했으면(유일 인덱스 23505) 그 매장을 씁니다
+      if (error.code === '23505') {
+        const again = await findSaved()
+        if (again) return { id: again.id, created: false }
+      }
+      throw error
+    }
+    return { id: data.id, created: true }
+  }
+
+  const { data, error } = await supabase
+    .from('cn_cafes')
+    .insert({
+      name: choice.name.trim(),
+      country: 'KR',
+      address: choice.address,
+      lat: choice.lat,
+      lng: choice.lng,
+      provider: 'manual',
+      ...(choice.address ? parseKoreanAddress(choice.address) : {}),
+    })
+    .select('id')
+    .single()
+  if (error) throw error
+  return { id: data.id, created: true }
+}
+
+/** 새 사진을 올려 행까지 만든 뒤 알려 줍니다 (폼이 그 사진을 '이미 올린 사진'으로 바꿔, 다시 저장할 때 중복으로 올리지 않게) */
+export type PhotoSaved = (key: string, photo: Photo) => void
+
+/**
+ * 새 사진을 한 장씩 "파일 2개 올리기 → 행 만들기" 한 묶음으로 저장합니다.
+ * 한 장이 실패하면 그 사진의 파일만 지우고 멈춥니다. 앞에서 성공한 사진은 그대로 둡니다.
+ */
+async function uploadNewPhotos(
+  userId: string,
+  visitId: string,
+  drinkId: string,
+  drafts: PhotoDraft[],
+  onSaved?: PhotoSaved,
+) {
+  for (const [index, draft] of drafts.entries()) {
+    if (!draft.prepared) continue
+    const { full, thumb, ext, width, height } = draft.prepared
+    const paths = photoPaths(userId, visitId, crypto.randomUUID(), ext)
+    const type = ext === 'webp' ? 'image/webp' : 'image/jpeg'
+    const uploaded: string[] = []
+    try {
+      for (const [path, blob] of [
+        [paths.full, full],
+        [paths.thumb, thumb],
+      ] as const) {
+        const { error } = await supabase.storage
+          .from(BUCKET)
+          .upload(path, blob, { contentType: type })
+        if (error) throw error
+        uploaded.push(path)
+      }
+      const { data, error } = await supabase
+        .from('cn_photos')
+        .insert({
+          visit_id: visitId,
+          drink_id: draft.kind === 'drink' ? drinkId : null,
+          kind: draft.kind,
+          storage_path: paths.full,
+          thumb_path: paths.thumb,
+          width,
+          height,
+          is_cover: index === 0,
+          sort_order: index,
+        })
+        .select(PHOTO_COLUMNS)
+        .single()
+      if (error) throw error
+      onSaved?.(draft.key, data as Photo)
+    } catch (e) {
+      if (uploaded.length) await supabase.storage.from(BUCKET).remove(uploaded)
+      throw e
+    }
+  }
+}
+
+function drinkValues(input: RecordInput) {
+  return {
+    name: input.name.trim(),
+    drink_type: input.drinkType,
+    brew_method: input.brewMethod,
+    temperature: input.temperature,
+    overall: toStored(input.stars),
+    note: input.note.trim() || null,
+  }
+}
+
+/**
+ * 빠른 기록 저장 (구현 계획 4.5): 매장 → 방문 → 음료 → 사진.
+ * 중간에 실패하면 올린 파일과 만든 행을 지워 반쯤 저장된 기록이 남지 않게 하고, 오류를 그대로 던집니다.
+ */
+export async function createRecord(
+  userId: string,
+  input: RecordInput,
+  onPhotoSaved?: PhotoSaved,
+): Promise<{ drinkId: string; visitId: string }> {
+  const saved: Photo[] = []
+  let cafe: { id: string; created: boolean } | null = null
+  let visitId: string | null = null
+  try {
+    cafe = await resolveCafe(input.cafe)
+    const visit = await supabase
+      .from('cn_visits')
+      .insert({ cafe_id: cafe.id, visited_at: input.visitedAt })
+      .select('id')
+      .single()
+    if (visit.error) throw visit.error
+    visitId = visit.data.id
+    const drink = await supabase
+      .from('cn_drinks')
+      .insert({ visit_id: visitId, ...drinkValues(input) })
+      .select('id')
+      .single()
+    if (drink.error) throw drink.error
+    await uploadNewPhotos(userId, visitId, drink.data.id, input.photos, (key, photo) => {
+      saved.push(photo)
+      onPhotoSaved?.(key, photo)
+    })
+    return { drinkId: drink.data.id, visitId }
+  } catch (e) {
+    // 앞에서 성공한 사진의 파일도 지웁니다 (행은 방문을 지울 때 함께 지워짐)
+    if (saved.length)
+      await supabase.storage
+        .from(BUCKET)
+        .remove(saved.flatMap((p) => [p.storage_path, p.thumb_path]))
+    if (visitId) await supabase.from('cn_visits').delete().eq('id', visitId)
+    if (cafe?.created) await supabase.from('cn_cafes').delete().eq('id', cafe.id)
+    throw e
+  }
+}
+
+/** 기록 고치기: 매장·방문일·음료 값, 사진(빼기 → 순서·종류 바꾸기 → 새로 올리기) */
+export async function updateRecord(
+  userId: string,
+  original: DrinkRecord,
+  input: RecordInput,
+  onPhotoSaved?: PhotoSaved,
+): Promise<void> {
+  let cafeId = original.cafe.id
+  if (input.cafe.kind !== 'existing' || input.cafe.cafe.id !== original.cafe.id) {
+    cafeId = (await resolveCafe(input.cafe)).id
+  }
+  const visit = await supabase
+    .from('cn_visits')
+    .update({ cafe_id: cafeId, visited_at: input.visitedAt })
+    .eq('id', original.visitId)
+  if (visit.error) throw visit.error
+  const drink = await supabase.from('cn_drinks').update(drinkValues(input)).eq('id', original.id)
+  if (drink.error) throw drink.error
+
+  // 뺀 사진: 행을 지운 뒤 파일을 지웁니다 (파일 삭제가 실패해도 화면에는 보이지 않음)
+  const keptIds = new Set(input.photos.flatMap((p) => (p.existing ? [p.existing.id] : [])))
+  const removed = original.photos.filter((p) => !keptIds.has(p.id))
+  if (removed.length) {
+    const del = await supabase
+      .from('cn_photos')
+      .delete()
+      .in(
+        'id',
+        removed.map((p) => p.id),
+      )
+    if (del.error) throw del.error
+    await supabase.storage
+      .from(BUCKET)
+      .remove(removed.flatMap((p) => [p.storage_path, p.thumb_path]))
+  }
+
+  // 남은 사진의 대표·순서·종류: 대표를 먼저 모두 끈 뒤(방문당 대표 1장 제약) 다시 매깁니다
+  const clear = await supabase
+    .from('cn_photos')
+    .update({ is_cover: false })
+    .eq('visit_id', original.visitId)
+  if (clear.error) throw clear.error
+  for (const [index, draft] of input.photos.entries()) {
+    if (!draft.existing) continue
+    const { error } = await supabase
+      .from('cn_photos')
+      .update({
+        kind: draft.kind,
+        // 같은 방문의 다른 잔에 연결된 음료 사진은 그 연결을 지킵니다
+        drink_id:
+          draft.kind !== 'drink'
+            ? null
+            : draft.existing.drink_id && draft.existing.drink_id !== original.id
+              ? draft.existing.drink_id
+              : original.id,
+        sort_order: index,
+        is_cover: index === 0,
+      })
+      .eq('id', draft.existing.id)
+    if (error) throw error
+  }
+  await uploadNewPhotos(userId, original.visitId, original.id, input.photos, onPhotoSaved)
+}
+
+/** 기록 지우기: 방문의 마지막 잔이면 방문째 지우고 사진 파일을 지웁니다. 매장은 남깁니다 */
+export async function deleteRecord(record: DrinkRecord): Promise<void> {
+  const { count, error } = await supabase
+    .from('cn_drinks')
+    .select('id', { count: 'exact', head: true })
+    .eq('visit_id', record.visitId)
+  if (error) throw error
+  if ((count ?? 0) > 1) {
+    const del = await supabase.from('cn_drinks').delete().eq('id', record.id)
+    if (del.error) throw del.error
+    return
+  }
+  // 행을 먼저 지웁니다. 파일 삭제가 실패해도 화면에는 깨진 기록이 남지 않고, 보이지 않는 파일만 남습니다
+  const del = await supabase.from('cn_visits').delete().eq('id', record.visitId)
+  if (del.error) throw del.error
+  const files = record.photos.flatMap((p) => [p.storage_path, p.thumb_path])
+  if (files.length) {
+    const rm = await supabase.storage.from(BUCKET).remove(files)
+    if (rm.error) console.warn('사진 파일을 지우지 못했어요', rm.error)
+  }
+}

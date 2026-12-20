@@ -1,0 +1,99 @@
+.wrap {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-areas:
+    'cells current'
+    'hint current';
+  align-items: center;
+  gap: 2px 12px;
+}
+.cells {
+  grid-area: cells;
+  display: flex;
+  gap: 2px;
+}
+.cell {
+  width: var(--cn-touch);
+  height: var(--cn-touch);
+  padding: 0;
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hint {
+  grid-area: hint;
+  margin: 0;
+  font-size: 11px;
+  color: var(--cn-ink-muted);
+}
+.current {
+  grid-area: current;
+  min-width: 84px;
+  display: flex;
+  justify-content: center;
+}
+.empty {
+  font-size: var(--cn-text-xs);
+  color: var(--cn-ink-muted);
+  text-align: center;
+}
+/* A: 큰 숫자 아래 손글씨 평가어 (시안 A 빠른 기록) */
+.stacked {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+}
+.stackedNum {
+  font-family: var(--cn-font-display);
+  font-weight: 700;
+  font-size: 32px;
+  line-height: 1;
+}
+.stackedWord {
+  font-family: var(--cn-font-accent);
+  font-size: 19px;
+  line-height: 1.1;
+  color: var(--cn-accent-text);
+}
+
+/* B: 막대 칸 */
+.mark {
+  display: block;
+  width: 34px;
+  height: 22px;
+  border: var(--cn-border) solid var(--cn-ink);
+  background: var(--cn-rating-off);
+}
+.cell[data-state='full'] .mark {
+  background: var(--cn-rating-on);
+}
+.cell[data-state='half'] .mark {
+  background: linear-gradient(90deg, var(--cn-rating-on) 50%, var(--cn-rating-off) 50%);
+}
+
+/* C: 빛나는 점 */
+:global([data-theme='kissaten']) .mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--cn-accent);
+}
+:global([data-theme='kissaten']) .cell[data-state='full'] .mark {
+  background: var(--cn-rating-on);
+  box-shadow: var(--cn-rating-glow);
+}
+:global([data-theme='kissaten']) .cell[data-state='half'] .mark {
+  background: linear-gradient(90deg, var(--cn-rating-on) 50%, transparent 50%);
+  box-shadow: var(--cn-rating-glow);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cell:active :global(svg),
+  .cell:active .mark {
+    transform: scale(1.12);
+    transition: transform 0.12s;
+  }
+}

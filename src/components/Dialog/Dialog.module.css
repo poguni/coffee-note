@@ -1,0 +1,47 @@
+.dialog {
+  padding: 0;
+  border: var(--cn-border) solid var(--cn-ink);
+  border-radius: var(--cn-radius-lg);
+  background-color: var(--cn-bg);
+  background-image: var(--cn-bg-pattern);
+  background-size: var(--cn-bg-size);
+  color: var(--cn-ink);
+  width: min(640px, calc(100vw - 32px));
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  box-shadow: var(--cn-shadow-hero);
+}
+.dialog::backdrop {
+  background: rgba(15, 10, 8, 0.55);
+}
+:global([data-theme='kissaten']) .dialog {
+  border-color: var(--cn-line);
+}
+.dialog[data-size='compact'] {
+  width: min(420px, calc(100vw - 32px));
+}
+
+/* 모바일: 빠른 기록·매장 찾기는 전체 화면 (하단 메뉴 없음, DESIGN.md 5.2) */
+@media (max-width: 767px) {
+  .dialog[data-size='sheet'] {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] {
+    animation: rise 0.25s ease-out;
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(24px);
+    opacity: 0;
+  }
+}

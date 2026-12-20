@@ -1,0 +1,103 @@
+import { useQueryClient } from '@tanstack/react-query'
+import { useId, useState } from 'react'
+import { useNavigate, useParams } from 'react-router'
+import { Dialog } from '../../components/Dialog/Dialog'
+import ui from '../../components/ui.module.css'
+import { useAuth } from '../auth/AuthContext'
+import { createRecord, recordKeys, updateRecord, useDrink } from './api'
+import { RecordForm } from './RecordForm'
+import type { DrinkRecord } from './types'
+
+/** 새 기록 (/new): 모바일 전체 화면, 데스크톱 모달 (구현 계획 3장 12) */
+export function NewRecordDialog() {
+  const titleId = useId()
+  const navigate = useNavigate()
+  const qc = useQueryClient()
+  const { user } = useAuth()
+  const [saving, setSaving] = useState(false)
+  const close = () => navigate('/', { replace: true })
+
+  return (
+    // 저장하는 동안에는 닫지 않습니다 (저장 결과를 꼭 보여 주기 위해)
+    <Dialog labelledBy={titleId} onClose={() => !saving && close()}>
+      <RecordForm
+        titleId={titleId}
+        onClose={close}
+        onSavingChange={setSaving}
+        onSubmit={async (input, onPhotoSaved) => {
+          await createRecord(user!.id, input, onPhotoSaved)
+          await qc.invalidateQueries({ queryKey: recordKeys.all })
+          void qc.invalidateQueries({ queryKey: recordKeys.cafes })
+          close()
+        }}
+      />
+    </Dialog>
+  )
+}
+
+/** 기록 고치기 (/drinks/:id/edit) */
+export function EditRecordDialog() {
+  const titleId = useId()
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const { data: record, isPending } = useDrink(id)
+  const [saving, setSaving] = useState(false)
+  const close = () => navigate(`/drinks/${id}`, { replace: true })
+
+  return (
+    <Dialog labelledBy={titleId} onClose={() => !saving && close()}>
+      {isPending ? (
+        <p id={titleId} role="status" style={{ padding: 24 }}>
+          기록을 불러오는 중…
+        </p>
+      ) : !record ? (
+        <div style={{ padding: 24 }}>
+          <h1 id={titleId}>기록을 찾지 못했어요</h1>
+          <button type="button" className={ui.btnSecondary} onClick={() => navigate('/')}>
+            홈으로
+          </button>
+        </div>
+      ) : (
+        <EditForm record={record} titleId={titleId} onClose={close} onSavingChange={setSaving} />
+      )}
+    </Dialog>
+  )
+}
+
+/**
+ * 고치는 동안에는 처음 불러온 기록을 기준으로 삼습니다. 뒤에서 다시 불러와도 바뀌지 않아,
+ * 그 사이 다른 기기에서 더한 사진을 '뺀 사진'으로 잘못 지우지 않습니다.
+ */
+function EditForm({
+  record: loaded,
+  titleId,
+  onClose,
+  onSavingChange,
+}: {
+  record: DrinkRecord
+  titleId: string
+  onClose: () => void
+  onSavingChange: (saving: boolean) => void
+}) {
+  const [original] = useState(loaded)
+  const qc = useQueryClient()
+  const { user } = useAuth()
+  return (
+    <RecordForm
+      titleId={titleId}
+      record={original}
+      onClose={onClose}
+      onSavingChange={onSavingChange}
+      onSubmit={async (input, onPhotoSaved) => {
+        try {
+          await updateRecord(user!.id, original, input, onPhotoSaved)
+        } finally {
+          // 일부만 저장됐어도 뒤 화면(상세)이 실제 상태를 보여 주도록 새로 불러옵니다
+          await qc.invalidateQueries({ queryKey: recordKeys.all })
+          void qc.invalidateQueries({ queryKey: recordKeys.cafes })
+        }
+        onClose()
+      }}
+    />
+  )
+}
