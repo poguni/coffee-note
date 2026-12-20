@@ -96,6 +96,17 @@ DB 구조는 `supabase/migrations/`에 SQL 파일로 남깁니다. 파일 이름
 
 화면 테스트는 **실제 계정과 DB를 쓰지 않습니다.** 브라우저에 가짜 로그인 정보를 넣고 `cn_` 요청을 가로채 정해진 값을 돌려주므로(`tests/e2e/fixtures.ts`), 키나 테스트 계정 없이 돌아갑니다.
 
+### 장소 검색 함수 `cn-place-search` (M1)
+
+소스는 `supabase/functions/cn-place-search/index.ts`입니다. JWT 확인을 켠 채로 배포했고, 함수 안에서 한 번 더 **로그인한 사용자(authenticated)만** 받습니다. 그래서 공개 anon 키로는 부를 수 없고 401이 돌아옵니다.
+
+| 요청 본문 | 하는 일 |
+|---|---|
+| `{ action: 'search', country: 'KR', query }` | 카카오 키워드 검색. 카페 분류(CE7) 결과를 앞에, 그다음 전체 결과에서 겹치지 않는 것을 최대 15곳까지 |
+| `{ action: 'reverse', lat, lng }` | 좌표로 주소 찾기 (지도에서 직접 위치를 지정할 때) |
+
+일본·기타 국가 검색(구글 Places)은 M3에서 같은 함수에 더합니다. 소스를 고치면 Supabase MCP `deploy_edge_function`으로 다시 배포합니다.
+
 ### 임시 함수 `cn-secret-check`
 
 2026-12-20에 비밀값이 들어갔는지 확인하려고 잠깐 올린 함수입니다. 키 값은 돌려주지 않았고, 지금은 아무것도 하지 않는 빈 함수(응답 410)로 바꿔 두었습니다. MCP 도구로는 함수를 지울 수 없으니, 대시보드 > Edge Functions에서 지워도 됩니다.
