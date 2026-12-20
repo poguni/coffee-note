@@ -80,6 +80,16 @@ test.describe('M0 로그인 후 틀', () => {
       'aria-checked',
       'true',
     )
+    // 미리보기 기록 카드가 테마 카드 경계선 안에 있음 (세 테마 모두)
+    for (const radio of await page
+      .getByRole('radiogroup', { name: '디자인 테마' })
+      .getByRole('radio')
+      .all()) {
+      const outer = (await radio.boundingBox())!
+      const inner = (await radio.locator('[data-variant]').boundingBox())!
+      expect(inner.x).toBeGreaterThanOrEqual(outer.x)
+      expect(inner.x + inner.width).toBeLessThanOrEqual(outer.x + outer.width + 0.5)
+    }
     await expect.poll(() => server.writes).toContainEqual(expect.objectContaining({ theme: 'lab' }))
     await page.screenshot({ path: info.outputPath('settings-lab.png'), fullPage: true })
 

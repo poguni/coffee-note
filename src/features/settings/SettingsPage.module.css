@@ -104,7 +104,7 @@
 .themes {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   gap: 16px;
 }
 .themeCard {
@@ -204,4 +204,15 @@
   font-size: var(--cn-text-xs);
   font-weight: 700;
   color: var(--cn-accent-text);
+}
+
+/* 미리보기 기록 카드: 테마 카드 폭에 맞춰 줄어들게 (줄바꿈하지 않는 음료 줄·기차표가 경계선을 넘지 않도록) */
+.preview {
+  display: block;
+  align-self: stretch;
+  min-width: 0;
+  max-width: 100%;
+}
+.preview > * {
+  width: 100%;
 }

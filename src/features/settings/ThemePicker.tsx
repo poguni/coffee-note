@@ -87,7 +87,9 @@ export function ThemePicker() {
               {t === 'roastery' && <span className={styles.themeDefault}>기본</span>}
             </span>
             <span className={styles.themeDesc}>{info.description}</span>
-            <RecordCard record={SAMPLE} theme={t} preview />
+            <span className={styles.preview}>
+              <RecordCard record={SAMPLE} theme={t} preview />
+            </span>
             {selected && <span className={styles.themeChecked}>사용 중</span>}
           </button>
         )
