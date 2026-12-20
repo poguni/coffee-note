@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>커피 노트 · A. 모바일 · 한일 지도</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&amp;family=Gowun+Dodum&amp;family=Nanum+Pen+Script&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2A1C14}a:hover{color:#8A3E1E}
+button{font:inherit;cursor:pointer}
+</style>
+<script>if (window.self !== window.top) document.documentElement.classList.add('embed');</script>
+<style>body{margin:0;min-height:100vh;background:#6E6259;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 0 40px;box-sizing:border-box;font-family:sans-serif}#dc-root{box-shadow:0 20px 60px rgba(0,0,0,.35);border-radius:34px;overflow:hidden;width:390px}.cn-bar{color:#F4EADA;font-size:14px;display:flex;gap:14px;align-items:center}.cn-bar a{color:#F4EADA}.embed body{padding:0;background:none;gap:0}.embed .cn-bar,.embed .cn-float{display:none}.embed #dc-root{border-radius:0;box-shadow:none}</style>
+</head>
+<body>
+<div class="cn-bar"><a href="index.html">← 시안 목록</a><span>A. 모바일 · 한일 지도</span></div>
+<div id="dc-root"></div>
+
+<template id="dc-tpl">
+
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #E8D9BF; color: #2A1C14; font-family: 'Gowun Dodum', sans-serif; font-size: 14px; line-height: 1.5; display: flex; flex-direction: column; overflow: hidden">
+
+<header style="display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 8px">
+<div><div style="font-family: 'Nanum Pen Script', cursive; font-size: 20px; color: #8A3E1E; line-height: 1">한국 4곳 · 일본 4곳</div><h1 style="margin: 0; font-family: 'Gowun Batang', serif; font-size: 22px; line-height: 1.3">원두 지도</h1></div>
+<button onClick="{{toggleWish}}" aria-pressed="{{wishAria}}" style="min-height: 44px; padding: 0 12px; border-radius: 99px; border: 2px solid #2A1C14; background: {{wishBg}}; color: {{wishFg}}; display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="7" ry="10" transform="rotate(35 12 12)" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"></ellipse></svg>가 보고 싶은 곳</button>
+</header>
+
+<div role="tablist" aria-label="국가 선택" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0 16px 10px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="min-height: 48px; border-radius: 8px; border: 2px solid #2A1C14; background: {{t.bg}}; color: {{t.fg}}; font-weight: 700; font-size: 14px; line-height: 1.15; transform: rotate({{t.tilt}})">{{t.label}}<span style="display: block; font-size: 10px; font-weight: 400">{{t.sub}}</span></button>
+</sc-for>
+</div>
+
+<div style="flex: 1; position: relative; margin: 0 16px; border: 2px solid #2A1C14; border-radius: 14px; overflow: hidden; background: #EFE2CB">
+<svg viewBox="{{vb}}" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%" role="img" aria-label="{{mapAria}}">
+<g stroke="#C9B18C" stroke-width="{{grid}}" stroke-dasharray="4 8"><path d="M-200 115 H1100 M-200 230 H1100 M-200 345 H1100 M215 -300 V800 M430 -300 V800 M645 -300 V800"></path></g>
+<path d="M100 81 L124 123 L110 163 L119 224 L110 264 L167 258 L220 244 L253 219 L263 180 L258 123 L225 67 L208 34 L158 50 L129 70 Z" fill="{{krFill}}" stroke="#2A1C14" stroke-width="{{sw}}"></path>
+<ellipse cx="122" cy="326" rx="22" ry="10" fill="{{krFill}}" stroke="#2A1C14" stroke-width="{{sw}}"></ellipse>
+<path d="M330 292 L377 295 L411 275 L473 269 L530 258 L535 297 L564 320 L612 275 L640 258 L678 258 L707 255 L726 224 L755 238 L784 224 L807 191 L807 123 L817 50 L841 0 L760 0 L745 56 L712 79 L683 112 L635 135 L621 101 L607 129 L573 196 L535 196 L487 205 L440 205 L411 213 L363 252 L330 269 Z M277 331 L306 297 L334 297 L363 331 L354 426 L320 454 L296 438 L296 393 L277 370 Z M411 297 L406 337 L430 359 L483 325 L511 303 L506 280 L473 269 L440 292 Z" fill="{{jpFill}}" stroke="#2A1C14" stroke-width="{{sw}}"></path>
+<path d="M142 91 L242 226 L306 315 L549 253 L562 235 L750 197" fill="none" stroke="#B5532A" stroke-width="{{route}}" stroke-dasharray="{{dash}}" stroke-linecap="round"></path>
+<sc-for list="{{pins}}" as="p" hint-placeholder-count="10">
+<g opacity="{{p.op}}">
+<ellipse cx="{{p.cx}}" cy="{{p.cy}}" rx="{{p.rx}}" ry="{{p.ry}}" transform="{{p.rot}}" fill="{{p.fill}}" stroke="{{p.stroke}}" stroke-width="{{p.bw}}" stroke-dasharray="{{p.bd}}"></ellipse>
+<text x="{{p.tx}}" y="{{p.ty}}" font-size="{{fs}}" fill="#2A1C14" text-anchor="{{p.anchor}}" font-family="Gowun Dodum, sans-serif">{{p.name}}</text>
+</g>
+</sc-for>
+</svg>
+</div>
+
+<article style="margin: 10px 16px 10px; background: #F4EADA; border: 2px solid #2A1C14; border-radius: 14px; overflow: hidden; display: flex">
+<div style="width: 12px; background: {{card.band}}; flex-shrink: 0"></div>
+<div style="flex: 1; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; justify-content: space-between; gap: 10px">
+<div style="min-width: 0"><div style="font-size: 11px; color: #5A4334">{{card.meta}}</div><div style="font-family: 'Gowun Batang', serif; font-weight: 700; font-size: 19px; line-height: 1.3">{{card.name}}</div><div style="font-size: 13px">{{card.drink}}</div></div>
+<div style="font-family: 'Gowun Batang', serif; font-weight: 700; font-size: 26px">{{card.score}}</div>
+</div>
+<div style="display: flex; gap: 8px">
+<a href="#" style="flex: 1; min-height: 44px; border-radius: 99px; background: #2A1C14; color: #F4EADA; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 14px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>{{card.open}}</a>
+<a href="RoasteryDetail.dc.html" style="min-height: 44px; padding: 0 14px; border-radius: 99px; border: 2px solid #2A1C14; text-decoration: none; display: flex; align-items: center; font-weight: 700; font-size: 14px">기록 보기</a>
+</div>
+</div>
+</article>
+
+<nav aria-label="하단 메뉴" style="height: 84px; flex-shrink: 0; background: #2A1C14; color: #F3E6CF; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding: 0 6px 10px; box-sizing: border-box">
+<a href="RoasteryPhone.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #F3E6CF; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10 12 4l8 6v10H4z"></path></svg>홈</a>
+<a href="RoasteryMap.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #E3A574; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14"></path></svg>지도</a>
+<div style="display: flex; justify-content: center"><a href="RoasteryQuick.dc.html" aria-label="새 기록" style="width: 66px; height: 66px; margin-top: -34px; border-radius: 50%; border: 3px solid #2A1C14; background: #B5532A; color: #F4EADA; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 0 #2A1C14"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-5 7H9z M9 14v3 M15 14v3 M7 20h10 M12 2v3"></path></svg></a></div>
+<a href="GlossaryPhone.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #F3E6CF; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M8 9h7 M8 13h5"></path></svg>용어 사전</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #F3E6CF; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z M12 12v9"></path></svg>내 취향</a>
+</nav>
+</div>
+</template>
+<script>
+/* 커피 노트 시안용 소형 실행기: {{값}}, sc-for, sc-if, on이벤트를 처리해 화면을 다시 그립니다. */
+(function () {
+  var HOLE = /\{\{\s*([\w$.]+)\s*\}\}/g;
+  var WHOLE = /^\s*\{\{\s*([\w$.]+)\s*\}\}\s*$/;
+  var EVENTS = { onclick: 'click', onchange: 'input', oninput: 'input', onsubmit: 'submit', onkeydown: 'keydown' };
+  function lookup(scope, path) {
+    if (path === 'true') return true;
+    if (path === 'false') return false;
+    if (/^-?\d+(\.\d+)?$/.test(path)) return Number(path);
+    var parts = path.split('.'), v = scope;
+    for (var i = 0; i < parts.length; i++) { if (v == null) return undefined; v = v[parts[i]]; }
+    return v;
+  }
+  function interp(str, scope) {
+    return str.replace(HOLE, function (_, p) { var v = lookup(scope, p); return v == null ? '' : String(v); });
+  }
+  function child(scope, extra) { var s = Object.create(scope); for (var k in extra) s[k] = extra[k]; return s; }
+  function build(node, scope, out) {
+    if (node.nodeType === 3) { out.appendChild(document.createTextNode(interp(node.nodeValue, scope))); return; }
+    if (node.nodeType !== 1) return;
+    var tag = node.localName;
+    if (tag === 'sc-for') {
+      var list = lookup(scope, (node.getAttribute('list').match(/[\w$.]+/) || [''])[0]) || [];
+      var as = node.getAttribute('as') || 'item';
+      for (var i = 0; i < list.length; i++) {
+        var extra = { $index: i }; extra[as] = list[i];
+        var s = child(scope, extra);
+        for (var c = node.firstChild; c; c = c.nextSibling) build(c, s, out);
+      }
+      return;
+    }
+    if (tag === 'sc-if') {
+      var val = lookup(scope, (node.getAttribute('value').match(/[\w$.]+/) || [''])[0]);
+      if (val) for (var c2 = node.firstChild; c2; c2 = c2.nextSibling) build(c2, scope, out);
+      return;
+    }
+    var el = document.createElementNS(node.namespaceURI, node.localName);
+    for (var a = 0; a < node.attributes.length; a++) {
+      var at = node.attributes[a], name = at.name, v = at.value;
+      if (name.indexOf('hint-') === 0) continue;
+      var m = v.match(WHOLE);
+      if (m) {
+        var raw = lookup(scope, m[1]);
+        if (typeof raw === 'function') {
+          var ev = EVENTS[name.toLowerCase()] || name.slice(2).toLowerCase();
+          el.addEventListener(ev, raw);
+          continue;
+        }
+        el.setAttribute(name, raw == null ? '' : String(raw));
+        if (name === 'value' && 'value' in el) el.value = raw == null ? '' : String(raw);
+      } else {
+        el.setAttribute(name, v.indexOf('{{') >= 0 ? interp(v, scope) : v);
+      }
+      if (name === 'href' && /\.dc\.html$/.test(el.getAttribute('href') || '')) {
+        el.setAttribute('href', (window.DC_LINKS || {})[el.getAttribute('href')] || '#');
+      }
+    }
+    for (var k = node.firstChild; k; k = k.nextSibling) build(k, scope, el);
+    if (tag === 'textarea') el.value = el.textContent;
+    out.appendChild(el);
+  }
+  window.DCLogic = function (props) { this.props = props || {}; this.state = this.state || {}; };
+  window.DCLogic.prototype.setState = function (p) {
+    var next = typeof p === 'function' ? p(this.state, this.props) : p;
+    for (var k in next) this.state[k] = next[k];
+    if (this.__render) this.__render();
+  };
+  window.DCLogic.prototype.forceUpdate = function () { if (this.__render) this.__render(); };
+  window.dcMount = function (Component, templateEl, root) {
+    var comp = new Component({});
+    var tpl = templateEl.content;
+    comp.__render = function () {
+      var active = document.activeElement, id = active && active.id, sel = null;
+      if (id && active.selectionStart != null) sel = [active.selectionStart, active.selectionEnd];
+      var vals = comp.renderVals ? comp.renderVals() : {};
+      var frag = document.createDocumentFragment();
+      for (var c = tpl.firstChild; c; c = c.nextSibling) build(c, vals, frag);
+      root.replaceChildren(frag);
+      if (id) { var again = document.getElementById(id); if (again) { again.focus(); if (sel && again.setSelectionRange) again.setSelectionRange(sel[0], sel[1]); } }
+    };
+    comp.__render();
+    if (comp.componentDidMount) comp.componentDidMount();
+  };
+})();
+
+</script>
+<script>
+window.DC_LINKS = {"Main.dc.html": "A-roastery-desktop.html", "RoasteryPhone.dc.html": "A-roastery-mobile-home.html", "RoasteryQuick.dc.html": "A-roastery-mobile-quick.html", "RoasteryDetail.dc.html": "A-roastery-mobile-detail.html", "RoasteryMap.dc.html": "A-roastery-mobile-map.html", "GlossaryDesktop.dc.html": "A-glossary-desktop.html", "GlossaryPhone.dc.html": "A-glossary-mobile.html", "RoasteryStyle.dc.html": "A-roastery-style-guide.html", "LabDesktop.dc.html": "B-lab-desktop.html", "LabHome.dc.html": "B-lab-mobile-home.html", "LabQuick.dc.html": "B-lab-mobile-quick.html", "LabPhone.dc.html": "B-lab-mobile-detail.html", "LabMap.dc.html": "B-lab-mobile-map.html", "LabGlossaryDesktop.dc.html": "B-glossary-desktop.html", "LabGlossaryPhone.dc.html": "B-glossary-mobile.html", "KissatenDesktop.dc.html": "C-kissaten-desktop.html", "KissatenHome.dc.html": "C-kissaten-mobile-home.html", "KissatenQuick.dc.html": "C-kissaten-mobile-quick.html", "KissatenDetail.dc.html": "C-kissaten-mobile-detail.html", "KissatenPhone.dc.html": "C-kissaten-mobile-map.html", "KissatenGlossaryDesktop.dc.html": "C-glossary-desktop.html", "KissatenGlossaryPhone.dc.html": "C-glossary-mobile.html"};
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { country: 'JP', wish: true }; }
+  renderVals() {
+    const s = this.state, c = s.country;
+    const tabs = [['all','전체','8곳','-1deg'],['KR','한국','카카오맵','1deg'],['JP','일본','구글 지도','-1.5deg']].map(([id,label,sub,tilt]) => ({ label, sub, tilt,
+      on: c === id ? 'true' : 'false', bg: c === id ? '#2A1C14' : 'transparent', fg: c === id ? '#F4EADA' : '#2A1C14', pick: () => this.setState({ country: id }) }));
+    // viewBox, font size, bean size, stroke
+    const V = { all: ['40 -230 820 940', 26, 11, 2.2], KR: ['60 20 290 336', 11, 5, 1.2], JP: ['270 -40 540 700', 17, 7.5, 1.6] }[c];
+    const sel = c === 'KR' ? 0 : 6;
+    const P = [['서울 성수','KR',142,91,'end',0],['강릉','KR',234,81,'start',0],['부산 영도','KR',242,226,'start',0],['제주','KR',121,323,'start',0],
+      ['후쿠오카','JP',306,315,'start',0],['오사카','JP',549,253,'end',0],['교토','JP',562,222,'end',0],['도쿄','JP',750,197,'end',0],
+      ['전주','KR',150,190,'start',1],['나고야','JP',616,226,'start',1]];
+    const pins = P.filter(p => s.wish || !p[5]).map(([name,k,cx,cy,anchor,w], i) => {
+      const b = V[2], isSel = i === sel && c !== 'all';
+      return { name: c === 'all' && w ? '' : name, cx, cy, anchor, rx: b * 0.7, ry: b, rot: 'rotate(35 ' + cx + ' ' + cy + ')',
+        fill: w ? '#F4EADA' : (isSel ? '#2A1C14' : '#B5532A'), stroke: w ? '#8A3E1E' : '#2A1C14', bw: V[3], bd: w ? (b * 0.4) + ' ' + (b * 0.3) : 'none',
+        op: (c === 'all' || c === k) ? 1 : 0.18, tx: anchor === 'end' ? cx - b * 1.3 : cx + b * 1.3, ty: cy + V[1] * 0.35 };
+    });
+    const cards = {
+      KR: { meta: '서울 성수 · 방문 3회 · 원두 선택 가능', name: '모노 로스터스', drink: '최근: 에티오피아 구지 · 핸드드립', score: '4.3', band: '#B5532A', open: '카카오맵에서 열기' },
+      JP: { meta: '교토 기온 · 방문 1회 · 현금만 가능', name: '喫茶 ほたる', drink: '深煎り 블렌드 · 넬드립', score: '4.0', band: '#3E5A45', open: '구글 지도에서 열기' }
+    };
+    return {
+      tabs, pins, vb: V[0], fs: V[1], sw: V[3], grid: V[3] * 0.6, route: V[3] * 1.4, dash: '1 ' + (V[2] * 1.4),
+      mapAria: { all: '한국과 일본 전체 지도', KR: '한국 지도, 카카오맵으로 표시', JP: '일본 지도, 구글 지도로 표시' }[c],
+      krFill: c === 'JP' ? '#E6D8C0' : '#D8B98C', jpFill: c === 'KR' ? '#E6D8C0' : '#D8B98C',
+      wishAria: s.wish ? 'true' : 'false', wishBg: s.wish ? '#2A1C14' : 'transparent', wishFg: s.wish ? '#F4EADA' : '#2A1C14',
+      toggleWish: () => this.setState({ wish: !s.wish }),
+      card: cards[c === 'KR' ? 'KR' : 'JP']
+    };
+  }
+}
+dcMount(Component, document.getElementById('dc-tpl'), document.getElementById('dc-root'));
+</script>
+</body>
+</html>

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>커피 노트 · B. 모바일 · 한 잔 상세 + 도움말</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2F5BD3}a:hover{color:#1C3C99}
+button{font:inherit;cursor:pointer}
+</style>
+<script>if (window.self !== window.top) document.documentElement.classList.add('embed');</script>
+<style>body{margin:0;min-height:100vh;background:#6E6259;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 0 40px;box-sizing:border-box;font-family:sans-serif}#dc-root{box-shadow:0 20px 60px rgba(0,0,0,.35);border-radius:34px;overflow:hidden;width:390px}.cn-bar{color:#F4EADA;font-size:14px;display:flex;gap:14px;align-items:center}.cn-bar a{color:#F4EADA}.embed body{padding:0;background:none;gap:0}.embed .cn-bar,.embed .cn-float{display:none}.embed #dc-root{border-radius:0;box-shadow:none}</style>
+</head>
+<body>
+<div class="cn-bar"><a href="index.html">← 시안 목록</a><span>B. 모바일 · 한 잔 상세 + 도움말</span></div>
+<div id="dc-root"></div>
+
+<template id="dc-tpl">
+
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: #F5F3EC; background-image: linear-gradient(#E4E1D6 1px, transparent 1px), linear-gradient(90deg, #E4E1D6 1px, transparent 1px); background-size: 20px 20px; color: #1D2B3A; font-family: 'IBM Plex Sans KR', sans-serif; font-size: 14px; line-height: 1.55; display: flex; flex-direction: column; overflow: hidden; position: relative">
+
+<header style="display: flex; align-items: center; gap: 8px; padding: 14px 12px 8px; background: #FFFFFF; border-bottom: 1.5px solid #1D2B3A">
+<a href="LabHome.dc.html" aria-label="뒤로" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1D2B3A" stroke-width="2" aria-hidden="true"><path d="M15 5 8 12l7 7"></path></svg></a>
+<div style="flex: 1"><div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #2F5BD3; font-weight: 600">SAMPLE KR-0042</div><div style="font-weight: 700; font-size: 16px; line-height: 1.3">모노 로스터스 · 서울 성수</div></div>
+<button aria-label="수정" style="width: 44px; height: 44px; border: 0; background: none; padding: 0; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1D2B3A" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button>
+</header>
+
+<div style="flex: 1; overflow: hidden; padding: 14px 16px 0; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; gap: 8px">
+<div data-picture-slot style="flex: 2; height: 120px; background: #EEF2FD; border: 1px solid #C5CEDD; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #4E5D6C">음료</div>
+<div data-picture-slot style="flex: 1; height: 120px; background: #EEF2FD; border: 1px solid #C5CEDD; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #4E5D6C">원두</div>
+<div data-picture-slot style="flex: 1; height: 120px; background: #EEF2FD; border: 1px solid #C5CEDD; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #4E5D6C">매장</div>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: flex-end">
+<h1 style="margin: 0; font-size: 21px; line-height: 1.3">에티오피아 구지 함벨라<br><span style="font-size: 14px; font-weight: 400; color: #33404D">핸드드립 · HOT · 워시드 · 라이트</span></h1>
+<div style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 28px; line-height: 1">4.5</div>
+</div>
+<section style="background: #FFFFFF; border: 1.5px solid #1D2B3A; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-weight: 700">강도 측정 <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 400; color: #4E5D6C">1–5</span></div>
+<sc-for list="{{rows}}" as="row" hint-placeholder-count="6">
+<div style="display: flex; align-items: center; gap: 8px; min-height: 44px">
+<span style="width: 36px; font-weight: 600">{{row.label}}</span>
+<button aria-label="{{row.helpAria}}" onClick="{{row.help}}" style="width: 30px; height: 30px; border: 1.5px solid #1D2B3A; border-radius: 50%; background: {{row.helpBg}}; color: {{row.helpFg}}; font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 600; padding: 0">?</button>
+<div style="flex: 1; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px"><sc-for list="{{row.cells}}" as="c"><div style="height: 12px; background: {{c}}; border: 1px solid #1D2B3A"></div></sc-for></div>
+<span style="width: 16px; font-family: 'IBM Plex Mono', monospace; font-weight: 600; text-align: right">{{row.n}}</span>
+</div>
+</sc-for>
+</section>
+</div>
+
+<sc-if value="{{helpOpen}}" hint-placeholder-val="{{ true }}">
+<button aria-label="도움말 닫기" onClick="{{closeHelp}}" style="position: absolute; inset: 0 0 84px 0; background: #1D2B3A66; border: 0; padding: 0; cursor: pointer"></button>
+<aside aria-label="바디 도움말" style="position: absolute; left: 0; right: 0; bottom: 84px; background: #FFFFFF; border-top: 1.5px solid #1D2B3A; padding: 10px 18px 16px; display: flex; flex-direction: column; gap: 8px">
+<div style="width: 44px; height: 4px; background: #C5CEDD; border-radius: 2px; align-self: center"></div>
+<div style="display: flex; justify-content: space-between; align-items: center"><div style="font-weight: 700; font-size: 18px">바디 <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 400; font-size: 12px; color: #4E5D6C">BODY · ボディ</span></div><button aria-label="도움말 닫기" onClick="{{closeHelp}}" style="width: 44px; height: 44px; border: 1.5px solid #1D2B3A; background: #FFFFFF; padding: 0; font-size: 14px">✕</button></div>
+<div style="font-size: 14px"><b>정의</b> 입에 머금었을 때의 무게감과 질감.</div>
+<div style="font-size: 14px"><b>측정법</b> 2~3초 머금고 혀로 입천장을 눌러 보세요.</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; text-align: center">
+<sc-for list="{{tubes}}" as="t" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 4px 0; border: 1.5px solid {{t.ring}}">
+<svg width="20" height="46" viewBox="0 0 22 54" aria-hidden="true"><path d="M4 2 V44 a7 7 0 0 0 14 0 V2" fill="#FFFFFF" stroke="#1D2B3A" stroke-width="1.4"></path><path d="{{t.d}}" fill="{{t.fill}}"></path></svg>
+<span style="font-size: 11px; line-height: 1.25">{{t.label}}</span>
+</div>
+</sc-for>
+</div>
+<div style="font-size: 12px; color: #4E5D6C">지금 고른 단계: <b style="color: #1D2B3A">2 · 진한 차 정도</b> — 가볍다고 나쁜 커피는 아니에요.</div>
+</aside>
+</sc-if>
+
+<nav aria-label="하단 메뉴" style="height: 84px; flex-shrink: 0; background: #FFFFFF; border-top: 1.5px solid #1D2B3A; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding: 0 6px 10px; box-sizing: border-box; position: relative; z-index: 2">
+<a href="LabHome.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #2F5BD3; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10 12 4l8 6v10H4z"></path></svg>기록</a>
+<a href="LabMap.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #1D2B3A; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14"></path></svg>지도</a>
+<div style="display: flex; justify-content: center"><a href="LabQuick.dc.html" aria-label="새 기록" style="width: 60px; height: 60px; margin-top: -26px; border: 1.5px solid #1D2B3A; background: #2F5BD3; color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 3px 3px 0 #1D2B3A"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 3h6 M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3 M12 12v5 M9.5 14.5h5"></path></svg></a></div>
+<a href="LabGlossaryPhone.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #1D2B3A; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M8 9h7 M8 13h5"></path></svg>용어 사전</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #1D2B3A; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z M12 12v9"></path></svg>분석</a>
+</nav>
+</div>
+</template>
+<script>
+/* 커피 노트 시안용 소형 실행기: {{값}}, sc-for, sc-if, on이벤트를 처리해 화면을 다시 그립니다. */
+(function () {
+  var HOLE = /\{\{\s*([\w$.]+)\s*\}\}/g;
+  var WHOLE = /^\s*\{\{\s*([\w$.]+)\s*\}\}\s*$/;
+  var EVENTS = { onclick: 'click', onchange: 'input', oninput: 'input', onsubmit: 'submit', onkeydown: 'keydown' };
+  function lookup(scope, path) {
+    if (path === 'true') return true;
+    if (path === 'false') return false;
+    if (/^-?\d+(\.\d+)?$/.test(path)) return Number(path);
+    var parts = path.split('.'), v = scope;
+    for (var i = 0; i < parts.length; i++) { if (v == null) return undefined; v = v[parts[i]]; }
+    return v;
+  }
+  function interp(str, scope) {
+    return str.replace(HOLE, function (_, p) { var v = lookup(scope, p); return v == null ? '' : String(v); });
+  }
+  function child(scope, extra) { var s = Object.create(scope); for (var k in extra) s[k] = extra[k]; return s; }
+  function build(node, scope, out) {
+    if (node.nodeType === 3) { out.appendChild(document.createTextNode(interp(node.nodeValue, scope))); return; }
+    if (node.nodeType !== 1) return;
+    var tag = node.localName;
+    if (tag === 'sc-for') {
+      var list = lookup(scope, (node.getAttribute('list').match(/[\w$.]+/) || [''])[0]) || [];
+      var as = node.getAttribute('as') || 'item';
+      for (var i = 0; i < list.length; i++) {
+        var extra = { $index: i }; extra[as] = list[i];
+        var s = child(scope, extra);
+        for (var c = node.firstChild; c; c = c.nextSibling) build(c, s, out);
+      }
+      return;
+    }
+    if (tag === 'sc-if') {
+      var val = lookup(scope, (node.getAttribute('value').match(/[\w$.]+/) || [''])[0]);
+      if (val) for (var c2 = node.firstChild; c2; c2 = c2.nextSibling) build(c2, scope, out);
+      return;
+    }
+    var el = document.createElementNS(node.namespaceURI, node.localName);
+    for (var a = 0; a < node.attributes.length; a++) {
+      var at = node.attributes[a], name = at.name, v = at.value;
+      if (name.indexOf('hint-') === 0) continue;
+      var m = v.match(WHOLE);
+      if (m) {
+        var raw = lookup(scope, m[1]);
+        if (typeof raw === 'function') {
+          var ev = EVENTS[name.toLowerCase()] || name.slice(2).toLowerCase();
+          el.addEventListener(ev, raw);
+          continue;
+        }
+        el.setAttribute(name, raw == null ? '' : String(raw));
+        if (name === 'value' && 'value' in el) el.value = raw == null ? '' : String(raw);
+      } else {
+        el.setAttribute(name, v.indexOf('{{') >= 0 ? interp(v, scope) : v);
+      }
+      if (name === 'href' && /\.dc\.html$/.test(el.getAttribute('href') || '')) {
+        el.setAttribute('href', (window.DC_LINKS || {})[el.getAttribute('href')] || '#');
+      }
+    }
+    for (var k = node.firstChild; k; k = k.nextSibling) build(k, scope, el);
+    if (tag === 'textarea') el.value = el.textContent;
+    out.appendChild(el);
+  }
+  window.DCLogic = function (props) { this.props = props || {}; this.state = this.state || {}; };
+  window.DCLogic.prototype.setState = function (p) {
+    var next = typeof p === 'function' ? p(this.state, this.props) : p;
+    for (var k in next) this.state[k] = next[k];
+    if (this.__render) this.__render();
+  };
+  window.DCLogic.prototype.forceUpdate = function () { if (this.__render) this.__render(); };
+  window.dcMount = function (Component, templateEl, root) {
+    var comp = new Component({});
+    var tpl = templateEl.content;
+    comp.__render = function () {
+      var active = document.activeElement, id = active && active.id, sel = null;
+      if (id && active.selectionStart != null) sel = [active.selectionStart, active.selectionEnd];
+      var vals = comp.renderVals ? comp.renderVals() : {};
+      var frag = document.createDocumentFragment();
+      for (var c = tpl.firstChild; c; c = c.nextSibling) build(c, vals, frag);
+      root.replaceChildren(frag);
+      if (id) { var again = document.getElementById(id); if (again) { again.focus(); if (sel && again.setSelectionRange) again.setSelectionRange(sel[0], sel[1]); } }
+    };
+    comp.__render();
+    if (comp.componentDidMount) comp.componentDidMount();
+  };
+})();
+
+</script>
+<script>
+window.DC_LINKS = {"Main.dc.html": "A-roastery-desktop.html", "RoasteryPhone.dc.html": "A-roastery-mobile-home.html", "RoasteryQuick.dc.html": "A-roastery-mobile-quick.html", "RoasteryDetail.dc.html": "A-roastery-mobile-detail.html", "RoasteryMap.dc.html": "A-roastery-mobile-map.html", "GlossaryDesktop.dc.html": "A-glossary-desktop.html", "GlossaryPhone.dc.html": "A-glossary-mobile.html", "RoasteryStyle.dc.html": "A-roastery-style-guide.html", "LabDesktop.dc.html": "B-lab-desktop.html", "LabHome.dc.html": "B-lab-mobile-home.html", "LabQuick.dc.html": "B-lab-mobile-quick.html", "LabPhone.dc.html": "B-lab-mobile-detail.html", "LabMap.dc.html": "B-lab-mobile-map.html", "LabGlossaryDesktop.dc.html": "B-glossary-desktop.html", "LabGlossaryPhone.dc.html": "B-glossary-mobile.html", "KissatenDesktop.dc.html": "C-kissaten-desktop.html", "KissatenHome.dc.html": "C-kissaten-mobile-home.html", "KissatenQuick.dc.html": "C-kissaten-mobile-quick.html", "KissatenDetail.dc.html": "C-kissaten-mobile-detail.html", "KissatenPhone.dc.html": "C-kissaten-mobile-map.html", "KissatenGlossaryDesktop.dc.html": "C-glossary-desktop.html", "KissatenGlossaryPhone.dc.html": "C-glossary-mobile.html"};
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { helpOpen: true }; }
+  renderVals() {
+    const open = this.state.helpOpen;
+    const R = [['향',4],['산미',4],['단맛',3],['쓴맛',1],['바디',2],['여운',3]];
+    return {
+      helpOpen: open, closeHelp: () => this.setState({ helpOpen: false }),
+      rows: R.map(([label,n]) => { const on = label === '바디' && open;
+        return { label, n, helpAria: label + ' 도움말 열기', helpBg: on ? '#1D2B3A' : '#FFFFFF', helpFg: on ? '#FFFFFF' : '#1D2B3A',
+          help: () => this.setState({ helpOpen: true }), cells: [1,2,3,4,5].map(i => i <= n ? '#2F5BD3' : '#FFFFFF') }; }),
+      tubes: [['물·차',38],['진한 차',30],['저지방 우유',22],['전지방 우유',14],['시럽·크림',6]].map(([label,top],i) => ({ label,
+        d: 'M5 ' + top + ' V44 a6 6 0 0 0 12 0 V' + top + ' Z', fill: ['#C9D6F7','#9FB6F5','#E9DCC8','#F2E6D2','#D9A55B'][i], ring: i === 1 ? '#2F5BD3' : 'transparent' }))
+    };
+  }
+}
+dcMount(Component, document.getElementById('dc-tpl'), document.getElementById('dc-root'));
+</script>
+</body>
+</html>

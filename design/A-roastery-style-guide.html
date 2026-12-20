@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>커피 노트 · A. 스타일 가이드</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&amp;family=Gowun+Dodum&amp;family=Nanum+Pen+Script&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2A1C14}a:hover{color:#8A3E1E}
+</style>
+<script>if (window.self !== window.top) document.documentElement.classList.add('embed');</script>
+<style>body{margin:0;background:#6E6259;overflow:auto}#dc-root{width:max-content}.cn-float{position:fixed;right:16px;bottom:16px;z-index:99;background:#2A1C14;color:#F4EADA;border-radius:99px;padding:10px 16px;font:14px sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}.embed body{padding:0;background:none;gap:0}.embed .cn-bar,.embed .cn-float{display:none}.embed #dc-root{border-radius:0;box-shadow:none}</style>
+</head>
+<body>
+
+<div id="dc-root"></div>
+<a class="cn-float" href="index.html">← 시안 목록</a>
+<template id="dc-tpl">
+
+<div style="width: 1800px; height: 880px; box-sizing: border-box; background: #E8D9BF; color: #2A1C14; font-family: 'Gowun Dodum', sans-serif; font-size: 14px; line-height: 1.5; padding: 40px 48px; display: flex; flex-direction: column; gap: 28px">
+
+<header style="display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #2A1C14; padding-bottom: 16px">
+<div><div style="font-family: 'Nanum Pen Script', cursive; font-size: 26px; color: #8A3E1E; line-height: 1">커피 노트 · 기본 테마</div><h1 style="margin: 0; font-family: 'Gowun Batang', serif; font-size: 40px; line-height: 1.2">로스터리 크래프트 스타일 가이드</h1></div>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; max-width: 900px">
+<span style="border: 2px solid #2A1C14; border-radius: 99px; padding: 4px 14px; background: #F4EADA">원두 개수 = 강도</span>
+<span style="border: 2px solid #2A1C14; border-radius: 99px; padding: 4px 14px; background: #F4EADA">한국은 로스트 띠 · 일본은 그린 띠</span>
+<span style="border: 2px solid #2A1C14; border-radius: 99px; padding: 4px 14px; background: #F4EADA">선은 2px 에스프레소</span>
+<span style="border: 2px solid #2A1C14; border-radius: 99px; padding: 4px 14px; background: #F4EADA">모서리 10 · 14 · 18px</span>
+<span style="border: 2px solid #2A1C14; border-radius: 99px; padding: 4px 14px; background: #F4EADA">손글씨는 감상과 날짜에만</span>
+</div>
+</header>
+
+<div style="display: grid; grid-template-columns: 1fr 1.15fr 1.1fr; gap: 32px; flex: 1; min-height: 0">
+
+<!-- 색상 + 글꼴 -->
+<div style="display: flex; flex-direction: column; gap: 24px">
+<section>
+<h2 style="margin: 0 0 12px; font-family: 'Gowun Batang', serif; font-size: 24px">색상</h2>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{colors}}" as="c" hint-placeholder-count="8">
+<div style="display: flex; gap: 10px; align-items: center; background: #F4EADA; border: 2px solid #2A1C14; border-radius: 12px; padding: 8px">
+<div style="width: 48px; height: 48px; border-radius: 8px; border: 1.5px solid #2A1C14; background: {{c.hex}}; flex-shrink: 0"></div>
+<div style="min-width: 0; line-height: 1.35"><div style="font-weight: 700">{{c.name}}</div><div style="font-size: 12px; color: #5A4334">{{c.hex}} · {{c.role}}</div></div>
+</div>
+</sc-for>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px">
+<h2 style="margin: 0; font-family: 'Gowun Batang', serif; font-size: 24px">글꼴</h2>
+<div style="background: #F4EADA; border: 2px solid #2A1C14; border-radius: 12px; padding: 12px 16px"><div style="font-size: 12px; color: #5A4334">Gowun Batang · 제목, 매장명, 점수</div><div style="font-family: 'Gowun Batang', serif; font-weight: 700; font-size: 30px; line-height: 1.3">오늘의 한 잔 4.5</div></div>
+<div style="background: #F4EADA; border: 2px solid #2A1C14; border-radius: 12px; padding: 12px 16px"><div style="font-size: 12px; color: #5A4334">Gowun Dodum · 본문, 버튼, 설명 (14–16px)</div><div style="font-size: 16px">한 모금을 2~3초 머금고 혀로 입천장을 눌러 보세요.</div></div>
+<div style="background: #F4EADA; border: 2px solid #2A1C14; border-radius: 12px; padding: 12px 16px"><div style="font-size: 12px; color: #5A4334">Nanum Pen Script · 한 줄 감상, 날짜 메모</div><div style="font-family: 'Nanum Pen Script', cursive; font-size: 30px; color: #8A3E1E; line-height: 1.2">"식을수록 레몬 사탕 같은 단맛!"</div></div>
+</section>
+</div>
+
+<!-- 부품 -->
+<section style="display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-family: 'Gowun Batang', serif; font-size: 24px">부품</h2>
+<div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center">
+<span style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 99px; background: #2A1C14; color: #F4EADA; font-weight: 700; font-size: 16px">+ 빠른 기록</span>
+<span style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: 99px; border: 2px solid #2A1C14; font-weight: 700; font-size: 16px">자세히 쓰기</span>
+<span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 2px solid #2A1C14; background: #2A1C14; color: #F4EADA; font-weight: 700; transform: rotate(-1deg)">전체</span>
+<span style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 2px solid #2A1C14; font-weight: 700; transform: rotate(1deg)">한국 · 카카오맵</span>
+</div>
+<div style="font-size: 13px; color: #5A4334; margin-top: -6px">국가 탭은 고무도장처럼 1~1.5도 기울여요.</div>
+
+<div style="background: #F4EADA; border: 2px solid #2A1C14; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 2px">
+<div style="font-weight: 700">원두 평점 · 강도 1–5</div>
+<sc-for list="{{scale}}" as="r" hint-placeholder-count="5">
+<div style="display: flex; align-items: center; gap: 10px; min-height: 34px">
+<span style="width: 18px; font-family: 'Gowun Batang', serif; font-weight: 700">{{r.n}}</span>
+<div style="display: flex; gap: 2px"><sc-for list="{{r.beans}}" as="b"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="7" ry="10" transform="rotate(35 12 12)" fill="{{b.fill}}" stroke="#2A1C14" stroke-width="1.5"></ellipse><path d="M8.5 6.5 C13 9.5 10.5 14 15.5 17.5" fill="none" stroke="{{b.crease}}" stroke-width="1.5"></path></svg></sc-for></div>
+<span style="font-size: 13px; color: #5A4334">{{r.word}}</span>
+</div>
+</sc-for>
+<div style="display: flex; align-items: center; gap: 8px; margin-top: 4px; font-size: 13px; color: #5A4334"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="7" ry="10" transform="rotate(35 12 12)" fill="#D9A27A" stroke="#2A1C14" stroke-width="1.5"></ellipse></svg>반 원두(밝은 캐러멜) = 0.5점, 종합 점수에만 사용</div>
+</div>
+
+<div style="display: flex; gap: 14px; flex-wrap: wrap; align-items: center">
+<span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid #2A1C14; display: inline-flex; align-items: center; justify-content: center; font-family: 'Gowun Batang', serif; font-weight: 700">i</span>도움말</span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid #2A1C14; background: #2A1C14; color: #F4EADA; display: inline-flex; align-items: center; justify-content: center; font-family: 'Gowun Batang', serif; font-weight: 700">i</span>열림</span>
+<span style="border: 2px solid #2A1C14; border-radius: 99px; padding: 4px 14px; background: #F0D9E0">꽃 · 자스민</span>
+<span style="border: 2px solid #2A1C14; border-radius: 99px; padding: 4px 14px; background: #F2E2A8">시트러스 · 레몬</span>
+<span style="font-size: 12px; font-weight: 700; background: #B5532A; color: #FFF8EC; border-radius: 99px; padding: 2px 10px">보완 필요</span>
+</div>
+
+<div style="display: flex; gap: 14px">
+<div style="flex: 1; background: #F4EADA; border: 2px solid #2A1C14; border-radius: 14px; overflow: hidden; display: flex">
+<div style="width: 14px; background: #B5532A"></div>
+<div style="padding: 10px 14px; flex: 1"><div style="font-size: 12px; color: #5A4334">서울 성수 · 12.14</div><div style="font-family: 'Gowun Batang', serif; font-weight: 700; font-size: 17px">모노 로스터스</div><div style="font-size: 13px">라벨 카드 · 한국</div></div>
+</div>
+<div style="flex: 1; background: #F4EADA; border: 2px solid #2A1C14; border-radius: 14px; overflow: hidden; display: flex">
+<div style="width: 14px; background: #3E5A45"></div>
+<div style="padding: 10px 14px; flex: 1"><div style="font-size: 12px; color: #5A4334">교토 기온 · 11.30</div><div style="font-family: 'Gowun Batang', serif; font-weight: 700; font-size: 17px">喫茶 ほたる</div><div style="font-size: 13px">라벨 카드 · 일본</div></div>
+</div>
+</div>
+
+<div style="display: flex; gap: 22px; align-items: center; font-size: 13px">
+<span style="display: inline-flex; align-items: center; gap: 6px"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="7" ry="10" transform="rotate(35 12 12)" fill="#B5532A" stroke="#2A1C14" stroke-width="1.6"></ellipse><path d="M8.5 6.5 C13 9.5 10.5 14 15.5 17.5" fill="none" stroke="#F4EADA" stroke-width="1.6"></path></svg>방문한 매장 핀</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="7" ry="10" transform="rotate(35 12 12)" fill="#F4EADA" stroke="#8A3E1E" stroke-width="1.6" stroke-dasharray="3 2"></ellipse></svg>가 보고 싶은 곳</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><svg width="40" height="8" aria-hidden="true"><path d="M2 4 H38" stroke="#B5532A" stroke-width="2.5" stroke-dasharray="1 6" stroke-linecap="round"></path></svg>커피 여정선</span>
+</div>
+</section>
+
+<!-- 일러스트 -->
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-family: 'Gowun Batang', serif; font-size: 24px">도구 일러스트 세트</h2>
+<div style="font-size: 13px; color: #5A4334; margin-top: -6px">2.4px 에스프레소 선 + 캐러멜·라벨지 면. 빈 화면, 온보딩, 기록 완료 화면에 씁니다.</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+<figure style="margin: 0; background: #F4EADA; border: 2px solid #2A1C14; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<svg viewBox="0 80 180 136" style="width: 100%; height: 120px" role="img" aria-label="구스넥 주전자"><g fill="none" stroke="#2A1C14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M52 204 L66 116 Q98 100 130 116 L146 204 Z" fill="#E3C49B"></path><ellipse cx="98" cy="112" rx="33" ry="7" fill="#F4EADA"></ellipse><circle cx="98" cy="98" r="6"></circle><path d="M140 128 Q186 132 166 190"></path><path d="M58 176 C26 172 22 128 26 112 C29 98 16 88 4 84"></path></g></svg>
+<figcaption style="font-weight: 700">구스넥 주전자</figcaption></figure>
+<figure style="margin: 0; background: #F4EADA; border: 2px solid #2A1C14; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<svg viewBox="190 36 140 172" style="width: 100%; height: 120px" role="img" aria-label="V60 드리퍼와 서버"><g fill="none" stroke="#2A1C14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M210 204 Q204 166 220 146 L292 146 Q308 166 302 204 Z" fill="#F4EADA"></path><path d="M216 186 Q256 194 296 186" stroke="#8A3E1E"></path><path d="M200 98 L312 98 L280 144 L232 144 Z" fill="#E3C49B"></path><path d="M226 108 L246 136 M256 106 L256 138 M286 108 L266 136"></path><path d="M240 70 Q232 58 242 46 M258 72 Q250 56 262 40 M276 70 Q268 58 278 46" stroke="#8A3E1E"></path></g></svg>
+<figcaption style="font-weight: 700">V60 · 서버</figcaption></figure>
+<figure style="margin: 0; background: #F4EADA; border: 2px solid #2A1C14; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<svg viewBox="345 46 115 164" style="width: 100%; height: 120px" role="img" aria-label="핸드 그라인더"><g fill="none" stroke="#2A1C14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="356" y="122" width="62" height="82" rx="8" fill="#E3C49B"></rect><path d="M356 150 H418 M356 176 H418"></path><path d="M362 122 L374 96 L400 96 L412 122 Z" fill="#F4EADA"></path><path d="M387 96 V72 L440 60"></path><circle cx="448" cy="58" r="8" fill="#B5532A"></circle></g></svg>
+<figcaption style="font-weight: 700">핸드 그라인더</figcaption></figure>
+<figure style="margin: 0; background: #F4EADA; border: 2px solid #2A1C14; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<svg viewBox="0 0 120 100" style="width: 100%; height: 120px" role="img" aria-label="에스프레소 잔"><g fill="none" stroke="#2A1C14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="60" cy="84" rx="50" ry="8" fill="#E3C49B"></ellipse><path d="M28 42 H90 L84 74 Q60 84 36 74 Z" fill="#F4EADA"></path><path d="M89 50 Q106 52 100 66 Q96 72 86 70"></path><ellipse cx="59" cy="42" rx="31" ry="5" fill="#B5532A"></ellipse><path d="M50 30 Q44 22 52 12 M66 30 Q60 22 68 12" stroke="#8A3E1E"></path></g></svg>
+<figcaption style="font-weight: 700">에스프레소 잔</figcaption></figure>
+<figure style="margin: 0; background: #F4EADA; border: 2px solid #2A1C14; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<svg viewBox="0 0 110 140" style="width: 100%; height: 120px" role="img" aria-label="원두 봉투"><g fill="none" stroke="#2A1C14" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 22 H90 L96 132 H14 Z" fill="#E3C49B"></path><path d="M20 22 L28 8 H82 L90 22"></path><rect x="30" y="58" width="50" height="44" rx="4" fill="#F4EADA"></rect><circle cx="55" cy="40" r="5"></circle><ellipse cx="55" cy="80" rx="7" ry="10" transform="rotate(35 55 80)" fill="#B5532A"></ellipse><path d="M51.5 74 C57 77.5 53 83 58.5 86.5" stroke="#F4EADA" stroke-width="1.6"></path></g></svg>
+<figcaption style="font-weight: 700">원두 봉투</figcaption></figure>
+<figure style="margin: 0; background: #F4EADA; border: 2px solid #2A1C14; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 6px">
+<svg viewBox="0 0 120 100" style="width: 100%; height: 120px" role="img" aria-label="커피 원두 세 알"><g stroke="#2A1C14" stroke-width="2.2"><ellipse cx="40" cy="58" rx="16" ry="22" transform="rotate(35 40 58)" fill="#B5532A"></ellipse><path d="M32 42 C46 52 34 66 48 74" fill="none" stroke="#F4EADA"></path><ellipse cx="78" cy="44" rx="14" ry="19" transform="rotate(-20 78 44)" fill="#7A3A1E"></ellipse><path d="M74 30 C84 40 72 50 82 60" fill="none" stroke="#F4EADA"></path><ellipse cx="84" cy="80" rx="10" ry="14" transform="rotate(60 84 80)" fill="#D9A27A"></ellipse></g></svg>
+<figcaption style="font-weight: 700">원두</figcaption></figure>
+</div>
+<div style="background: #2A1C14; color: #F4EADA; border-radius: 14px; padding: 14px 18px; display: flex; flex-direction: column; gap: 4px">
+<div style="font-family: 'Nanum Pen Script', cursive; font-size: 24px; color: #E3A574; line-height: 1.1">도움말 카드 (어두운 면)</div>
+<div style="font-size: 14px">용어 도움말은 에스프레소 바탕 + 라벨지 글자로 띄워, 기록 화면 위에서도 한눈에 구분돼요. 현재 단계는 앰버(#E3A574)로 표시합니다.</div>
+</div>
+</section>
+</div>
+</div>
+</template>
+<script>
+/* 커피 노트 시안용 소형 실행기: {{값}}, sc-for, sc-if, on이벤트를 처리해 화면을 다시 그립니다. */
+(function () {
+  var HOLE = /\{\{\s*([\w$.]+)\s*\}\}/g;
+  var WHOLE = /^\s*\{\{\s*([\w$.]+)\s*\}\}\s*$/;
+  var EVENTS = { onclick: 'click', onchange: 'input', oninput: 'input', onsubmit: 'submit', onkeydown: 'keydown' };
+  function lookup(scope, path) {
+    if (path === 'true') return true;
+    if (path === 'false') return false;
+    if (/^-?\d+(\.\d+)?$/.test(path)) return Number(path);
+    var parts = path.split('.'), v = scope;
+    for (var i = 0; i < parts.length; i++) { if (v == null) return undefined; v = v[parts[i]]; }
+    return v;
+  }
+  function interp(str, scope) {
+    return str.replace(HOLE, function (_, p) { var v = lookup(scope, p); return v == null ? '' : String(v); });
+  }
+  function child(scope, extra) { var s = Object.create(scope); for (var k in extra) s[k] = extra[k]; return s; }
+  function build(node, scope, out) {
+    if (node.nodeType === 3) { out.appendChild(document.createTextNode(interp(node.nodeValue, scope))); return; }
+    if (node.nodeType !== 1) return;
+    var tag = node.localName;
+    if (tag === 'sc-for') {
+      var list = lookup(scope, (node.getAttribute('list').match(/[\w$.]+/) || [''])[0]) || [];
+      var as = node.getAttribute('as') || 'item';
+      for (var i = 0; i < list.length; i++) {
+        var extra = { $index: i }; extra[as] = list[i];
+        var s = child(scope, extra);
+        for (var c = node.firstChild; c; c = c.nextSibling) build(c, s, out);
+      }
+      return;
+    }
+    if (tag === 'sc-if') {
+      var val = lookup(scope, (node.getAttribute('value').match(/[\w$.]+/) || [''])[0]);
+      if (val) for (var c2 = node.firstChild; c2; c2 = c2.nextSibling) build(c2, scope, out);
+      return;
+    }
+    var el = document.createElementNS(node.namespaceURI, node.localName);
+    for (var a = 0; a < node.attributes.length; a++) {
+      var at = node.attributes[a], name = at.name, v = at.value;
+      if (name.indexOf('hint-') === 0) continue;
+      var m = v.match(WHOLE);
+      if (m) {
+        var raw = lookup(scope, m[1]);
+        if (typeof raw === 'function') {
+          var ev = EVENTS[name.toLowerCase()] || name.slice(2).toLowerCase();
+          el.addEventListener(ev, raw);
+          continue;
+        }
+        el.setAttribute(name, raw == null ? '' : String(raw));
+        if (name === 'value' && 'value' in el) el.value = raw == null ? '' : String(raw);
+      } else {
+        el.setAttribute(name, v.indexOf('{{') >= 0 ? interp(v, scope) : v);
+      }
+      if (name === 'href' && /\.dc\.html$/.test(el.getAttribute('href') || '')) {
+        el.setAttribute('href', (window.DC_LINKS || {})[el.getAttribute('href')] || '#');
+      }
+    }
+    for (var k = node.firstChild; k; k = k.nextSibling) build(k, scope, el);
+    if (tag === 'textarea') el.value = el.textContent;
+    out.appendChild(el);
+  }
+  window.DCLogic = function (props) { this.props = props || {}; this.state = this.state || {}; };
+  window.DCLogic.prototype.setState = function (p) {
+    var next = typeof p === 'function' ? p(this.state, this.props) : p;
+    for (var k in next) this.state[k] = next[k];
+    if (this.__render) this.__render();
+  };
+  window.DCLogic.prototype.forceUpdate = function () { if (this.__render) this.__render(); };
+  window.dcMount = function (Component, templateEl, root) {
+    var comp = new Component({});
+    var tpl = templateEl.content;
+    comp.__render = function () {
+      var active = document.activeElement, id = active && active.id, sel = null;
+      if (id && active.selectionStart != null) sel = [active.selectionStart, active.selectionEnd];
+      var vals = comp.renderVals ? comp.renderVals() : {};
+      var frag = document.createDocumentFragment();
+      for (var c = tpl.firstChild; c; c = c.nextSibling) build(c, vals, frag);
+      root.replaceChildren(frag);
+      if (id) { var again = document.getElementById(id); if (again) { again.focus(); if (sel && again.setSelectionRange) again.setSelectionRange(sel[0], sel[1]); } }
+    };
+    comp.__render();
+    if (comp.componentDidMount) comp.componentDidMount();
+  };
+})();
+
+</script>
+<script>
+window.DC_LINKS = {"Main.dc.html": "A-roastery-desktop.html", "RoasteryPhone.dc.html": "A-roastery-mobile-home.html", "RoasteryQuick.dc.html": "A-roastery-mobile-quick.html", "RoasteryDetail.dc.html": "A-roastery-mobile-detail.html", "RoasteryMap.dc.html": "A-roastery-mobile-map.html", "GlossaryDesktop.dc.html": "A-glossary-desktop.html", "GlossaryPhone.dc.html": "A-glossary-mobile.html", "RoasteryStyle.dc.html": "A-roastery-style-guide.html", "LabDesktop.dc.html": "B-lab-desktop.html", "LabHome.dc.html": "B-lab-mobile-home.html", "LabQuick.dc.html": "B-lab-mobile-quick.html", "LabPhone.dc.html": "B-lab-mobile-detail.html", "LabMap.dc.html": "B-lab-mobile-map.html", "LabGlossaryDesktop.dc.html": "B-glossary-desktop.html", "LabGlossaryPhone.dc.html": "B-glossary-mobile.html", "KissatenDesktop.dc.html": "C-kissaten-desktop.html", "KissatenHome.dc.html": "C-kissaten-mobile-home.html", "KissatenQuick.dc.html": "C-kissaten-mobile-quick.html", "KissatenDetail.dc.html": "C-kissaten-mobile-detail.html", "KissatenPhone.dc.html": "C-kissaten-mobile-map.html", "KissatenGlossaryDesktop.dc.html": "C-glossary-desktop.html", "KissatenGlossaryPhone.dc.html": "C-glossary-mobile.html"};
+class Component extends DCLogic {
+  renderVals() {
+    const words = ['거의 없음','살짝','보통','진함','아주 진함'];
+    return {
+      colors: [
+        {name:'크래프트',hex:'#E8D9BF',role:'바탕'},{name:'라벨지',hex:'#F4EADA',role:'카드 · 입력'},
+        {name:'에스프레소',hex:'#2A1C14',role:'글자 · 선 · 메뉴'},{name:'로스트',hex:'#B5532A',role:'강조 · 한국 · 핀'},
+        {name:'다크 로스트',hex:'#7A3A1E',role:'원두 평점'},{name:'캐러멜',hex:'#E3C49B',role:'칩 · 일러스트 면'},
+        {name:'앰버',hex:'#E3A574',role:'어두운 면 강조'},{name:'그린 라벨',hex:'#3E5A45',role:'일본 · ICE'}
+      ],
+      scale: [1,2,3,4,5].map(n => ({ n, word: words[n - 1], beans: [1,2,3,4,5].map(j => ({ fill: j <= n ? '#7A3A1E' : '#F4EADA', crease: j <= n ? '#F4EADA' : '#C9B18C' })) }))
+    };
+  }
+}
+dcMount(Component, document.getElementById('dc-tpl'), document.getElementById('dc-root'));
+</script>
+</body>
+</html>

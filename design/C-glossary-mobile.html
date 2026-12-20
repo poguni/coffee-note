@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>커피 노트 · C. 용어 사전(회화집) · 모바일</title>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;800&amp;family=Noto+Sans+KR:wght@400;500;700&amp;family=Noto+Serif+JP:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#E8A44A}a:hover{color:#F1E4CC}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+</style>
+<script>if (window.self !== window.top) document.documentElement.classList.add('embed');</script>
+<style>body{margin:0;min-height:100vh;background:#6E6259;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 0 40px;box-sizing:border-box;font-family:sans-serif}#dc-root{box-shadow:0 20px 60px rgba(0,0,0,.35);border-radius:34px;overflow:hidden;width:390px}.cn-bar{color:#F4EADA;font-size:14px;display:flex;gap:14px;align-items:center}.cn-bar a{color:#F4EADA}.embed body{padding:0;background:none;gap:0}.embed .cn-bar,.embed .cn-float{display:none}.embed #dc-root{border-radius:0;box-shadow:none}</style>
+</head>
+<body>
+<div class="cn-bar"><a href="index.html">← 시안 목록</a><span>C. 용어 사전(회화집) · 모바일</span></div>
+<div id="dc-root"></div>
+
+<template id="dc-tpl">
+
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: #17110E;  color: #F1E4CC; font-family: 'Noto Sans KR', sans-serif; font-size: 14px; line-height: 1.5; display: flex; flex-direction: column; overflow: hidden">
+<sc-if value="{{isList}}" hint-placeholder-val="{{ true }}"><div style="flex: 1; min-height: 0; display: flex; flex-direction: column"><header style="padding: 16px 16px 8px; display: flex; flex-direction: column; gap: 10px"><div><div style="font-family: 'Noto Serif JP', serif; font-size: 11px; color: #E8A44A; letter-spacing: 3px">珈琲用語帳</div><h1 style="margin: 0; font-family: 'Hahmlet', serif; font-weight: 800; font-size: 24px">커피 회화집</h1></div><div style="display: flex; align-items: center; gap: 8px; background: #241B16; border: 1px solid #E8A44A; border-radius: 999px; padding: 0 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E8A44A" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></svg><label for="mq" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">용어 검색</label><input id="mq" value="{{q}}" onChange="{{onSearch}}" placeholder="바디, 내추럴, ネルドリップ…" style="flex: 1; min-width: 0; min-height: 46px; border: 0; background: transparent; font-size: 15px; color: #F1E4CC; outline: none"><span style="font-size: 12px; color: #B9A68C">{{countText}}</span></div><div role="tablist" aria-label="분류" style="display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="5"><button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="flex-shrink: 0; min-height: 40px; padding: 0 12px; border-radius: 4px 12px 12px 4px; border: 1px solid #E8A44A; background: {{t.bg}}; color: {{t.fg}}; font-weight: 700; font-size: 13px; display: flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{t.dot}}"></span>{{t.label}}</button></sc-for></div></header><ul aria-label="용어 목록" style="list-style: none; margin: 0 16px; padding: 0; flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; background: #241B16; border-radius: 10px 10px 0 0"><sc-for list="{{rows}}" as="r" hint-placeholder-count="9"><li style="border-bottom: 1px solid #3A2C22"><button onClick="{{r.pick}}" style="width: 100%; min-height: 58px; padding: 8px 14px; border: 0; background: transparent; color: #F1E4CC; display: flex; align-items: center; gap: 12px; text-align: left"><span style="width: 8px; height: 8px; border-radius: 50%; box-shadow: 0 0 8px 1px {{r.color}}; align-self: center; background: {{r.color}}; flex-shrink: 0"></span><span style="flex: 1; min-width: 0; display: flex; flex-direction: column"><span style="font-family: 'Hahmlet', serif; font-weight: 700; font-size: 17px; line-height: 1.3">{{r.name}}</span><span style="font-size: 12px; color: #B9A68C; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.alt}} · {{r.catName}}</span></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B9A68C" stroke-width="2" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button></li></sc-for></ul></div></sc-if>
+<sc-if value="{{isDetail}}" hint-placeholder-val="{{ false }}"><div style="flex: 1; min-height: 0; display: flex; flex-direction: column"><div style="background: #3B1F1A; color: #F1E4CC; padding: 12px 12px 16px"><button onClick="{{back}}" aria-label="목록으로" style="min-height: 44px; padding: 0 10px; border: 0; background: none; color: inherit; font-size: 14px">← 목록</button><div style="padding: 0 10px"><div style="font-size: 12px; letter-spacing: 2px; color: #E8A44A">{{d.catName}}</div><div style="font-family: 'Hahmlet', serif; font-weight: 800; font-size: 30px; line-height: 1.2">{{d.name}}</div><div style="font-size: 13px; opacity: .85">{{d.alt}}</div></div></div><div style="flex: 1; min-height: 0; overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; background: #F1E4CC; color: #2A1E17"><div style="font-size: 16px">{{d.mean}}</div><div><b>맛보는 법</b> {{d.how}}</div><sc-if value="{{d.hasLevels}}" hint-placeholder-val="{{ true }}"><div><sc-for list="{{d.levels}}" as="lv" hint-placeholder-count="5"><div style="display: flex; align-items: center; gap: 10px; min-height: 28px; border-bottom: 1px dashed #B9A68C"><div style="width: 96px; display: flex; gap: 5px"><sc-for list="{{lv.cells}}" as="c"><span style="width: 11px; height: 11px; border-radius: 50%; background: {{c.dot}}; border: 1px solid #2A1E17"></span></sc-for></div><span style="font-size: 13px">{{lv.label}}</span></div></sc-for></div></sc-if><div style="font-size: 14px"><b>헷갈리기 쉬운 점</b> {{d.pit}}</div><sc-if value="{{d.hasMine}}" hint-placeholder-val="{{ false }}"><div style="font-size: 14px"><b>내 기록에서는</b> {{d.mine}}</div></sc-if><sc-if value="{{d.hasJp}}" hint-placeholder-val="{{ false }}"><div style="border-top: 1px dashed currentColor; padding-top: 10px"><div style="font-size: 12px; font-weight: 700">일본 카페에서 이렇게 말해요</div><div style="font-family: 'Noto Serif JP', serif; font-weight: 700; font-size: 17px">{{d.jp}}</div><div style="font-size: 12px; opacity: .8">[{{d.jpRead}}] {{d.jpKo}}</div></div></sc-if><div style="display: flex; flex-wrap: wrap; gap: 6px"><sc-for list="{{d.related}}" as="r" hint-placeholder-count="3"><button onClick="{{r.pick}}" style="min-height: 38px; padding: 0 12px; border-radius: 999px; border: 1px solid currentColor; background: transparent; color: inherit; font-size: 13px">{{r.name}} →</button></sc-for></div></div></div></sc-if>
+<nav aria-label="하단 메뉴" style="height: 84px; flex-shrink: 0; background: #0F0B09; border-top: 1px solid #3A2C22; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding: 0 6px 10px; box-sizing: border-box; position: relative; z-index: 3">
+<a href="KissatenHome.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #D9C8AE; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><circle cx="12" cy="11" r="3.5"></circle></svg>여권</a>
+<a href="KissatenPhone.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #D9C8AE; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14"></path></svg>지도</a>
+<div style="display: flex; justify-content: center"><a href="KissatenQuick.dc.html" aria-label="새 기록" style="width: 60px; height: 60px; margin-top: -24px; border-radius: 50%; border: 2px solid #E8A44A; background: #3B1F1A; color: #E8A44A; box-shadow: 0 0 18px 2px #E8A44A55; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v6l3 3H6l3-3z M5 15h14v3H5z M7 21h10"></path></svg></a></div>
+<a href="KissatenGlossaryPhone.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #E8A44A; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M8 9h7 M8 13h5"></path></svg>회화집</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #D9C8AE; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z M12 12v9"></path></svg>취향</a>
+</nav>
+</div>
+</template>
+<script>
+/* 커피 노트 시안용 소형 실행기: {{값}}, sc-for, sc-if, on이벤트를 처리해 화면을 다시 그립니다. */
+(function () {
+  var HOLE = /\{\{\s*([\w$.]+)\s*\}\}/g;
+  var WHOLE = /^\s*\{\{\s*([\w$.]+)\s*\}\}\s*$/;
+  var EVENTS = { onclick: 'click', onchange: 'input', oninput: 'input', onsubmit: 'submit', onkeydown: 'keydown' };
+  function lookup(scope, path) {
+    if (path === 'true') return true;
+    if (path === 'false') return false;
+    if (/^-?\d+(\.\d+)?$/.test(path)) return Number(path);
+    var parts = path.split('.'), v = scope;
+    for (var i = 0; i < parts.length; i++) { if (v == null) return undefined; v = v[parts[i]]; }
+    return v;
+  }
+  function interp(str, scope) {
+    return str.replace(HOLE, function (_, p) { var v = lookup(scope, p); return v == null ? '' : String(v); });
+  }
+  function child(scope, extra) { var s = Object.create(scope); for (var k in extra) s[k] = extra[k]; return s; }
+  function build(node, scope, out) {
+    if (node.nodeType === 3) { out.appendChild(document.createTextNode(interp(node.nodeValue, scope))); return; }
+    if (node.nodeType !== 1) return;
+    var tag = node.localName;
+    if (tag === 'sc-for') {
+      var list = lookup(scope, (node.getAttribute('list').match(/[\w$.]+/) || [''])[0]) || [];
+      var as = node.getAttribute('as') || 'item';
+      for (var i = 0; i < list.length; i++) {
+        var extra = { $index: i }; extra[as] = list[i];
+        var s = child(scope, extra);
+        for (var c = node.firstChild; c; c = c.nextSibling) build(c, s, out);
+      }
+      return;
+    }
+    if (tag === 'sc-if') {
+      var val = lookup(scope, (node.getAttribute('value').match(/[\w$.]+/) || [''])[0]);
+      if (val) for (var c2 = node.firstChild; c2; c2 = c2.nextSibling) build(c2, scope, out);
+      return;
+    }
+    var el = document.createElementNS(node.namespaceURI, node.localName);
+    for (var a = 0; a < node.attributes.length; a++) {
+      var at = node.attributes[a], name = at.name, v = at.value;
+      if (name.indexOf('hint-') === 0) continue;
+      var m = v.match(WHOLE);
+      if (m) {
+        var raw = lookup(scope, m[1]);
+        if (typeof raw === 'function') {
+          var ev = EVENTS[name.toLowerCase()] || name.slice(2).toLowerCase();
+          el.addEventListener(ev, raw);
+          continue;
+        }
+        el.setAttribute(name, raw == null ? '' : String(raw));
+        if (name === 'value' && 'value' in el) el.value = raw == null ? '' : String(raw);
+      } else {
+        el.setAttribute(name, v.indexOf('{{') >= 0 ? interp(v, scope) : v);
+      }
+      if (name === 'href' && /\.dc\.html$/.test(el.getAttribute('href') || '')) {
+        el.setAttribute('href', (window.DC_LINKS || {})[el.getAttribute('href')] || '#');
+      }
+    }
+    for (var k = node.firstChild; k; k = k.nextSibling) build(k, scope, el);
+    if (tag === 'textarea') el.value = el.textContent;
+    out.appendChild(el);
+  }
+  window.DCLogic = function (props) { this.props = props || {}; this.state = this.state || {}; };
+  window.DCLogic.prototype.setState = function (p) {
+    var next = typeof p === 'function' ? p(this.state, this.props) : p;
+    for (var k in next) this.state[k] = next[k];
+    if (this.__render) this.__render();
+  };
+  window.DCLogic.prototype.forceUpdate = function () { if (this.__render) this.__render(); };
+  window.dcMount = function (Component, templateEl, root) {
+    var comp = new Component({});
+    var tpl = templateEl.content;
+    comp.__render = function () {
+      var active = document.activeElement, id = active && active.id, sel = null;
+      if (id && active.selectionStart != null) sel = [active.selectionStart, active.selectionEnd];
+      var vals = comp.renderVals ? comp.renderVals() : {};
+      var frag = document.createDocumentFragment();
+      for (var c = tpl.firstChild; c; c = c.nextSibling) build(c, vals, frag);
+      root.replaceChildren(frag);
+      if (id) { var again = document.getElementById(id); if (again) { again.focus(); if (sel && again.setSelectionRange) again.setSelectionRange(sel[0], sel[1]); } }
+    };
+    comp.__render();
+    if (comp.componentDidMount) comp.componentDidMount();
+  };
+})();
+
+</script>
+<script>
+window.DC_LINKS = {"Main.dc.html": "A-roastery-desktop.html", "RoasteryPhone.dc.html": "A-roastery-mobile-home.html", "RoasteryQuick.dc.html": "A-roastery-mobile-quick.html", "RoasteryDetail.dc.html": "A-roastery-mobile-detail.html", "RoasteryMap.dc.html": "A-roastery-mobile-map.html", "GlossaryDesktop.dc.html": "A-glossary-desktop.html", "GlossaryPhone.dc.html": "A-glossary-mobile.html", "RoasteryStyle.dc.html": "A-roastery-style-guide.html", "LabDesktop.dc.html": "B-lab-desktop.html", "LabHome.dc.html": "B-lab-mobile-home.html", "LabQuick.dc.html": "B-lab-mobile-quick.html", "LabPhone.dc.html": "B-lab-mobile-detail.html", "LabMap.dc.html": "B-lab-mobile-map.html", "LabGlossaryDesktop.dc.html": "B-glossary-desktop.html", "LabGlossaryPhone.dc.html": "B-glossary-mobile.html", "KissatenDesktop.dc.html": "C-kissaten-desktop.html", "KissatenHome.dc.html": "C-kissaten-mobile-home.html", "KissatenQuick.dc.html": "C-kissaten-mobile-quick.html", "KissatenDetail.dc.html": "C-kissaten-mobile-detail.html", "KissatenPhone.dc.html": "C-kissaten-mobile-map.html", "KissatenGlossaryDesktop.dc.html": "C-glossary-desktop.html", "KissatenGlossaryPhone.dc.html": "C-glossary-mobile.html"};
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { q: '', cat: 'all', sel: null }; }
+  renderVals() {
+    const CATS = { taste: ['맛 평가', '#F07A63'], bean: ['원두', '#E8A44A'], brew: ['추출 · 음료', '#7FB3A3'], shop: ['매장 · 일본', '#C9A0DC'] };
+    // [이름, 영어·일본어, 분류, 뜻, 이렇게 느껴 보세요, 단계(없으면 null), 헷갈리기 쉬운 점, 관련 용어, 일본 카페 문장(없으면 null), 내 기록에서(없으면 null)]
+    const T = [
+      ['향','Aroma · 香り','taste','코로 느끼는 커피의 냄새예요. 분쇄 원두의 마른 향(프래그런스)과 물에 닿은 뒤의 향(아로마)으로 나누기도 해요.','마시기 전에 잔을 코 가까이 대고 짧게 여러 번 맡아 보세요. 마신 뒤 코로 숨을 내쉬면 입안에서 올라오는 향도 느껴져요.',['거의 없음','은은함','또렷함','풍성함','화려함'],'향이 강하다고 무조건 좋은 건 아니에요. 어떤 향인지 향미 태그로 함께 남겨요.',['향미','컵 노트'],null,null],
+      ['산미','Acidity · 酸味','taste','레몬, 사과, 베리처럼 새콤하고 밝은 맛이에요. 커피를 생기 있고 입체적으로 만들어요.','마신 뒤 혀 양옆이 찡하거나 침이 고이는지 보세요. 조금 식었을 때 더 잘 느껴져요.',['거의 없음','살짝','산뜻함','밝고 생기','아주 새콤'],'좋은 산미(상큼함)와 덜 추출된 시큼함은 달라요. 라이트 로스팅일수록 강한 편이에요.',['로스팅 정도','밸런스','단맛'],['酸味が少ないコーヒーはありますか？','산미가 스쿠나이 코-히-와 아리마스카','산미가 적은 커피 있나요?'],'산미 4 이상인 잔의 평균 점수는 4.3점이에요. 밝은 산미를 좋아하는 편!'],
+      ['단맛','Sweetness · 甘み','taste','설탕 없이도 느껴지는 단 느낌이에요. 캐러멜, 꿀, 익은 과일 같은 인상이에요.','삼킨 뒤 입안이 부드럽고 둥글게 정리되는지 보세요.',['거의 없음','살짝','은은함','뚜렷함','디저트처럼'],'설탕물처럼 단 게 아니라 "단 느낌"이에요. 산미와 함께 있으면 과일 주스 같아요.',['산미','밸런스'],null,null],
+      ['쓴맛','Bitterness · 苦味','taste','다크초콜릿, 자몽 껍질, 탄 맛처럼 쌉쌀한 맛이에요.','혀 안쪽에서 느껴지고, 삼킨 뒤에도 남는지 보세요.',['거의 없음','살짝','적당함','진함','탄 맛 가까이'],'적당한 쓴맛은 커피의 뼈대예요. 떫음과 함께 오래 남으면 과추출일 수 있어요.',['로스팅 정도','떫은맛'],['苦めのコーヒーをお願いします','니가메노 코-히-오 오네가이시마스','쓴 편인 커피로 주세요.'],null],
+      ['바디','Body · ボディ','taste','입에 머금었을 때 느껴지는 무게감과 질감이에요.','2~3초 머금고 혀로 입천장을 살짝 눌러 보세요. 물, 저지방 우유, 전지방 우유를 떠올리며 비교하면 쉬워요.',['물·차','진한 차','저지방 우유','전지방 우유','시럽·크림'],'가볍다고 나쁜 커피는 아니에요. 핸드드립·라이트 로스팅은 가볍고, 에스프레소·내추럴은 묵직한 편이에요.',['여운','넬드립','내추럴'],['軽めのコーヒーはありますか？','가루메노 코-히-와 아리마스카','가벼운 커피 있나요?'],'내 평균은 2.6이에요. 가벼운 바디의 커피에 더 높은 점수를 줬어요.'],
+      ['여운','Finish · 余韻','taste','삼킨 뒤 입과 코에 남는 맛과 그 길이예요.','삼키고 코로 천천히 숨을 내쉬며 몇 초 남는지 세어 보세요.',['바로 사라짐','짧게','몇 초','길게','한참'],'길이와 성격은 따로 봐요. 달콤하게 오래 남으면 좋고, 쓰거나 떫게 남으면 아쉬워요.',['바디','떫은맛'],null,null],
+      ['향미','Flavor · 風味','taste','혀로 느끼는 맛과 코로 느끼는 향이 합쳐진 전체 인상이에요. "레몬 같다"는 표현이 여기에 해당해요.','"과일? 꽃? 초콜릿·견과?"처럼 큰 범주부터 고르고, 세부 태그로 좁혀 보세요.',null,'실제로 그 재료가 들어간 게 아니라, 그런 느낌이 난다는 뜻이에요.',['컵 노트','향'],null,'가장 많이 고른 향미는 시트러스(9번), 그다음은 꽃(6번)이에요.'],
+      ['컵 노트','Cup notes · カップノート','taste','로스터가 제시하는 원두의 향미 표현이에요. 원두 카드에 "자스민, 레몬, 홍차"처럼 적혀 있어요.','먼저 보지 않고 마셔 본 뒤 나중에 비교해 보세요. 하나만 겹쳐도 충분해요.',null,'다 느껴야 하는 건 아니에요. 사람마다, 그날 추출마다 달라요.',['향미'],null,null],
+      ['클린컵','Clean cup · クリーンカップ','taste','잡맛이나 텁텁함 없이 맛이 투명하게 느껴지는 정도예요.','처음부터 끝까지 흙냄새, 종이 냄새 같은 이상한 맛이 섞이지 않는지 보세요.',null,'맛이 약하다는 뜻이 아니라, 맛이 선명하다는 뜻이에요.',['워시드','밸런스'],null,null],
+      ['밸런스','Balance · バランス','taste','산미, 단맛, 쓴맛, 바디가 서로 잘 어울리는 정도예요.','어느 한 맛만 튀어서 다른 맛을 가리지 않는지 보세요.',null,'모든 맛이 같은 세기일 필요는 없어요. 산미가 강해도 단맛이 받쳐 주면 균형이 좋아요.',['산미','단맛'],null,null],
+      ['떫은맛','Astringency · 渋み','taste','혀와 입안이 마르고 조이는 듯한 느낌이에요. 덜 익은 감을 먹었을 때와 비슷해요.','삼킨 뒤 혀가 까끌하거나 입안이 마르는지 보세요.',null,'맛보다 촉감에 가까워요. 과추출의 신호일 수 있어요.',['쓴맛','여운'],null,null],
+      ['스페셜티 커피','Specialty coffee · スペシャルティ','bean','재배부터 로스팅까지 품질을 관리해 산지의 개성이 잘 드러나는 고품질 커피예요.','메뉴판에 산지, 농장, 가공 방식이 자세히 적혀 있다면 스페셜티일 가능성이 커요.',null,'전통적으로 SCA 커핑 80점 이상을 가리켰지만, 2024년 새 평가 방식(CVA)은 점수 하나보다 맛의 묘사를 중시해요.',['싱글 오리진','컵 노트'],null,null],
+      ['싱글 오리진','Single origin · シングルオリジン','bean','한 나라, 한 지역 또는 한 농장의 원두만 쓴 커피예요.','같은 매장에서 산지가 다른 두 잔을 비교해 보면 차이를 배우기 좋아요.',null,'블렌드보다 무조건 좋다는 뜻은 아니에요.',['블렌드','원두 선택'],null,null],
+      ['블렌드','Blend · ブレンド','bean','여러 산지의 원두를 섞어 맛의 균형을 맞춘 커피예요.','에스프레소와 킷사텐 커피에 많아요. 균형과 단맛을 중심으로 보세요.',null,'매장의 "하우스 블렌드"는 그 집의 대표 맛이에요.',['싱글 오리진','킷사텐'],['ブレンドをひとつお願いします','브렌도오 히토츠 오네가이시마스','블렌드 하나 주세요.'],null],
+      ['워시드','Washed · ウォッシュド','bean','과육을 벗기고 물로 씻어 말리는 가공 방식이에요.','깔끔하고 산미가 선명한 편이에요. 클린컵을 눈여겨보세요.',null,'가공 방식은 맛에 큰 영향을 줘요. 좋아하는 가공 방식을 찾으면 취향이 보여요.',['내추럴','허니','클린컵'],null,'워시드 7잔, 평균 4.3점. 지금까지 가장 높게 평가한 가공 방식이에요.'],
+      ['내추럴','Natural · ナチュラル','bean','커피 열매째 말린 뒤 씨앗을 꺼내는 가공 방식이에요.','과일 같은 단맛, 진한 향, 묵직한 바디가 느껴지는지 보세요.',null,'발효된 듯한 와인 향이 나기도 해서 호불호가 갈리는 편이에요.',['워시드','무산소 발효','바디'],null,'내추럴 3잔, 평균 3.8점이에요.'],
+      ['허니','Honey · ハニー','bean','과육은 벗기되 끈적한 점액질을 남긴 채 말리는 가공 방식이에요.','워시드의 깔끔함과 내추럴의 단맛 사이 어디쯤인지 느껴 보세요.',null,'이름과 달리 꿀이 들어가지 않아요.',['워시드','내추럴'],null,null],
+      ['무산소 발효','Anaerobic · アナエロビック','bean','산소를 차단한 통에서 발효시키는 가공 방식이에요.','와인, 열대 과일, 시나몬 같은 강렬하고 독특한 향을 찾아보세요.',null,'향이 화려한 만큼 클린컵이 흐려지기도 해요.',['내추럴','향미'],null,null],
+      ['게이샤','Geisha / Gesha · ゲイシャ','bean','꽃향과 홍차 같은 우아함으로 유명한 커피 품종이에요. 값이 비싼 편이에요.','자스민 같은 꽃향, 맑은 산미, 홍차 같은 여운을 느껴 보세요.',null,'일본의 게이샤와는 관계없고, 에티오피아의 지명에서 온 이름이에요.',['스페셜티 커피','향'],null,null],
+      ['로스팅 정도','Roast level · 焙煎度','bean','생두를 볶은 정도예요. 크게 라이트, 미디엄, 다크로 나눠요.','라이트는 산미와 꽃·과일 향이, 다크는 쓴맛과 초콜릿·스모키한 향이 두드러져요.',['라이트','미디엄 라이트','미디엄','미디엄 다크','다크'],'일본 메뉴에선 浅煎り(아사이리)=라이트, 中煎り(추이리)=미디엄, 深煎り(후카이리)=다크예요.',['산미','쓴맛','자가배전'],['浅煎りはありますか？','아사이리와 아리마스카','라이트 로스팅 있나요?'],null],
+      ['핸드드립','Hand drip · ハンドドリップ','brew','필터에 담은 원두에 손으로 물을 부어 내리는 방식이에요. 푸어오버라고도 해요.','원두 본연의 향미를 맛보기 좋아요. 식어 가며 변하는 맛을 따라가 보세요.',null,'같은 원두도 드리퍼와 바리스타에 따라 맛이 달라져요.',['V60','넬드립'],null,null],
+      ['V60','V60 dripper · V60ドリッパー','brew','원뿔 모양에 큰 구멍 하나가 뚫린 드리퍼예요.','산미와 향이 선명하게 표현되는 편이에요.',null,'물 붓는 방식에 따라 맛 차이가 커요.',['핸드드립'],null,null],
+      ['넬드립','Flannel drip · ネルドリップ','brew','융(플란넬) 천 필터로 내리는 방식이에요. 일본 킷사텐의 전통 추출법이에요.','종이 필터보다 기름 성분이 많이 통과해, 부드럽고 묵직한지 느껴 보세요.',null,'다크 로스팅 원두와 자주 짝을 이뤄요.',['킷사텐','바디','핸드드립'],null,null],
+      ['에스프레소','Espresso · エスプレッソ','brew','곱게 간 원두에 높은 압력으로 물을 통과시켜 짧게 뽑은 진한 커피예요.','양이 적으니 한 모금씩 나눠 마시며 단맛, 산미, 쓴맛의 균형을 보세요.',null,'위에 뜬 거품층(크레마)이 두껍다고 무조건 맛있는 건 아니에요.',['플랫화이트','블렌드'],null,null],
+      ['마이크로폼','Microfoam · マイクロフォーム','brew','거품 입자가 아주 고운 스팀 우유예요. 윤기 있고 매끄러워요.','입에 닿는 거품이 큰 기포 없이 벨벳처럼 부드러운지 보세요.',['큰 기포','성김','보통','곱고 부드러움','벨벳 같음'],'우유 음료 평가의 "거품 질감" 항목이 바로 이것이에요.',['플랫화이트'],null,null],
+      ['플랫화이트','Flat white · フラットホワイト','brew','라떼보다 우유가 적고 거품이 얇아 커피 맛이 진한 우유 음료예요.','"커피 존재감"과 "우유와의 조화"를 중심으로 평가해 보세요.',null,'매장마다 비율이 조금씩 달라요.',['마이크로폼','에스프레소'],null,null],
+      ['킷사텐','Kissaten · 喫茶店','shop','일본의 전통 다방이에요. 다크 로스팅 블렌드, 넬드립·사이펀, 레트로한 분위기가 특징이에요.','하우스 블렌드를 먼저 주문해 그 집의 기준 맛을 알아보세요.',null,'현금만 받거나 흡연석이 있는 곳도 있어요.',['넬드립','블렌드'],['ブレンドをひとつお願いします','브렌도오 히토츠 오네가이시마스','블렌드 하나 주세요.'],null],
+      ['자가배전','Jika baisen · 自家焙煎','shop','매장에서 원두를 직접 볶는다는 뜻이에요. 일본 카페 간판에서 자주 볼 수 있어요.','원두를 사 갈 수 있는지, 로스팅 날짜가 적혀 있는지 확인해 보세요.',null,'한국에서는 "로스터리 카페"라고 많이 불러요.',['로스팅 정도'],null,null],
+      ['원두 선택','Bean selection · 豆を選ぶ','shop','핸드드립이나 에스프레소에 쓸 원두를 여러 종류 중에서 고르는 서비스예요.','처음엔 산미 있는 원두 하나, 고소한 원두 하나를 번갈아 골라 비교해 보세요.',null,'고르기 어려우면 바리스타에게 추천을 부탁해도 좋아요.',['싱글 오리진'],['おすすめの豆はどれですか？','오스스메노 마메와 도레데스카','추천 원두는 어느 거예요?'],null]
+    ];
+    const s = this.state, q = s.q.trim().toLowerCase();
+    const byName = {}; T.forEach(x => { byName[x[0]] = x; });
+    const pick = name => () => this.setState({ sel: name });
+    const matchQ = x => !q || (x[0] + ' ' + x[1] + ' ' + x[3]).toLowerCase().indexOf(q) >= 0;
+    const list = T.filter(x => (s.cat === 'all' || x[2] === s.cat) && matchQ(x));
+    const t = byName[s.sel || '바디'];
+    const detail = { name: t[0], alt: t[1], catName: CATS[t[2]][0], color: CATS[t[2]][1], mean: t[3], how: t[4], pit: t[6],
+      hasLevels: !!t[5], levels: (t[5] || []).map((label, i) => ({ label: (i + 1) + ' · ' + label, cells: [1,2,3,4,5].map(j => ({ bg: j <= i + 1 ? '#2F5BD3' : '#FFFFFF', dot: j <= i + 1 ? '#2A1E17' : 'transparent' })) })),
+      related: t[7].filter(n => byName[n]).map(n => ({ name: n, pick: pick(n) })),
+      hasJp: !!t[8], jp: t[8] ? t[8][0] : '', jpRead: t[8] ? t[8][1] : '', jpKo: t[8] ? t[8][2] : '', hasMine: !!t[9], mine: t[9] || '' };
+    const tabs = [['all','전체','#F1E4CC']].concat(Object.keys(CATS).map(k => [k, CATS[k][0], CATS[k][1]])).map(([id,label,dot]) => { const on = s.cat === id;
+      return { label, dot, on: on ? 'true' : 'false', count: T.filter(x => (id === 'all' || x[2] === id) && matchQ(x)).length, bg: on ? '#E8A44A' : 'transparent', fg: on ? '#17110E' : '#F1E4CC', pick: () => this.setState({ cat: id }) }; });
+    return {
+      isList: !s.sel, isDetail: !!s.sel, back: () => this.setState({ sel: null }), d: detail,
+      q: s.q, onSearch: e => this.setState({ q: e.target.value }), countText: list.length + '개', empty: list.length === 0, tabs,
+      rows: list.map(x => ({ name: x[0], alt: x[1], catName: CATS[x[2]][0], color: CATS[x[2]][1], pick: pick(x[0]) }))
+    };
+  }
+}
+dcMount(Component, document.getElementById('dc-tpl'), document.getElementById('dc-root'));
+</script>
+</body>
+</html>

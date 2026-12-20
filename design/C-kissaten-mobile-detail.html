@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>커피 노트 · C. 모바일 · 한 잔 상세 + 회화집</title>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;600;800&amp;family=Noto+Sans+KR:wght@400;500;700&amp;family=Noto+Serif+JP:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#E8A44A}a:hover{color:#F1E4CC}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+</style>
+<script>if (window.self !== window.top) document.documentElement.classList.add('embed');</script>
+<style>body{margin:0;min-height:100vh;background:#6E6259;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 0 40px;box-sizing:border-box;font-family:sans-serif}#dc-root{box-shadow:0 20px 60px rgba(0,0,0,.35);border-radius:34px;overflow:hidden;width:390px}.cn-bar{color:#F4EADA;font-size:14px;display:flex;gap:14px;align-items:center}.cn-bar a{color:#F4EADA}.embed body{padding:0;background:none;gap:0}.embed .cn-bar,.embed .cn-float{display:none}.embed #dc-root{border-radius:0;box-shadow:none}</style>
+</head>
+<body>
+<div class="cn-bar"><a href="index.html">← 시안 목록</a><span>C. 모바일 · 한 잔 상세 + 회화집</span></div>
+<div id="dc-root"></div>
+
+<template id="dc-tpl">
+
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #17110E; color: #F1E4CC; font-family: 'Noto Sans KR', sans-serif; font-size: 14px; line-height: 1.5; display: flex; flex-direction: column; overflow: hidden; position: relative">
+<header style="display: flex; align-items: center; gap: 6px; padding: 14px 12px 6px"><a href="KissatenHome.dc.html" aria-label="뒤로" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F1E4CC" stroke-width="2" aria-hidden="true"><path d="M15 5 8 12l7 7"></path></svg></a><div style="flex: 1"><div style="font-size: 11px; color: #E8A44A; letter-spacing: 2px">스탬프 No.07 · 11월 30일 · 교토</div><div style="font-family: 'Hahmlet', serif; font-weight: 800; font-size: 17px">喫茶 ほたる</div></div><a href="KissatenQuick.dc.html" aria-label="수정" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F1E4CC" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></a></header>
+<div style="flex: 1; padding: 4px 16px 0; display: flex; flex-direction: column; gap: 10px">
+<div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px; height: 110px"><div data-picture-slot style="background: #3A2C22; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #D9C8AE">음료</div><div data-picture-slot style="background: #33261E; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #D9C8AE">원두</div><div data-picture-slot style="background: #2E221B; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #D9C8AE">매장</div></div>
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 10px"><h1 style="margin: 0; font-family: 'Hahmlet', serif; font-weight: 800; font-size: 21px; line-height: 1.3">深煎り 하우스 블렌드<br><span style="font-family: 'Noto Sans KR', sans-serif; font-weight: 400; font-size: 13px; color: #B9A68C">넬드립 · HOT · 다크(深煎り)</span></h1><div style="width: 62px; height: 62px; border-radius: 50%; border: 3px double #E2553D; color: #F07A63; display: flex; align-items: center; justify-content: center; font-family: 'Hahmlet', serif; font-weight: 800; font-size: 22px; transform: rotate(-10deg); flex-shrink: 0">4.0</div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px"><span style="border: 1px solid #5C4634; border-radius: 99px; padding: 1px 10px">自家焙煎</span><span style="border: 1px solid #E8A44A; color: #F6C47E; border-radius: 99px; padding: 1px 10px">브라질 · 콜롬비아</span><span style="border: 1px solid #5C4634; border-radius: 99px; padding: 1px 10px">현금만 가능</span></div>
+<section style="background: #241B16; border-radius: 8px; padding: 8px 12px"><div style="font-family: 'Hahmlet', serif; font-weight: 800; font-size: 16px">맛의 세기 <span style="font-family: 'Noto Sans KR', sans-serif; font-weight: 400; font-size: 12px; color: #B9A68C">불빛 개수 = 강도</span></div><sc-for list="{{rows}}" as="row" hint-placeholder-count="6"><div style="display: flex; align-items: center; gap: 8px; min-height: 44px; border-bottom: 1px solid #3A2C22"><span style="width: 36px; font-weight: 700">{{row.label}}</span><button aria-label="{{row.helpAria}}" onClick="{{row.help}}" style="width: 32px; height: 32px; border-radius: 50%; border: 1px solid #E8A44A; background: {{row.helpBg}}; color: {{row.helpFg}}; font-family: 'Hahmlet', serif; font-weight: 800; font-size: 14px; padding: 0">i</button><div style="display: flex; gap: 7px; margin-left: auto"><sc-for list="{{row.cells}}" as="c"><span style="width: 12px; height: 12px; border-radius: 50%; background: {{c.bg}}; box-shadow: {{c.glow}}; border: 1px solid #E8A44A"></span></sc-for></div><span style="width: 64px; text-align: right; font-size: 12px; color: #B9A68C">{{row.word}}</span></div></sc-for></section>
+</div>
+<sc-if value="{{open}}" hint-placeholder-val="{{ true }}"><button aria-label="도움말 닫기" onClick="{{close}}" style="position: absolute; inset: 0 0 84px 0; background: #000000AA; border: 0; padding: 0; cursor: pointer"></button><aside aria-label="{{h.aria}}" style="position: absolute; left: 10px; right: 10px; bottom: 94px; background: #F1E4CC; color: #2A1E17; border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; z-index: 2"><div style="display: flex; justify-content: space-between; align-items: flex-start"><div><div style="font-size: 11px; letter-spacing: 2px; color: #8A4B1C; font-weight: 700">커피 회화집</div><div style="font-family: 'Hahmlet', serif; font-weight: 800; font-size: 24px; line-height: 1.2">{{h.term}}</div><div style="font-size: 12px; color: #6B5442">{{h.alt}}</div></div><button aria-label="도움말 닫기" onClick="{{close}}" style="width: 44px; height: 44px; border-radius: 50%; border: 1px solid #6B5442; background: none; color: #2A1E17; padding: 0">✕</button></div><div style="font-size: 15px">{{h.mean}}</div><div style="font-size: 14px"><b>맛보는 법</b> {{h.how}}</div><div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px"><sc-for list="{{h.levels}}" as="lv" hint-placeholder-count="5"><div style="padding: 5px 2px; background: {{lv.bg}}; color: {{lv.fg}}; text-align: center; font-size: 11px; line-height: 1.3"><b>{{lv.n}}</b><br>{{lv.label}}</div></sc-for></div><div style="font-size: 13px; color: #6B5442">{{h.tip}}</div><sc-if value="{{h.hasJp}}" hint-placeholder-val="{{ true }}"><div style="border-top: 1px dashed #B9A68C; padding-top: 8px"><div style="font-size: 12px; font-weight: 700; color: #8A4B1C">일본 카페에서 이렇게 물어보세요</div><div style="font-family: 'Noto Serif JP', serif; font-weight: 700; font-size: 17px">{{h.jp}}</div><div style="font-size: 12px; color: #6B5442">[{{h.jpRead}}] {{h.jpKo}}</div></div></sc-if></aside></sc-if>
+<nav aria-label="하단 메뉴" style="height: 84px; flex-shrink: 0; background: #0F0B09; border-top: 1px solid #3A2C22; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding: 0 6px 10px; box-sizing: border-box; position: relative; z-index: 3">
+<a href="KissatenHome.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #E8A44A; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><circle cx="12" cy="11" r="3.5"></circle></svg>여권</a>
+<a href="KissatenPhone.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #D9C8AE; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14"></path></svg>지도</a>
+<div style="display: flex; justify-content: center"><a href="KissatenQuick.dc.html" aria-label="새 기록" style="width: 60px; height: 60px; margin-top: -24px; border-radius: 50%; border: 2px solid #E8A44A; background: #3B1F1A; color: #E8A44A; box-shadow: 0 0 18px 2px #E8A44A55; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v6l3 3H6l3-3z M5 15h14v3H5z M7 21h10"></path></svg></a></div>
+<a href="KissatenGlossaryPhone.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #D9C8AE; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M8 9h7 M8 13h5"></path></svg>회화집</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #D9C8AE; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z M12 12v9"></path></svg>취향</a>
+</nav>
+</div>
+</template>
+<script>
+/* 커피 노트 시안용 소형 실행기: {{값}}, sc-for, sc-if, on이벤트를 처리해 화면을 다시 그립니다. */
+(function () {
+  var HOLE = /\{\{\s*([\w$.]+)\s*\}\}/g;
+  var WHOLE = /^\s*\{\{\s*([\w$.]+)\s*\}\}\s*$/;
+  var EVENTS = { onclick: 'click', onchange: 'input', oninput: 'input', onsubmit: 'submit', onkeydown: 'keydown' };
+  function lookup(scope, path) {
+    if (path === 'true') return true;
+    if (path === 'false') return false;
+    if (/^-?\d+(\.\d+)?$/.test(path)) return Number(path);
+    var parts = path.split('.'), v = scope;
+    for (var i = 0; i < parts.length; i++) { if (v == null) return undefined; v = v[parts[i]]; }
+    return v;
+  }
+  function interp(str, scope) {
+    return str.replace(HOLE, function (_, p) { var v = lookup(scope, p); return v == null ? '' : String(v); });
+  }
+  function child(scope, extra) { var s = Object.create(scope); for (var k in extra) s[k] = extra[k]; return s; }
+  function build(node, scope, out) {
+    if (node.nodeType === 3) { out.appendChild(document.createTextNode(interp(node.nodeValue, scope))); return; }
+    if (node.nodeType !== 1) return;
+    var tag = node.localName;
+    if (tag === 'sc-for') {
+      var list = lookup(scope, (node.getAttribute('list').match(/[\w$.]+/) || [''])[0]) || [];
+      var as = node.getAttribute('as') || 'item';
+      for (var i = 0; i < list.length; i++) {
+        var extra = { $index: i }; extra[as] = list[i];
+        var s = child(scope, extra);
+        for (var c = node.firstChild; c; c = c.nextSibling) build(c, s, out);
+      }
+      return;
+    }
+    if (tag === 'sc-if') {
+      var val = lookup(scope, (node.getAttribute('value').match(/[\w$.]+/) || [''])[0]);
+      if (val) for (var c2 = node.firstChild; c2; c2 = c2.nextSibling) build(c2, scope, out);
+      return;
+    }
+    var el = document.createElementNS(node.namespaceURI, node.localName);
+    for (var a = 0; a < node.attributes.length; a++) {
+      var at = node.attributes[a], name = at.name, v = at.value;
+      if (name.indexOf('hint-') === 0) continue;
+      var m = v.match(WHOLE);
+      if (m) {
+        var raw = lookup(scope, m[1]);
+        if (typeof raw === 'function') {
+          var ev = EVENTS[name.toLowerCase()] || name.slice(2).toLowerCase();
+          el.addEventListener(ev, raw);
+          continue;
+        }
+        el.setAttribute(name, raw == null ? '' : String(raw));
+        if (name === 'value' && 'value' in el) el.value = raw == null ? '' : String(raw);
+      } else {
+        el.setAttribute(name, v.indexOf('{{') >= 0 ? interp(v, scope) : v);
+      }
+      if (name === 'href' && /\.dc\.html$/.test(el.getAttribute('href') || '')) {
+        el.setAttribute('href', (window.DC_LINKS || {})[el.getAttribute('href')] || '#');
+      }
+    }
+    for (var k = node.firstChild; k; k = k.nextSibling) build(k, scope, el);
+    if (tag === 'textarea') el.value = el.textContent;
+    out.appendChild(el);
+  }
+  window.DCLogic = function (props) { this.props = props || {}; this.state = this.state || {}; };
+  window.DCLogic.prototype.setState = function (p) {
+    var next = typeof p === 'function' ? p(this.state, this.props) : p;
+    for (var k in next) this.state[k] = next[k];
+    if (this.__render) this.__render();
+  };
+  window.DCLogic.prototype.forceUpdate = function () { if (this.__render) this.__render(); };
+  window.dcMount = function (Component, templateEl, root) {
+    var comp = new Component({});
+    var tpl = templateEl.content;
+    comp.__render = function () {
+      var active = document.activeElement, id = active && active.id, sel = null;
+      if (id && active.selectionStart != null) sel = [active.selectionStart, active.selectionEnd];
+      var vals = comp.renderVals ? comp.renderVals() : {};
+      var frag = document.createDocumentFragment();
+      for (var c = tpl.firstChild; c; c = c.nextSibling) build(c, vals, frag);
+      root.replaceChildren(frag);
+      if (id) { var again = document.getElementById(id); if (again) { again.focus(); if (sel && again.setSelectionRange) again.setSelectionRange(sel[0], sel[1]); } }
+    };
+    comp.__render();
+    if (comp.componentDidMount) comp.componentDidMount();
+  };
+})();
+
+</script>
+<script>
+window.DC_LINKS = {"Main.dc.html": "A-roastery-desktop.html", "RoasteryPhone.dc.html": "A-roastery-mobile-home.html", "RoasteryQuick.dc.html": "A-roastery-mobile-quick.html", "RoasteryDetail.dc.html": "A-roastery-mobile-detail.html", "RoasteryMap.dc.html": "A-roastery-mobile-map.html", "GlossaryDesktop.dc.html": "A-glossary-desktop.html", "GlossaryPhone.dc.html": "A-glossary-mobile.html", "RoasteryStyle.dc.html": "A-roastery-style-guide.html", "LabDesktop.dc.html": "B-lab-desktop.html", "LabHome.dc.html": "B-lab-mobile-home.html", "LabQuick.dc.html": "B-lab-mobile-quick.html", "LabPhone.dc.html": "B-lab-mobile-detail.html", "LabMap.dc.html": "B-lab-mobile-map.html", "LabGlossaryDesktop.dc.html": "B-glossary-desktop.html", "LabGlossaryPhone.dc.html": "B-glossary-mobile.html", "KissatenDesktop.dc.html": "C-kissaten-desktop.html", "KissatenHome.dc.html": "C-kissaten-mobile-home.html", "KissatenQuick.dc.html": "C-kissaten-mobile-quick.html", "KissatenDetail.dc.html": "C-kissaten-mobile-detail.html", "KissatenPhone.dc.html": "C-kissaten-mobile-map.html", "KissatenGlossaryDesktop.dc.html": "C-glossary-desktop.html", "KissatenGlossaryPhone.dc.html": "C-glossary-mobile.html"};
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { open: true, term: '바디' }; }
+  renderVals() {
+    const s = this.state;
+    const HELP = {
+      '향': ['Aroma · 香り', '코로 느끼는 커피의 냄새예요.', '마시기 전에 잔을 코에 대고 짧게 여러 번 맡아 보세요.', ['거의 없음','은은함','또렷함','풍성함','화려함'], '어떤 향인지는 향미 태그로 남겨요.', null],
+      '산미': ['Acidity · 酸味', '레몬·사과처럼 새콤하고 밝은 맛이에요.', '혀 양옆이 찡하거나 침이 고이는지 보세요. 식으면 더 잘 느껴져요.', ['거의 없음','살짝','산뜻함','밝고 생기','아주 새콤'], '상큼한 산미와 덜 추출된 시큼함은 달라요.', ['酸味が少ないコーヒーはありますか？','산미가 스쿠나이 코-히-와 아리마스카','산미가 적은 커피 있나요?']],
+      '단맛': ['Sweetness · 甘み', '설탕 없이도 느껴지는 단 느낌이에요.', '삼킨 뒤 입안이 부드럽고 둥글게 정리되는지 보세요.', ['거의 없음','살짝','은은함','뚜렷함','디저트처럼'], '캐러멜, 꿀, 익은 과일 같은 인상이에요.', null],
+      '쓴맛': ['Bitterness · 苦味', '다크초콜릿, 자몽 껍질 같은 쌉쌀함이에요.', '혀 안쪽에서 느껴지고 삼킨 뒤에도 남는지 보세요.', ['거의 없음','살짝','적당함','진함','탄 맛 가까이'], '적당한 쓴맛은 커피의 뼈대예요.', ['苦めのコーヒーをお願いします','니가메노 코-히-오 오네가이시마스','쓴 편인 커피로 주세요.']],
+      '바디': ['Body · ボディ', '입에 머금었을 때 느껴지는 무게감과 질감이에요.', '2~3초 머금고 혀로 입천장을 살짝 눌러 보세요. 물처럼 흘러가나요, 우유처럼 감기나요?', ['물·차','진한 차','저지방 우유','전지방 우유','시럽·크림'], '가볍다고 나쁜 커피는 아니에요. 넬드립은 묵직한 편이에요.', ['軽めのコーヒーはありますか？','가루메노 코-히-와 아리마스카','가벼운 커피 있나요?']],
+      '여운': ['Finish · 余韻', '삼킨 뒤 남는 맛과 그 길이예요.', '삼키고 코로 천천히 숨을 내쉬며 몇 초 남는지 세어 보세요.', ['바로 사라짐','짧게','몇 초','길게','한참'], '달콤하게 오래 남으면 좋은 신호예요.', null]
+    };
+    const cells = n => [1,2,3,4,5].map(j => ({ bg: j <= n ? '#F6C47E' : 'transparent', glow: j <= n ? '0 0 10px 2px #E8A44A88' : 'none' }));
+    const V = { '향': 3, '산미': 1, '단맛': 3, '쓴맛': 4, '바디': 5, '여운': 4 };
+    const H = HELP[s.term], cur = V[s.term];
+    return {
+      open: s.open, close: () => this.setState({ open: false }),
+      rows: Object.keys(V).map(label => { const n = V[label], on = s.open && s.term === label;
+        return { label, word: HELP[label][3][n - 1], cells: cells(n), helpAria: label + ' 도움말 열기', helpBg: on ? '#E8A44A' : 'transparent', helpFg: on ? '#17110E' : '#E8A44A', help: () => this.setState({ open: true, term: label }) }; }),
+      h: { term: s.term, alt: H[0], mean: H[1], how: H[2], tip: H[4], aria: s.term + ' 도움말', hasJp: !!H[5], jp: H[5] ? H[5][0] : '', jpRead: H[5] ? H[5][1] : '', jpKo: H[5] ? H[5][2] : '',
+        levels: H[3].map((label, i) => ({ label, n: i + 1, bg: i + 1 === cur ? '#2A1E17' : '#E6D5B8', fg: i + 1 === cur ? '#F1E4CC' : '#2A1E17' })) }
+    };
+  }
+}
+dcMount(Component, document.getElementById('dc-tpl'), document.getElementById('dc-root'));
+</script>
+</body>
+</html>

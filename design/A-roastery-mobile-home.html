@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>커피 노트 · A. 모바일 · 홈</title>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&amp;family=Gowun+Dodum&amp;family=Nanum+Pen+Script&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2A1C14}a:hover{color:#8A3E1E}
+button{font:inherit;cursor:pointer}
+</style>
+<script>if (window.self !== window.top) document.documentElement.classList.add('embed');</script>
+<style>body{margin:0;min-height:100vh;background:#6E6259;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 0 40px;box-sizing:border-box;font-family:sans-serif}#dc-root{box-shadow:0 20px 60px rgba(0,0,0,.35);border-radius:34px;overflow:hidden;width:390px}.cn-bar{color:#F4EADA;font-size:14px;display:flex;gap:14px;align-items:center}.cn-bar a{color:#F4EADA}.embed body{padding:0;background:none;gap:0}.embed .cn-bar,.embed .cn-float{display:none}.embed #dc-root{border-radius:0;box-shadow:none}</style>
+</head>
+<body>
+<div class="cn-bar"><a href="index.html">← 시안 목록</a><span>A. 모바일 · 홈</span></div>
+<div id="dc-root"></div>
+
+<template id="dc-tpl">
+
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #E8D9BF; color: #2A1C14; font-family: 'Gowun Dodum', sans-serif; font-size: 14px; line-height: 1.55; display: flex; flex-direction: column; overflow: hidden; position: relative">
+
+<header style="display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 8px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="7" ry="10" transform="rotate(35 12 12)" fill="#B5532A" stroke="#2A1C14" stroke-width="1.5"></ellipse><path d="M8.5 6.5 C13 9.5 10.5 14 15.5 17.5" fill="none" stroke="#F4EADA" stroke-width="1.5"></path></svg>
+<span style="font-family: 'Gowun Batang', serif; font-weight: 700; font-size: 21px">커피 노트</span>
+</div>
+<button aria-label="검색" style="width: 44px; height: 44px; border-radius: 50%; border: 2px solid #2A1C14; background: #F4EADA; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2A1C14" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="m16 16 4 4"></path></svg></button>
+</header>
+
+<div style="flex: 1; overflow: hidden; padding: 6px 16px 0; display: flex; flex-direction: column; gap: 14px">
+
+<section style="background: #F4EADA; border: 2px solid #2A1C14; border-radius: 16px; padding: 16px; display: flex; align-items: center; gap: 10px">
+<div style="flex: 1">
+<div style="font-family: 'Nanum Pen Script', cursive; font-size: 21px; color: #8A3E1E; line-height: 1">12월 19일, 성수동</div>
+<h1 style="margin: 4px 0 0; font-family: 'Gowun Batang', serif; font-size: 22px; line-height: 1.3">오늘의 한 잔을<br>남겨 볼까요?</h1>
+</div>
+<svg width="112" height="86" viewBox="190 36 140 172" role="img" aria-label="V60 드리퍼와 서버 일러스트">
+<g fill="none" stroke="#2A1C14" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+<path d="M210 204 Q204 166 220 146 L292 146 Q308 166 302 204 Z" fill="#F4EADA"></path>
+<path d="M216 186 Q256 194 296 186" stroke="#8A3E1E"></path>
+<path d="M200 98 L312 98 L280 144 L232 144 Z" fill="#E3C49B"></path>
+<path d="M226 108 L246 136 M256 106 L256 138 M286 108 L266 136"></path>
+<path d="M240 70 Q232 58 242 46 M258 72 Q250 56 262 40 M276 70 Q268 58 278 46" stroke="#8A3E1E"></path>
+</g>
+</svg>
+</section>
+
+<section style="background: #F4EADA; border: 2px solid #2A1C14; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: center"><h2 style="margin: 0; font-family: 'Gowun Batang', serif; font-size: 18px">원두 지도</h2><span style="font-size: 12px; color: #5A4334">{{note}}</span></div>
+<div role="tablist" aria-label="국가 선택" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="min-height: 44px; border-radius: 8px; border: 2px solid #2A1C14; background: {{t.bg}}; color: {{t.fg}}; font-weight: 700; font-size: 14px">{{t.label}}</button>
+</sc-for>
+</div>
+<div style="position: relative; width: 100%; aspect-ratio: 860 / 460; background: #EFE2CB; border-radius: 10px; overflow: hidden; border: 1px solid #C9B18C">
+<svg viewBox="0 0 860 460" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%" aria-hidden="true">
+<path d="M100 81 L124 123 L110 163 L119 224 L110 264 L167 258 L220 244 L253 219 L263 180 L258 123 L225 67 L208 34 L158 50 L129 70 Z" fill="{{krFill}}" stroke="#2A1C14" stroke-width="3"></path>
+<ellipse cx="122" cy="326" rx="22" ry="10" fill="{{krFill}}" stroke="#2A1C14" stroke-width="3"></ellipse>
+<path d="M330 292 L377 295 L411 275 L473 269 L530 258 L535 297 L564 320 L612 275 L640 258 L678 258 L707 255 L726 224 L755 238 L784 224 L807 191 L807 123 L817 50 L841 0 L760 0 L745 56 L712 79 L683 112 L635 135 L621 101 L607 129 L573 196 L535 196 L487 205 L440 205 L411 213 L363 252 L330 269 Z M277 331 L306 297 L334 297 L363 331 L354 426 L320 454 L296 438 L296 393 L277 370 Z M411 297 L406 337 L430 359 L483 325 L511 303 L506 280 L473 269 L440 292 Z" fill="{{jpFill}}" stroke="#2A1C14" stroke-width="3"></path>
+<path d="M142 91 L242 226 L306 315 L549 253 L562 235 L750 197" fill="none" stroke="#B5532A" stroke-width="4" stroke-dasharray="1 12" stroke-linecap="round"></path>
+</svg>
+<sc-for list="{{pins}}" as="p" hint-placeholder-count="8">
+<span style="position: absolute; left: {{p.x}}%; top: {{p.y}}%; transform: translate(-50%, -50%); opacity: {{p.op}}; display: block; width: 18px; height: 18px">
+<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="12" rx="7" ry="10" transform="rotate(35 12 12)" fill="#B5532A" stroke="#2A1C14" stroke-width="2"></ellipse></svg>
+</span>
+</sc-for>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><h2 style="margin: 0; font-family: 'Gowun Batang', serif; font-size: 18px">최근 기록</h2><a href="#" style="font-size: 13px">전체</a></div>
+<sc-for list="{{records}}" as="r" hint-placeholder-count="3">
+<a href="RoasteryDetail.dc.html" style="background: #F4EADA; border: 2px solid #2A1C14; border-radius: 12px; overflow: hidden; display: flex; text-decoration: none; color: #2A1C14">
+<div style="width: 10px; background: {{r.band}}; flex-shrink: 0"></div>
+<div style="padding: 10px 12px; flex: 1; min-width: 0; display: flex; justify-content: space-between; gap: 10px; align-items: center">
+<div style="min-width: 0">
+<div style="font-size: 11px; color: #5A4334">{{r.place}} · {{r.date}}</div>
+<div style="font-family: 'Gowun Batang', serif; font-weight: 700; font-size: 16px; line-height: 1.3">{{r.cafe}}</div>
+<div style="font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.drink}}</div>
+</div>
+<div style="font-family: 'Gowun Batang', serif; font-weight: 700; font-size: 20px; flex-shrink: 0">{{r.score}}</div>
+</div>
+</a>
+</sc-for>
+</section>
+</div>
+
+<nav aria-label="하단 메뉴" style="height: 84px; flex-shrink: 0; background: #2A1C14; color: #F3E6CF; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding: 0 6px 10px; box-sizing: border-box; position: relative">
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #E3A574; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10 12 4l8 6v10H4z"></path></svg>홈</a>
+<a href="RoasteryMap.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #F3E6CF; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14"></path></svg>지도</a>
+<div style="display: flex; justify-content: center"><a href="RoasteryQuick.dc.html" aria-label="새 기록" style="width: 66px; height: 66px; margin-top: -34px; border-radius: 50%; border: 3px solid #2A1C14; background: #B5532A; color: #F4EADA; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 0 #2A1C14"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16l-5 7H9z M9 14v3 M15 14v3 M7 20h10 M12 2v3"></path></svg></a></div>
+<a href="GlossaryPhone.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #F3E6CF; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M8 9h7 M8 13h5"></path></svg>용어 사전</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #F3E6CF; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z M12 12v9"></path></svg>내 취향</a>
+</nav>
+</div>
+</template>
+<script>
+/* 커피 노트 시안용 소형 실행기: {{값}}, sc-for, sc-if, on이벤트를 처리해 화면을 다시 그립니다. */
+(function () {
+  var HOLE = /\{\{\s*([\w$.]+)\s*\}\}/g;
+  var WHOLE = /^\s*\{\{\s*([\w$.]+)\s*\}\}\s*$/;
+  var EVENTS = { onclick: 'click', onchange: 'input', oninput: 'input', onsubmit: 'submit', onkeydown: 'keydown' };
+  function lookup(scope, path) {
+    if (path === 'true') return true;
+    if (path === 'false') return false;
+    if (/^-?\d+(\.\d+)?$/.test(path)) return Number(path);
+    var parts = path.split('.'), v = scope;
+    for (var i = 0; i < parts.length; i++) { if (v == null) return undefined; v = v[parts[i]]; }
+    return v;
+  }
+  function interp(str, scope) {
+    return str.replace(HOLE, function (_, p) { var v = lookup(scope, p); return v == null ? '' : String(v); });
+  }
+  function child(scope, extra) { var s = Object.create(scope); for (var k in extra) s[k] = extra[k]; return s; }
+  function build(node, scope, out) {
+    if (node.nodeType === 3) { out.appendChild(document.createTextNode(interp(node.nodeValue, scope))); return; }
+    if (node.nodeType !== 1) return;
+    var tag = node.localName;
+    if (tag === 'sc-for') {
+      var list = lookup(scope, (node.getAttribute('list').match(/[\w$.]+/) || [''])[0]) || [];
+      var as = node.getAttribute('as') || 'item';
+      for (var i = 0; i < list.length; i++) {
+        var extra = { $index: i }; extra[as] = list[i];
+        var s = child(scope, extra);
+        for (var c = node.firstChild; c; c = c.nextSibling) build(c, s, out);
+      }
+      return;
+    }
+    if (tag === 'sc-if') {
+      var val = lookup(scope, (node.getAttribute('value').match(/[\w$.]+/) || [''])[0]);
+      if (val) for (var c2 = node.firstChild; c2; c2 = c2.nextSibling) build(c2, scope, out);
+      return;
+    }
+    var el = document.createElementNS(node.namespaceURI, node.localName);
+    for (var a = 0; a < node.attributes.length; a++) {
+      var at = node.attributes[a], name = at.name, v = at.value;
+      if (name.indexOf('hint-') === 0) continue;
+      var m = v.match(WHOLE);
+      if (m) {
+        var raw = lookup(scope, m[1]);
+        if (typeof raw === 'function') {
+          var ev = EVENTS[name.toLowerCase()] || name.slice(2).toLowerCase();
+          el.addEventListener(ev, raw);
+          continue;
+        }
+        el.setAttribute(name, raw == null ? '' : String(raw));
+        if (name === 'value' && 'value' in el) el.value = raw == null ? '' : String(raw);
+      } else {
+        el.setAttribute(name, v.indexOf('{{') >= 0 ? interp(v, scope) : v);
+      }
+      if (name === 'href' && /\.dc\.html$/.test(el.getAttribute('href') || '')) {
+        el.setAttribute('href', (window.DC_LINKS || {})[el.getAttribute('href')] || '#');
+      }
+    }
+    for (var k = node.firstChild; k; k = k.nextSibling) build(k, scope, el);
+    if (tag === 'textarea') el.value = el.textContent;
+    out.appendChild(el);
+  }
+  window.DCLogic = function (props) { this.props = props || {}; this.state = this.state || {}; };
+  window.DCLogic.prototype.setState = function (p) {
+    var next = typeof p === 'function' ? p(this.state, this.props) : p;
+    for (var k in next) this.state[k] = next[k];
+    if (this.__render) this.__render();
+  };
+  window.DCLogic.prototype.forceUpdate = function () { if (this.__render) this.__render(); };
+  window.dcMount = function (Component, templateEl, root) {
+    var comp = new Component({});
+    var tpl = templateEl.content;
+    comp.__render = function () {
+      var active = document.activeElement, id = active && active.id, sel = null;
+      if (id && active.selectionStart != null) sel = [active.selectionStart, active.selectionEnd];
+      var vals = comp.renderVals ? comp.renderVals() : {};
+      var frag = document.createDocumentFragment();
+      for (var c = tpl.firstChild; c; c = c.nextSibling) build(c, vals, frag);
+      root.replaceChildren(frag);
+      if (id) { var again = document.getElementById(id); if (again) { again.focus(); if (sel && again.setSelectionRange) again.setSelectionRange(sel[0], sel[1]); } }
+    };
+    comp.__render();
+    if (comp.componentDidMount) comp.componentDidMount();
+  };
+})();
+
+</script>
+<script>
+window.DC_LINKS = {"Main.dc.html": "A-roastery-desktop.html", "RoasteryPhone.dc.html": "A-roastery-mobile-home.html", "RoasteryQuick.dc.html": "A-roastery-mobile-quick.html", "RoasteryDetail.dc.html": "A-roastery-mobile-detail.html", "RoasteryMap.dc.html": "A-roastery-mobile-map.html", "GlossaryDesktop.dc.html": "A-glossary-desktop.html", "GlossaryPhone.dc.html": "A-glossary-mobile.html", "RoasteryStyle.dc.html": "A-roastery-style-guide.html", "LabDesktop.dc.html": "B-lab-desktop.html", "LabHome.dc.html": "B-lab-mobile-home.html", "LabQuick.dc.html": "B-lab-mobile-quick.html", "LabPhone.dc.html": "B-lab-mobile-detail.html", "LabMap.dc.html": "B-lab-mobile-map.html", "LabGlossaryDesktop.dc.html": "B-glossary-desktop.html", "LabGlossaryPhone.dc.html": "B-glossary-mobile.html", "KissatenDesktop.dc.html": "C-kissaten-desktop.html", "KissatenHome.dc.html": "C-kissaten-mobile-home.html", "KissatenQuick.dc.html": "C-kissaten-mobile-quick.html", "KissatenDetail.dc.html": "C-kissaten-mobile-detail.html", "KissatenPhone.dc.html": "C-kissaten-mobile-map.html", "KissatenGlossaryDesktop.dc.html": "C-glossary-desktop.html", "KissatenGlossaryPhone.dc.html": "C-glossary-mobile.html"};
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { country: 'all' }; }
+  renderVals() {
+    const c = this.state.country;
+    const tabs = [['all','전체'],['KR','한국'],['JP','일본']].map(([id,label]) => ({ label, on: c === id ? 'true' : 'false',
+      bg: c === id ? '#2A1C14' : 'transparent', fg: c === id ? '#F4EADA' : '#2A1C14', pick: () => this.setState({ country: id }) }));
+    const P = [['KR',16.6,19.9],['KR',27.2,17.7],['KR',28.2,49.0],['KR',14.1,70.1],['JP',35.6,68.4],['JP',63.9,55.0],['JP',65.4,51.1],['JP',87.2,42.8]];
+    return {
+      tabs, note: { all: '한국 4 · 일본 4', KR: '카카오맵 · 4곳', JP: '구글 지도 · 4곳' }[c],
+      pins: P.map(([k,x,y]) => ({ x, y, op: (c === 'all' || c === k) ? 1 : 0.15 })),
+      krFill: c === 'JP' ? '#E6D8C0' : '#D8B98C', jpFill: c === 'KR' ? '#E6D8C0' : '#D8B98C',
+      records: [
+        {cafe:'모노 로스터스',place:'서울 성수',date:'12.14',drink:'에티오피아 구지 · 핸드드립',score:'4.5',band:'#B5532A'},
+        {cafe:'喫茶 ほたる',place:'교토 기온',date:'11.30',drink:'深煎り 블렌드 · 넬드립',score:'4.0',band:'#3E5A45'}
+      ]
+    };
+  }
+}
+dcMount(Component, document.getElementById('dc-tpl'), document.getElementById('dc-root'));
+</script>
+</body>
+</html>

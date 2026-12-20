@@ -1,0 +1,2494 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Document</title>
+<style>
+:root{
+  --bg:#faf7f2; --paper:#ffffff; --ink:#2b2420; --muted:#7a6d63; --line:#e8dfd4;
+  --accent:#8b5a2b; --accent-soft:#f3e8db; --nav-bg:#2f2420; --nav-ink:#e9ddd0; --nav-muted:#b3a291;
+  --nav-w:290px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  line-height:1.75;font-size:16px;word-break:keep-all}
+/* sidebar */
+#sidebar{position:fixed;top:0;left:0;bottom:0;width:var(--nav-w);background:var(--nav-bg);color:var(--nav-ink);
+  overflow-y:auto;padding:24px 14px 40px;z-index:20;transition:transform .25s}
+#sidebar .brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:14px}
+#sidebar .brand .cup{font-size:26px}
+#sidebar .brand b{display:block;font-size:16px;color:#fff}
+#sidebar .brand small{color:var(--nav-muted);font-size:12px}
+#sidebar ul{list-style:none;margin:0;padding:0}
+#sidebar a{display:block;color:var(--nav-ink);text-decoration:none;border-radius:6px;line-height:1.4}
+.nav-l1>li>a{padding:8px 10px;font-size:14.5px;font-weight:600}
+.nav-l2{display:none;margin:2px 0 6px 10px;border-left:1px solid rgba(255,255,255,.12)}
+.nav-l1>li.open>.nav-l2{display:block}
+.nav-l2 a{padding:5px 10px 5px 12px;font-size:13px;color:var(--nav-muted)}
+#sidebar a:hover{background:rgba(255,255,255,.07);color:#fff}
+#sidebar a.active{background:var(--accent);color:#fff}
+.nav-l2 a.active{background:rgba(139,90,43,.55)}
+#search{width:100%;padding:8px 10px;margin:0 0 12px;border-radius:6px;border:1px solid rgba(255,255,255,.15);
+  background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:13px}
+#search::placeholder{color:var(--nav-muted)}
+/* main */
+main{margin-left:var(--nav-w);padding:48px 56px 120px}
+article{max-width:960px;margin:0 auto;background:var(--paper);padding:48px 56px;border-radius:14px;
+  box-shadow:0 1px 3px rgba(60,40,20,.06),0 8px 30px rgba(60,40,20,.05)}
+h1{font-size:32px;margin:0 0 20px;color:var(--accent);letter-spacing:-.5px}
+h2{font-size:24px;margin:56px 0 16px;padding-bottom:8px;border-bottom:2px solid var(--accent-soft);letter-spacing:-.3px}
+h3{font-size:19px;margin:36px 0 12px;color:#4a3426}
+h4{font-size:16.5px;margin:28px 0 8px;padding:6px 12px;background:var(--accent-soft);border-radius:6px;color:#5b3b20}
+p{margin:10px 0}
+a{color:var(--accent)}
+hr{border:0;border-top:1px dashed var(--line);margin:36px 0}
+table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:14.5px;display:block;overflow-x:auto}
+thead{background:#f6efe6}
+th,td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
+th{font-weight:700;white-space:nowrap}
+tbody tr:nth-child(even){background:#fcfaf7}
+blockquote{margin:16px 0;padding:10px 16px;border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 8px 8px 0;color:#5b4a3e}
+blockquote p{margin:4px 0}
+code{background:#f3ede6;padding:1px 6px;border-radius:4px;font-size:.9em;font-family:"D2Coding",ui-monospace,Menlo,Consolas,monospace}
+pre{background:#2f2420;color:#f1e6da;padding:18px 20px;border-radius:10px;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0;color:inherit;font-size:13.5px}
+ul,ol{padding-left:24px}
+li{margin:4px 0}
+/* top button & mobile */
+#menuBtn{display:none;position:fixed;top:12px;left:12px;z-index:30;border:0;background:var(--nav-bg);color:#fff;
+  width:44px;height:44px;border-radius:10px;font-size:20px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#toTop{position:fixed;right:20px;bottom:20px;border:0;background:var(--accent);color:#fff;width:44px;height:44px;
+  border-radius:50%;font-size:18px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#toTop.show{opacity:1;pointer-events:auto}
+#backdrop{display:none}
+@media (max-width:900px){
+  #sidebar{transform:translateX(-100%)}
+  body.nav-open #sidebar{transform:none}
+  body.nav-open #backdrop{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:15}
+  #menuBtn{display:block}
+  #sidebar{padding-top:68px}
+  main{margin-left:0;padding:68px 12px 80px}
+  article{padding:28px 20px;border-radius:10px}
+  h1{font-size:26px} h2{font-size:21px}
+}
+@media print{
+  #sidebar,#menuBtn,#toTop{display:none}
+  main{margin:0;padding:0} article{box-shadow:none;padding:0;max-width:none}
+  h2{break-before:page}
+}
+</style>
+</head>
+<body>
+<button id="menuBtn" aria-label="목차 열기">☰</button>
+<div id="backdrop"></div>
+<nav id="sidebar" aria-label="목차">
+  <div class="brand"><span class="cup">☕</span><div><b>커피 노트 PRD</b><small>v0.2.2 · 2026-12-19</small></div></div>
+  <input id="search" type="search" placeholder="목차 검색">
+<ul class="nav-l1">
+<li><a href="#변경-이력" data-id="변경-이력">변경 이력</a>
+</li>
+<li><a href="#1-개요" data-id="1-개요">1. 개요</a>
+<ul class="nav-l2">
+<li><a href="#11-배경" data-id="11-배경">1.1 배경</a></li>
+<li><a href="#12-제품-한-줄-정의" data-id="12-제품-한-줄-정의">1.2 제품 한 줄 정의</a></li>
+<li><a href="#13-목표" data-id="13-목표">1.3 목표</a></li>
+<li><a href="#14-범위에서-제외하는-것-non-goals" data-id="14-범위에서-제외하는-것-non-goals">1.4 범위에서 제외하는 것 (Non-goals)</a></li>
+</ul>
+</li>
+<li><a href="#2-사용자" data-id="2-사용자">2. 사용자</a>
+<ul class="nav-l2">
+<li><a href="#21-페르소나" data-id="21-페르소나">2.1 페르소나</a></li>
+<li><a href="#22-핵심-사용-시나리오" data-id="22-핵심-사용-시나리오">2.2 핵심 사용 시나리오</a></li>
+</ul>
+</li>
+<li><a href="#3-제품-원칙" data-id="3-제품-원칙">3. 제품 원칙</a>
+</li>
+<li><a href="#4-기능-요구사항" data-id="4-기능-요구사항">4. 기능 요구사항</a>
+<ul class="nav-l2">
+<li><a href="#41-방문음료-기록" data-id="41-방문음료-기록">4.1 방문·음료 기록</a></li>
+<li><a href="#42-평가" data-id="42-평가">4.2 평가</a></li>
+<li><a href="#43-용어-도움말" data-id="43-용어-도움말">4.3 용어 도움말</a></li>
+<li><a href="#44-사진" data-id="44-사진">4.4 사진</a></li>
+<li><a href="#45-매장과-지도" data-id="45-매장과-지도">4.5 매장과 지도</a></li>
+<li><a href="#46-목록검색" data-id="46-목록검색">4.6 목록·검색</a></li>
+<li><a href="#47-분석돌아보기" data-id="47-분석돌아보기">4.7 분석·돌아보기</a></li>
+<li><a href="#48-기본-기능" data-id="48-기본-기능">4.8 기본 기능</a></li>
+</ul>
+</li>
+<li><a href="#5-평가-기준" data-id="5-평가-기준">5. 평가 기준</a>
+<ul class="nav-l2">
+<li><a href="#51-근거" data-id="51-근거">5.1 근거</a></li>
+<li><a href="#52-원두-정보-사실-기록-모두-선택-입력" data-id="52-원두-정보-사실-기록-모두-선택-입력">5.2 원두 정보 (사실 기록, 모두 선택 입력)</a></li>
+<li><a href="#53-블랙커피-평가-핸드드립-에스프레소-아메리카노-콜드브루" data-id="53-블랙커피-평가-핸드드립-에스프레소-아메리카노-콜드브루">5.3 블랙커피 평가 (핸드드립, 에스프레소, 아메리카노, 콜드브루)</a></li>
+<li><a href="#54-향미-태그-2단계" data-id="54-향미-태그-2단계">5.4 향미 태그 (2단계)</a></li>
+<li><a href="#55-음료-유형별-추가-항목" data-id="55-음료-유형별-추가-항목">5.5 음료 유형별 추가 항목</a></li>
+<li><a href="#56-선호-평가" data-id="56-선호-평가">5.6 선호 평가</a></li>
+<li><a href="#57-매장-평가" data-id="57-매장-평가">5.7 매장 평가</a></li>
+</ul>
+</li>
+<li><a href="#6-용어-도움말-설계" data-id="6-용어-도움말-설계">6. 용어 도움말 설계</a>
+<ul class="nav-l2">
+<li><a href="#61-목표" data-id="61-목표">6.1 목표</a></li>
+<li><a href="#62-도움말이-나타나는-곳" data-id="62-도움말이-나타나는-곳">6.2 도움말이 나타나는 곳</a></li>
+<li><a href="#63-도움말-시트-구성" data-id="63-도움말-시트-구성">6.3 도움말 시트 구성</a></li>
+<li><a href="#64-입문-모드" data-id="64-입문-모드">6.4 입문 모드</a></li>
+<li><a href="#65-처음-시음-가이드-p1" data-id="65-처음-시음-가이드-p1">6.5 처음 시음 가이드 (P1)</a></li>
+<li><a href="#66-콘텐츠-관리" data-id="66-콘텐츠-관리">6.6 콘텐츠 관리</a></li>
+</ul>
+</li>
+<li><a href="#7-한일-지도-설계" data-id="7-한일-지도-설계">7. 한일 지도 설계</a>
+<ul class="nav-l2">
+<li><a href="#71-지도-서비스-비교" data-id="71-지도-서비스-비교">7.1 지도 서비스 비교</a></li>
+<li><a href="#72-결정-나라별-지도--공통-데이터-구조" data-id="72-결정-나라별-지도--공통-데이터-구조">7.2 결정: &quot;나라별 지도 + 공통 데이터&quot; 구조</a></li>
+<li><a href="#73-매장-등록-흐름" data-id="73-매장-등록-흐름">7.3 매장 등록 흐름</a></li>
+<li><a href="#74-지도-앱에서-열기" data-id="74-지도-앱에서-열기">7.4 &quot;지도 앱에서 열기&quot;</a></li>
+<li><a href="#75-api-키와-비용-관리" data-id="75-api-키와-비용-관리">7.5 API 키와 비용 관리</a></li>
+<li><a href="#76-주의할-점" data-id="76-주의할-점">7.6 주의할 점</a></li>
+</ul>
+</li>
+<li><a href="#8-화면-구성" data-id="8-화면-구성">8. 화면 구성</a>
+<ul class="nav-l2">
+<li><a href="#81-디자인-테마" data-id="81-디자인-테마">8.1 디자인 테마</a></li>
+</ul>
+</li>
+<li><a href="#9-데이터-모델" data-id="9-데이터-모델">9. 데이터 모델</a>
+<ul class="nav-l2">
+<li><a href="#91-원칙" data-id="91-원칙">9.1 원칙</a></li>
+<li><a href="#92-테이블" data-id="92-테이블">9.2 테이블</a></li>
+<li><a href="#93-제약과-보안" data-id="93-제약과-보안">9.3 제약과 보안</a></li>
+</ul>
+</li>
+<li><a href="#10-기술-방향-제안" data-id="10-기술-방향-제안">10. 기술 방향 (제안)</a>
+<ul class="nav-l2">
+<li><a href="#비기능-요구사항" data-id="비기능-요구사항">비기능 요구사항</a></li>
+</ul>
+</li>
+<li><a href="#11-단계별-출시-계획" data-id="11-단계별-출시-계획">11. 단계별 출시 계획</a>
+</li>
+<li><a href="#12-성공-기준-개인-앱-기준" data-id="12-성공-기준-개인-앱-기준">12. 성공 기준 (개인 앱 기준)</a>
+</li>
+<li><a href="#13-위험-요소와-대응" data-id="13-위험-요소와-대응">13. 위험 요소와 대응</a>
+</li>
+<li><a href="#14-열린-질문" data-id="14-열린-질문">14. 열린 질문</a>
+</li>
+<li><a href="#부록-a-용어-도움말-사전" data-id="부록-a-용어-도움말-사전">부록 A. 용어 도움말 사전</a>
+<ul class="nav-l2">
+<li><a href="#a-1-맛-평가-용어" data-id="a-1-맛-평가-용어">A-1. 맛 평가 용어</a></li>
+<li><a href="#a-2-원두-용어" data-id="a-2-원두-용어">A-2. 원두 용어</a></li>
+<li><a href="#a-3-추출과-음료-용어" data-id="a-3-추출과-음료-용어">A-3. 추출과 음료 용어</a></li>
+<li><a href="#a-4-매장-용어" data-id="a-4-매장-용어">A-4. 매장 용어</a></li>
+</ul>
+</li>
+<li><a href="#부록-b-참고-자료" data-id="부록-b-참고-자료">부록 B. 참고 자료</a>
+<ul class="nav-l2">
+<li><a href="#평가-기준" data-id="평가-기준">평가 기준</a></li>
+<li><a href="#지도" data-id="지도">지도</a></li>
+<li><a href="#참고한-앱" data-id="참고한-앱">참고한 앱</a></li>
+</ul>
+</li>
+</ul>
+</nav>
+<main><article>
+<h1 id="커피-노트-coffee-note-prd">커피 노트 (Coffee Note) PRD</h1>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>앱 이름</td>
+<td><strong>커피 노트 (Coffee Note)</strong> — 확정. 표기 규칙은 <code>DESIGN.md</code> 1.3</td>
+</tr>
+<tr>
+<td>문서 버전</td>
+<td>v0.2.2</td>
+</tr>
+<tr>
+<td>작성일</td>
+<td>2026-12-19</td>
+</tr>
+<tr>
+<td>문서 상태</td>
+<td>검토 중</td>
+</tr>
+<tr>
+<td>사용자</td>
+<td>본인 1인 (개인용 앱)</td>
+</tr>
+<tr>
+<td>관련 시스템</td>
+<td>Supabase 프로젝트 "Travel Notebook" 공유 사용</td>
+</tr>
+<tr>
+<td>관련 문서</td>
+<td><code>DESIGN.md</code> (디자인 테마 규칙), <code>coffee-note-designs/</code> (HTML 시안)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="변경-이력">변경 이력</h3>
+<table>
+<thead>
+<tr>
+<th>버전</th>
+<th>날짜</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>v0.1</td>
+<td>2026-12-19</td>
+<td>초안</td>
+</tr>
+<tr>
+<td>v0.2.2</td>
+<td>2026-12-19</td>
+<td>앱 이름을 "커피 노트 (Coffee Note)"로 확정, 머리말 버전 표기 바로잡음</td>
+</tr>
+<tr>
+<td>v0.2.1</td>
+<td>2026-12-19</td>
+<td>B·C 테마 전체 화면 시안 추가, 도움말 시트는 어두운 막을 눌러도 닫히도록 정리(6.3), Q7 결정</td>
+</tr>
+<tr>
+<td>v0.2</td>
+<td>2026-12-19</td>
+<td>디자인 시안 반영: 테마 3종과 테마 선택(B-05), 원두 아이콘 점수 입력(E-01), 테마별 강도 표시(E-02), 보완 필요 배지(R-05), 기록·핀 선택으로 상세 전환(L-06), 용어 사전 확장(H-04, H-06~H-08), 커피 여정선(M-11), 화면 배치(8장), <code>cn_settings</code> 테이블(9장), 출시 단계 조정(11장)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="1-개요">1. 개요</h2>
+<h3 id="11-배경">1.1 배경</h3>
+<p>한국과 일본의 커피숍, 카페, 스페셜티 매장을 찾아다니며 그날 마신 원두와 음료를 기록하고 싶다. 하지만 아직 커피 입문 단계라서 원두와 음료를 어떤 기준으로 평가해야 하는지 모른다. 기존 커피 앱은 홈브루잉 위주로 지나치게 전문적이거나, 카페 방문 기록 위주라 맛 평가가 너무 단순하다. 또한 해외 앱은 한국과 일본 매장을 검색하고 지도에 표시하는 데 약하다.</p>
+<h3 id="12-제품-한-줄-정의">1.2 제품 한 줄 정의</h3>
+<p><strong>"기록은 30초, 쌓이면 내 취향이 보이는 한일 카페 다이어리"</strong></p>
+<h3 id="13-목표">1.3 목표</h3>
+<table>
+<thead>
+<tr>
+<th>번호</th>
+<th>목표</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1</td>
+<td>매장에서 커피가 식기 전에 기록을 끝낼 수 있다 (빠른 기록 30초 이내).</td>
+</tr>
+<tr>
+<td>G2</td>
+<td>커피 용어를 몰라도 앱 안의 도움말만으로 평가할 수 있다.</td>
+</tr>
+<tr>
+<td>G3</td>
+<td>한국과 일본에서 방문한 매장을 각 나라에 맞는 지도 서비스로 정확하게 찾고 표시한다.</td>
+</tr>
+<tr>
+<td>G4</td>
+<td>기록이 쌓이면 내가 좋아하는 커피의 특징(산지, 가공 방식, 향미)을 알 수 있다.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="14-범위에서-제외하는-것-non-goals">1.4 범위에서 제외하는 것 (Non-goals)</h3>
+<ul>
+<li>홈브루잉 레시피 기록(분쇄도, 물 온도, 추출 시간 등 정밀 기록)</li>
+<li>다른 사용자와의 공유, 팔로우, 공개 리뷰 같은 소셜 기능</li>
+<li>한국·일본 외 국가의 지도 검색 최적화 (수동 핀 지정으로는 기록 가능)</li>
+<li>네이티브 앱(iOS/Android) 출시. 모바일 웹앱(PWA)으로 시작한다.</li>
+</ul>
+<hr />
+<h2 id="2-사용자">2. 사용자</h2>
+<h3 id="21-페르소나">2.1 페르소나</h3>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>상황</td>
+<td>스페셜티 커피에 관심이 생긴 입문자. 주말이나 여행 중에 한국과 일본의 카페를 찾아다닌다.</td>
+</tr>
+<tr>
+<td>지식 수준</td>
+<td>'산미', '바디감', '내추럴 가공' 같은 말은 들어 봤지만 정확한 뜻과 평가 방법은 모른다.</td>
+</tr>
+<tr>
+<td>기기</td>
+<td>주로 휴대폰으로 매장에서 기록하고, 가끔 PC에서 기록을 정리하고 돌아본다.</td>
+</tr>
+<tr>
+<td>바라는 점</td>
+<td>부담 없이 기록하면서 자연스럽게 커피를 배우고, 나중에 내 취향을 알고 싶다.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22-핵심-사용-시나리오">2.2 핵심 사용 시나리오</h3>
+<ol>
+<li><strong>매장에서 빠른 기록</strong>: 서울의 한 스페셜티 매장에서 에티오피아 핸드드립을 주문한다. 매장을 검색해 고르고, 커피 사진 한 장과 원두 점수, "자스민 향이 좋았다"는 한 줄을 남긴다.</li>
+<li><strong>돌아와서 자세한 평가</strong>: 집에 와서 그 기록을 열고 산미, 단맛, 바디를 평가한다. '바디'의 뜻이 헷갈려서 ⓘ를 누르고 설명과 판단 힌트를 본 뒤 3단계로 고른다.</li>
+<li><strong>일본 여행 계획</strong>: 교토 여행 전에 가 보고 싶은 카페 다섯 곳을 위시리스트에 담는다. 일본 지도 탭에서 위치를 확인하고 동선을 짠다.</li>
+<li><strong>일본 매장 기록</strong>: 교토의 킷사텐에서 넬드립 커피를 마신다. '넬드립'이 무엇인지 용어 사전에서 확인하고, 일본어 매장명을 그대로 검색해 기록한다.</li>
+<li><strong>취향 돌아보기</strong>: 기록이 30잔쯤 쌓인 뒤, 내가 높은 점수를 준 커피에 '워시드'와 '꽃·시트러스' 향미가 많다는 것을 확인한다.</li>
+</ol>
+<hr />
+<h2 id="3-제품-원칙">3. 제품 원칙</h2>
+<table>
+<thead>
+<tr>
+<th>원칙</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>가볍게 기록</td>
+<td>필수 입력은 최소한(매장, 음료 이름, 종합 점수)으로 하고 나머지는 모두 선택 항목으로 둔다.</td>
+</tr>
+<tr>
+<td>배우면서 기록</td>
+<td>평가 항목과 용어마다 도움말을 붙여, 기록하는 과정이 곧 학습이 되게 한다.</td>
+</tr>
+<tr>
+<td>강도와 선호를 분리</td>
+<td>"산미가 얼마나 강한가"와 "얼마나 좋았나"를 따로 기록한다. (SCA CVA의 묘사 평가·정서 평가 구조)</td>
+</tr>
+<tr>
+<td>쌓이면 보인다</td>
+<td>기록 자체보다 기록에서 얻는 발견(지도, 취향, 통계)이 동기가 되게 한다.</td>
+</tr>
+<tr>
+<td>나라에 맞는 지도</td>
+<td>한국은 카카오맵, 일본은 구글 지도처럼 그 나라에서 가장 정확한 서비스를 쓴다.</td>
+</tr>
+<tr>
+<td>구조는 하나, 테마는 셋</td>
+<td>세 디자인 테마는 같은 화면 구조와 기능을 쓰고 모양만 바꾼다. 세부 규칙은 <code>DESIGN.md</code>를 따른다.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="4-기능-요구사항">4. 기능 요구사항</h2>
+<p>우선순위: <strong>P0</strong> = 첫 버전(MVP) 필수, <strong>P1</strong> = 다음 버전, <strong>P2</strong> = 이후 고려</p>
+<h3 id="41-방문음료-기록">4.1 방문·음료 기록</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>기능</th>
+<th>설명</th>
+<th>우선순위</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R-01</td>
+<td>빠른 기록</td>
+<td>매장 선택 + 음료 이름 + 종합 점수 + 사진(선택) + 한 줄 감상만으로 저장</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>R-02</td>
+<td>자세한 기록</td>
+<td>빠른 기록에 원두 정보, 강도 평가, 향미 태그, 매장 평가를 추가로 입력. 저장 후에도 언제든 보완 가능</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>R-03</td>
+<td>한 방문에 여러 잔</td>
+<td>방문 1회에 음료 여러 잔을 묶어 기록 (예: 필터 커피 2종 비교)</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>R-04</td>
+<td>음료 유형별 평가 양식</td>
+<td>블랙커피 / 우유 음료 / 시그니처 / 디카페인에 따라 평가 항목 자동 전환</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>R-05</td>
+<td>기록 상태 표시</td>
+<td>빠른 기록만 있는 기록에 "보완 필요" 배지를 붙이고, 상세 화면에 "빠른 기록만 있어요"를 표시해 보완하도록 유도</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>R-06</td>
+<td>임시 저장</td>
+<td>작성 중 앱을 닫아도 초안 보존 (기기 로컬 저장)</td>
+<td>P1</td>
+</tr>
+<tr>
+<td>R-07</td>
+<td>원두 재사용</td>
+<td>한 번 입력한 원두를 다른 기록에서 검색해 불러오기</td>
+<td>P1</td>
+</tr>
+<tr>
+<td>R-08</td>
+<td>원두 구매 기록</td>
+<td>매장에서 원두를 샀을 때 구매일, 가격, 로스팅 날짜 기록</td>
+<td>P2</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-평가">4.2 평가</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>기능</th>
+<th>설명</th>
+<th>우선순위</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E-01</td>
+<td>종합 점수</td>
+<td>원두 아이콘 5개로 입력(누른 원두까지 채움, 같은 원두를 다시 누르면 0.5점 낮아짐). 점수 옆에 한 줄 평가어(괜찮아요, 좋았어요, 최고예요 등) 표시. 내부에는 1~10 정수로 저장</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>E-02</td>
+<td>강도 평가</td>
+<td>향, 산미, 단맛, 쓴맛, 바디, 여운을 1~5단계로 평가 (모두 선택 입력). "개수 = 강도"로 표시하고(테마별로 원두 / 막대 칸 / 불빛), 행마다 현재 단계 설명(예: 진한 차)을 함께 보여 줌</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>E-03</td>
+<td>질 체크</td>
+<td>산미·바디·여운의 성격, 깔끔함을 칩(chip)으로 선택</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>E-04</td>
+<td>향미 태그</td>
+<td>큰 범주 → 세부 태그의 2단계 선택. 직접 입력 태그 허용</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>E-05</td>
+<td>재주문 의향</td>
+<td>예 / 글쎄 / 아니오</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>E-06</td>
+<td>매장 평가</td>
+<td>분위기, 좌석, 서비스, 가격 대비 만족(각 5단계, 원두 아이콘), 재방문 의향, 매장 특징 태그</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>E-07</td>
+<td>블라인드 기록 후 컵 노트 비교</td>
+<td>로스터 컵 노트를 가린 채 내가 느낀 향미를 먼저 고르고, 나중에 공개해 일치 정도를 표시</td>
+<td>P1</td>
+</tr>
+<tr>
+<td>E-08</td>
+<td>질문형 맛 표현 도우미</td>
+<td>"레몬처럼 새콤했나요, 사과처럼 산뜻했나요?" 같은 질문에 답하면 태그를 추천</td>
+<td>P1</td>
+</tr>
+</tbody>
+</table>
+<p>평가 항목의 세부 기준은 <a href="#5-평가-기준">5. 평가 기준</a>에 정리했다.</p>
+<h3 id="43-용어-도움말">4.3 용어 도움말</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>기능</th>
+<th>설명</th>
+<th>우선순위</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H-01</td>
+<td>용어 도움말(ⓘ)</td>
+<td>앱에 등장하는 모든 커피 용어 옆에 ⓘ 표시. 누르면 도움말 시트가 열림</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>H-02</td>
+<td>단계별 판단 기준</td>
+<td>강도 평가 항목은 1~5단계가 각각 어떤 느낌인지 예시와 함께 표시</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>H-03</td>
+<td>입문 모드</td>
+<td>켜면 평가 화면에 한 줄 힌트를 항상 보여 주고, 끄면 ⓘ만 남김. 기본값은 켜짐</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>H-04</td>
+<td>용어 사전</td>
+<td>용어 29개를 4분류(맛 평가, 원두, 추출·음료, 매장·일본)로 모아 보고 검색. 한국어·영어·일본어 어느 것으로도 검색, 분류 탭에 개수 표시, 관련 용어로 이동</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>H-05</td>
+<td>처음 시음 가이드</td>
+<td>처음 실행할 때 '커피를 맛보는 5단계'를 짧게 안내. 설정에서 다시 보기 가능</td>
+<td>P1</td>
+</tr>
+<tr>
+<td>H-06</td>
+<td>내가 자주 본 용어</td>
+<td>도움말을 연 횟수를 기록해, 자주 헷갈리는 용어를 용어 사전 상단에 표시</td>
+<td>P1</td>
+</tr>
+<tr>
+<td>H-07</td>
+<td>일본 카페 문장</td>
+<td>관련 용어에 일본 카페에서 쓸 수 있는 일본어 문장, 한글 발음, 뜻을 표시 (예: 바디 → 「軽めのコーヒーはありますか？」)</td>
+<td>P1</td>
+</tr>
+<tr>
+<td>H-08</td>
+<td>내 기록에서는</td>
+<td>용어 상세에 그 용어와 관련된 내 평가 경향을 표시 (예: "워시드 7잔, 평균 4.3점")</td>
+<td>P1</td>
+</tr>
+</tbody>
+</table>
+<p>도움말 시스템의 세부 설계는 <a href="#6-용어-도움말-설계">6. 용어 도움말 설계</a>에, 전체 내용은 <a href="#부록-a-용어-도움말-사전">부록 A</a>에 정리했다.</p>
+<h3 id="44-사진">4.4 사진</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>기능</th>
+<th>설명</th>
+<th>우선순위</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-01</td>
+<td>사진 첨부</td>
+<td>방문 기록 1건에 사진 최대 3장. 카메라 촬영 또는 앨범 선택</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>P-02</td>
+<td>사진 분류</td>
+<td>사진마다 매장 / 음료 / 원두 중 하나를 지정하고, 음료 사진은 특정 음료와 연결</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>P-03</td>
+<td>대표 사진</td>
+<td>목록과 지도에 표시할 대표 사진 1장 지정</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>P-04</td>
+<td>자동 압축</td>
+<td>업로드 전에 기기에서 긴 변 1600px, WebP로 변환해 용량 절약</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>P-05</td>
+<td>사진 위치로 매장 추천</td>
+<td>사진의 위치 정보(EXIF GPS)로 근처 매장을 먼저 제안</td>
+<td>P2</td>
+</tr>
+<tr>
+<td>P-06</td>
+<td>AI 라벨 인식</td>
+<td>원두 카드·메뉴판·봉투 라벨 사진에서 원두명, 산지, 가공 방식, 컵 노트를 자동 추출</td>
+<td>P2</td>
+</tr>
+</tbody>
+</table>
+<h3 id="45-매장과-지도">4.5 매장과 지도</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>기능</th>
+<th>설명</th>
+<th>우선순위</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>M-01</td>
+<td>매장 검색 (한국)</td>
+<td>카카오 로컬 API 키워드 검색으로 매장 이름, 주소, 좌표, 장소 ID 자동 입력</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>M-02</td>
+<td>매장 검색 (일본)</td>
+<td>Google Places API 텍스트 검색. 일본어·한국어·영어 검색어 모두 지원</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>M-03</td>
+<td>수동 위치 지정</td>
+<td>검색되지 않는 매장은 지도를 눌러 핀을 직접 지정</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>M-04</td>
+<td>국가별 지도 탭</td>
+<td>[한국] 탭은 카카오맵, [일본] 탭은 구글 지도, [전체] 탭은 두 나라 핀을 한 지도에 표시</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>M-05</td>
+<td>핀 정보</td>
+<td>핀을 누르면 매장명, 대표 사진, 방문 횟수, 평균 점수, 최근 방문일 표시</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>M-06</td>
+<td>가 보고 싶은 카페</td>
+<td>방문 전 매장을 위시리스트로 저장. 지도에 속이 빈 점선 핀으로 표시하고, 켜고 끌 수 있음</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>M-07</td>
+<td>지도 앱에서 열기</td>
+<td>한국 매장은 카카오맵, 일본 매장은 구글 지도 앱/웹으로 바로 이동 (길찾기용)</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>M-08</td>
+<td>핀 크기·색 구분</td>
+<td>방문 횟수에 따라 핀 크기, 평균 점수에 따라 색을 다르게</td>
+<td>P1</td>
+</tr>
+<tr>
+<td>M-09</td>
+<td>내 주변 기록</td>
+<td>현재 위치 근처의 내 기록과 위시리스트 표시</td>
+<td>P1</td>
+</tr>
+<tr>
+<td>M-10</td>
+<td>지역 컬렉션</td>
+<td>"교토 카페 투어", "성수동"처럼 매장 묶음 만들기</td>
+<td>P2</td>
+</tr>
+<tr>
+<td>M-11</td>
+<td>커피 여정선</td>
+<td>방문 순서대로 매장을 잇는 점선을 지도에 표시 (한국에서 일본으로 건너간 여정이 한눈에 보이게)</td>
+<td>P1</td>
+</tr>
+</tbody>
+</table>
+<p>지도 설계의 세부 내용은 <a href="#7-한일-지도-설계">7. 한일 지도 설계</a>에 정리했다.</p>
+<h3 id="46-목록검색">4.6 목록·검색</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>기능</th>
+<th>설명</th>
+<th>우선순위</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L-01</td>
+<td>타임라인</td>
+<td>방문 기록을 최신순으로 대표 사진과 함께 표시</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>L-02</td>
+<td>검색</td>
+<td>매장명, 음료명, 원두명, 메모로 검색</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>L-03</td>
+<td>필터</td>
+<td>국가, 음료 유형, 가공 방식, 산지, 향미 태그, 점수, 기간으로 필터</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>L-04</td>
+<td>매장 상세</td>
+<td>매장별 방문 기록 모음, 평균 점수, 지도 위치</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>L-05</td>
+<td>원두 상세</td>
+<td>같은 원두를 마신 기록 모음 (매장 간 비교)</td>
+<td>P1</td>
+</tr>
+<tr>
+<td>L-06</td>
+<td>상세 바로 보기 (데스크톱)</td>
+<td>홈에서 기록 카드나 지도 핀을 누르면 아래 "한 잔 상세" 패널이 그 기록으로 바뀜. 우유 음료는 우유 음료 평가 항목으로 전환</td>
+<td>P0</td>
+</tr>
+</tbody>
+</table>
+<h3 id="47-분석돌아보기">4.7 분석·돌아보기</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>기능</th>
+<th>설명</th>
+<th>우선순위</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A-01</td>
+<td>맛 레이더 차트</td>
+<td>한 잔의 강도 평가를 레이더 차트로 표시, 두 잔 겹쳐 비교</td>
+<td>P1</td>
+</tr>
+<tr>
+<td>A-02</td>
+<td>내 취향 프로필</td>
+<td>높은 점수를 준 커피의 공통 산지·가공 방식·로스팅·향미를 요약</td>
+<td>P1</td>
+</tr>
+<tr>
+<td>A-03</td>
+<td>향미 워드 클라우드</td>
+<td>자주 고른 향미 태그를 글자 크기로 표현</td>
+<td>P1</td>
+</tr>
+<tr>
+<td>A-04</td>
+<td>통계</td>
+<td>월별 방문 수, 음료 지출(원·엔 구분), 많이 간 매장, 국가별 방문 수</td>
+<td>P1</td>
+</tr>
+<tr>
+<td>A-05</td>
+<td>연말 결산</td>
+<td>올해의 커피, 올해의 카페, 방문 지도 요약</td>
+<td>P2</td>
+</tr>
+<tr>
+<td>A-06</td>
+<td>공유 카드 이미지</td>
+<td>사진·원두·점수를 담은 카드 이미지를 만들어 저장</td>
+<td>P2</td>
+</tr>
+<tr>
+<td>A-07</td>
+<td>배지</td>
+<td>"일본 카페 10곳", "산지 10개국" 같은 수집 배지</td>
+<td>P2</td>
+</tr>
+</tbody>
+</table>
+<h3 id="48-기본-기능">4.8 기본 기능</h3>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>기능</th>
+<th>설명</th>
+<th>우선순위</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B-01</td>
+<td>로그인</td>
+<td>Travel Notebook과 같은 Supabase 계정으로 로그인</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>B-02</td>
+<td>PWA</td>
+<td>휴대폰 홈 화면에 설치 가능, 카메라 접근</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>B-03</td>
+<td>통화 구분</td>
+<td>가격 입력 시 국가에 따라 원(KRW) / 엔(JPY) 자동 선택</td>
+<td>P0</td>
+</tr>
+<tr>
+<td>B-04</td>
+<td>데이터 내보내기</td>
+<td>전체 기록을 CSV / JSON으로 백업</td>
+<td>P1</td>
+</tr>
+<tr>
+<td>B-05</td>
+<td>디자인 테마 선택</td>
+<td>로스터리 크래프트(기본), 브루 랩 노트, 킷사텐 패스포트 중 선택. 고르는 즉시 적용, 기기 간 동기화 (<code>DESIGN.md</code>)</td>
+<td>P1</td>
+</tr>
+<tr>
+<td>B-06</td>
+<td>다크 모드</td>
+<td>로스터리 크래프트·브루 랩 노트의 어두운 변형. 시스템 설정을 따름</td>
+<td>P2</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="5-평가-기준">5. 평가 기준</h2>
+<h3 id="51-근거">5.1 근거</h3>
+<ul>
+<li><strong>SCA 커피 가치 평가(CVA)</strong>: SCA는 2024년 11월, 2004년부터 쓰던 100점 커핑 양식을 대체하는 새 표준을 채택했다. 향·산미 등이 얼마나 강하고 어떤 맛인지 기록하는 <strong>묘사 평가(SCA-103)</strong>와, 평가자가 느낀 품질의 인상을 9점 척도로 기록하는 <strong>정서 평가(SCA-104)</strong>를 분리한 것이 핵심이다.</li>
+<li><strong>입문자용 시음 가이드</strong>: 단맛, 바디, 산미, 향미, 여운의 다섯 요소로 나누어 보는 방식이 널리 쓰인다.</li>
+<li><strong>SCA 커피 향미 휠</strong>: 넓은 범주(과일, 견과 등)를 먼저 고르고 점점 좁혀 가는 방식을 권장한다.</li>
+</ul>
+<h3 id="52-원두-정보-사실-기록-모두-선택-입력">5.2 원두 정보 (사실 기록, 모두 선택 입력)</h3>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>입력 방식</th>
+<th>예시</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>원두 이름</td>
+<td>텍스트</td>
+<td>에티오피아 예가체프 코체레</td>
+</tr>
+<tr>
+<td>로스터리</td>
+<td>텍스트</td>
+<td>○○커피 로스터스</td>
+</tr>
+<tr>
+<td>산지 국가</td>
+<td>선택 (자주 쓰는 국가 상단)</td>
+<td>에티오피아, 케냐, 콜롬비아, 파나마</td>
+</tr>
+<tr>
+<td>산지 지역·농장</td>
+<td>텍스트</td>
+<td>예가체프 / 코체레 워싱 스테이션</td>
+</tr>
+<tr>
+<td>품종</td>
+<td>칩 선택 + 직접 입력</td>
+<td>게이샤, 74110, 버번, SL28</td>
+</tr>
+<tr>
+<td>가공 방식</td>
+<td>칩 선택</td>
+<td>워시드, 내추럴, 허니, 무산소 발효, 인퓨즈드, 기타</td>
+</tr>
+<tr>
+<td>로스팅 정도</td>
+<td>3단계 선택</td>
+<td>라이트 / 미디엄 / 다크</td>
+</tr>
+<tr>
+<td>로스터 컵 노트</td>
+<td>태그 입력</td>
+<td>자스민, 레몬, 홍차</td>
+</tr>
+<tr>
+<td>싱글 오리진 / 블렌드</td>
+<td>선택</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="53-블랙커피-평가-핸드드립-에스프레소-아메리카노-콜드브루">5.3 블랙커피 평가 (핸드드립, 에스프레소, 아메리카노, 콜드브루)</h3>
+<p><strong>강도 평가 (1~5단계, 좋고 나쁨이 아님)</strong></p>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>쉬운 질문</th>
+<th>1단계</th>
+<th>3단계</th>
+<th>5단계</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>향</td>
+<td>코를 대었을 때 향이 얼마나 풍성한가?</td>
+<td>거의 없음</td>
+<td>또렷하게 느껴짐</td>
+<td>아주 풍성</td>
+</tr>
+<tr>
+<td>산미</td>
+<td>레몬·사과처럼 새콤하고 밝은 느낌이 얼마나?</td>
+<td>거의 없음</td>
+<td>산뜻함</td>
+<td>아주 밝고 새콤</td>
+</tr>
+<tr>
+<td>단맛</td>
+<td>설탕 없이도 단 느낌이 얼마나?</td>
+<td>거의 없음</td>
+<td>은은하게 달콤</td>
+<td>아주 달콤</td>
+</tr>
+<tr>
+<td>쓴맛</td>
+<td>다크초콜릿·탄 맛 같은 쓴 느낌이 얼마나?</td>
+<td>거의 없음</td>
+<td>적당히 씀</td>
+<td>아주 씀</td>
+</tr>
+<tr>
+<td>바디</td>
+<td>입안의 무게감은?</td>
+<td>물·차처럼 가벼움</td>
+<td>저지방 우유 정도</td>
+<td>전지방 우유·시럽처럼 묵직</td>
+</tr>
+<tr>
+<td>여운</td>
+<td>삼킨 뒤 맛이 얼마나 오래 남는가?</td>
+<td>바로 사라짐</td>
+<td>몇 초 남음</td>
+<td>오래 남음</td>
+</tr>
+</tbody>
+</table>
+<p><strong>질 체크 (칩 선택, 여러 개 가능)</strong></p>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>선택지</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>산미의 느낌</td>
+<td>상큼함 / 과즙 같음 / 와인 같음 / 날카롭고 시큼함</td>
+</tr>
+<tr>
+<td>바디의 느낌</td>
+<td>실키함 / 크리미함 / 가볍고 깔끔함 / 거칠고 텁텁함</td>
+</tr>
+<tr>
+<td>여운의 느낌</td>
+<td>달콤하게 남음 / 향긋하게 남음 / 쓰게 남음 / 떫게 남음</td>
+</tr>
+<tr>
+<td>깔끔함</td>
+<td>잡맛 없이 깨끗함 / 약간 탁함 / 이상한 맛이 있음</td>
+</tr>
+<tr>
+<td>밸런스</td>
+<td>조화로움 / 한 가지 맛이 튐</td>
+</tr>
+</tbody>
+</table>
+<h3 id="54-향미-태그-2단계">5.4 향미 태그 (2단계)</h3>
+<table>
+<thead>
+<tr>
+<th>큰 범주</th>
+<th>세부 태그</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>꽃</td>
+<td>자스민, 장미, 캐모마일, 라벤더, 홍차</td>
+</tr>
+<tr>
+<td>베리</td>
+<td>블루베리, 딸기, 라즈베리, 블랙커런트</td>
+</tr>
+<tr>
+<td>시트러스</td>
+<td>레몬, 라임, 오렌지, 자몽, 유자</td>
+</tr>
+<tr>
+<td>핵과·열대 과일</td>
+<td>복숭아, 살구, 체리, 자두, 망고, 파인애플, 패션프루트</td>
+</tr>
+<tr>
+<td>사과·포도</td>
+<td>청사과, 빨간 사과, 배, 청포도, 적포도</td>
+</tr>
+<tr>
+<td>건과일</td>
+<td>건포도, 무화과, 대추</td>
+</tr>
+<tr>
+<td>단맛</td>
+<td>캐러멜, 꿀, 흑설탕, 메이플 시럽, 바닐라</td>
+</tr>
+<tr>
+<td>초콜릿·견과</td>
+<td>밀크초콜릿, 다크초콜릿, 코코아, 아몬드, 헤이즐넛, 땅콩</td>
+</tr>
+<tr>
+<td>향신료</td>
+<td>시나몬, 정향, 카다멈, 후추</td>
+</tr>
+<tr>
+<td>발효</td>
+<td>와인, 위스키, 럼, 요거트, 술 향</td>
+</tr>
+<tr>
+<td>로스팅</td>
+<td>토스트, 구운 곡물, 스모키, 탄 맛</td>
+</tr>
+<tr>
+<td>풀·허브</td>
+<td>풀, 허브, 녹차, 생콩</td>
+</tr>
+</tbody>
+</table>
+<h3 id="55-음료-유형별-추가-항목">5.5 음료 유형별 추가 항목</h3>
+<table>
+<thead>
+<tr>
+<th>음료 유형</th>
+<th>강도 평가 대신 또는 추가로 보는 항목</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>우유 음료 (라떼, 플랫화이트, 카푸치노, 코르타도)</td>
+<td>커피 존재감(우유에 묻히지 않는가), 우유와의 조화, 우유 거품 질감, 단맛, 온도</td>
+</tr>
+<tr>
+<td>크림 음료 (아인슈페너 등)</td>
+<td>크림 질감, 크림과 커피의 조화, 단맛</td>
+</tr>
+<tr>
+<td>시그니처·베리에이션</td>
+<td>독창성, 재료 간 균형, 단맛 정도, 커피 맛이 살아 있는가, 비주얼</td>
+</tr>
+<tr>
+<td>디카페인</td>
+<td>블랙커피 항목 + 일반 원두와 비교한 만족도</td>
+</tr>
+<tr>
+<td>공통 정보</td>
+<td>HOT / ICE, 추출 방식, 가격, 사이즈</td>
+</tr>
+</tbody>
+</table>
+<h3 id="56-선호-평가">5.6 선호 평가</h3>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>방식</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>종합 점수 (필수)</td>
+<td>원두 아이콘 5개, 0.5 단위 (E-01)</td>
+</tr>
+<tr>
+<td>재주문 의향</td>
+<td>예 / 글쎄 / 아니오</td>
+</tr>
+<tr>
+<td>한 줄 감상</td>
+<td>자유 입력</td>
+</tr>
+</tbody>
+</table>
+<h3 id="57-매장-평가">5.7 매장 평가</h3>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>방식</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>분위기, 좌석, 서비스, 가격 대비 만족</td>
+<td>5단계, 0.5 단위 (각각 선택 입력)</td>
+</tr>
+<tr>
+<td>재방문 의향</td>
+<td>예 / 글쎄 / 아니오</td>
+</tr>
+<tr>
+<td>특징 태그</td>
+<td>원두 선택 가능, 핸드드립 가능, 원두 판매, 로스터리, 킷사텐, 디저트 맛집, 조용함, 노트북 가능, 주차 가능, 반려동물 동반, 뷰 맛집, 웨이팅 있음, 현금만 가능, 흡연석 있음</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>일본 킷사텐은 현금만 받거나 흡연석이 있는 곳이 아직 있으므로 관련 태그를 넣었다.</p>
+</blockquote>
+<hr />
+<h2 id="6-용어-도움말-설계">6. 용어 도움말 설계</h2>
+<h3 id="61-목표">6.1 목표</h3>
+<p>용어를 모르는 사용자가 <strong>기록 화면을 벗어나지 않고</strong> 뜻을 이해하고 바로 평가할 수 있게 한다. 단순한 사전 풀이가 아니라 "그래서 어떻게 느끼고 고르면 되는지"까지 알려 준다.</p>
+<h3 id="62-도움말이-나타나는-곳">6.2 도움말이 나타나는 곳</h3>
+<table>
+<thead>
+<tr>
+<th>위치</th>
+<th>형태</th>
+<th>예</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>평가 항목 이름 옆</td>
+<td>ⓘ 아이콘 → 도움말 시트</td>
+<td>바디 ⓘ</td>
+</tr>
+<tr>
+<td>선택지 칩</td>
+<td>길게 누르면 짧은 말풍선</td>
+<td>'내추럴'을 길게 누르면 한 줄 설명</td>
+</tr>
+<tr>
+<td>강도 슬라이더 아래</td>
+<td>입문 모드일 때 현재 단계의 설명이 실시간 표시</td>
+<td>바디 3단계 선택 시 "저지방 우유 정도의 무게감"</td>
+</tr>
+<tr>
+<td>기록 상세 화면</td>
+<td>용어에 점선 밑줄, 누르면 도움말 시트</td>
+<td>원두 정보의 '무산소 발효'</td>
+</tr>
+<tr>
+<td>우유 음료 평가</td>
+<td>커피 존재감, 우유 조화, 거품 질감, 온도 등 우유 음료 항목에도 같은 도움말</td>
+<td>거품 질감 ⓘ → 마이크로폼 설명</td>
+</tr>
+<tr>
+<td>용어 사전 화면</td>
+<td>분류별 목록 + 검색</td>
+<td>메뉴 → 용어 사전</td>
+</tr>
+</tbody>
+</table>
+<h3 id="63-도움말-시트-구성">6.3 도움말 시트 구성</h3>
+<p>휴대폰 화면 아래에서 올라오는 시트(bottom sheet)로 표시한다. 기록 중인 내용은 그대로 유지되고, 뒤의 어두운 막이나 ✕를 누르면 닫힌다.</p>
+<table>
+<thead>
+<tr>
+<th>영역</th>
+<th>내용</th>
+<th>예: 바디</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>용어</td>
+<td>한국어 이름, 영어·일본어 표기</td>
+<td>바디 (Body, ボディ)</td>
+</tr>
+<tr>
+<td>한 줄 뜻</td>
+<td>가장 쉬운 말로 한 문장</td>
+<td>커피를 입에 머금었을 때 느껴지는 무게감과 질감</td>
+</tr>
+<tr>
+<td>이렇게 느껴 보세요</td>
+<td>실제로 평가하는 방법</td>
+<td>한 모금을 입안에 2~3초 머금고, 혀로 입천장을 살짝 눌러 보세요. 물처럼 가볍게 흘러가는지, 우유처럼 묵직하게 감기는지 느껴 봅니다.</td>
+</tr>
+<tr>
+<td>단계 기준</td>
+<td>강도 평가 항목의 1~5단계 설명</td>
+<td>1 물·연한 차 / 2 진한 차 / 3 저지방 우유 / 4 전지방 우유 / 5 시럽·크림</td>
+</tr>
+<tr>
+<td>이런 커피에서 잘 느껴져요</td>
+<td>경향과 예시</td>
+<td>에스프레소, 프렌치프레스, 내추럴 가공, 다크 로스팅은 묵직한 편이고, 핸드드립과 라이트 로스팅은 가벼운 편이에요.</td>
+</tr>
+<tr>
+<td>헷갈리기 쉬운 점</td>
+<td>흔한 오해</td>
+<td>바디가 가볍다고 나쁜 커피는 아니에요. 가볍고 깨끗한 바디를 좋아하는 사람도 많아요.</td>
+</tr>
+<tr>
+<td>관련 용어</td>
+<td>다른 도움말로 이동</td>
+<td>여운, 넬드립, 내추럴</td>
+</tr>
+<tr>
+<td>일본 카페 문장 (있는 경우)</td>
+<td>일본어 문장, 한글 발음, 뜻</td>
+<td>軽めのコーヒーはありますか？ [가루메노 코-히-와 아리마스카] 가벼운 커피 있나요?</td>
+</tr>
+<tr>
+<td>내 기록에서는 (있는 경우)</td>
+<td>이 용어와 관련된 내 평가 경향</td>
+<td>내 평균은 2.6이에요. 가벼운 바디의 커피에 더 높은 점수를 줬어요.</td>
+</tr>
+</tbody>
+</table>
+<p>단계 기준에서는 <strong>지금 기록에 매긴 단계를 강조</strong>해, "내가 고른 2단계가 어떤 느낌인지"를 바로 확인할 수 있게 한다.</p>
+<h3 id="64-입문-모드">6.4 입문 모드</h3>
+<ul>
+<li><strong>켜짐(기본값)</strong>: 평가 항목 아래 한 줄 힌트를 항상 보여 주고, 슬라이더를 움직이면 단계 설명이 바뀐다.</li>
+<li><strong>꺼짐</strong>: 힌트를 숨기고 ⓘ만 남겨 화면을 간결하게 한다.</li>
+<li>설정 화면에서 언제든 바꿀 수 있다.</li>
+</ul>
+<h3 id="65-처음-시음-가이드-p1">6.5 처음 시음 가이드 (P1)</h3>
+<p>처음 실행할 때 다섯 장의 카드로 안내한다. 건너뛸 수 있고 설정에서 다시 볼 수 있다.</p>
+<ol>
+<li><strong>향 맡기</strong>: 마시기 전에 잔을 코에 가까이 대고 향을 맡아 보세요.</li>
+<li><strong>조금 식히기</strong>: 너무 뜨거우면 맛이 잘 느껴지지 않아요. 식으면서 산미와 단맛이 더 또렷해집니다.</li>
+<li><strong>입안 전체로 맛보기</strong>: 한 모금을 입안에 잠깐 머금고 혀 전체에 퍼지게 하세요. (커핑에서는 후루룩 소리 내어 공기와 함께 빨아들이기도 해요.)</li>
+<li><strong>큰 범주부터 떠올리기</strong>: "과일 같다? 초콜릿 같다? 꽃 같다?"처럼 큰 범주를 먼저 정하고, 그다음 "레몬? 베리?"로 좁혀 보세요.</li>
+<li><strong>정답은 없어요</strong>: 로스터의 컵 노트와 달라도 괜찮아요. 내가 느낀 것을 기록하는 것이 가장 중요합니다.</li>
+</ol>
+<h3 id="66-콘텐츠-관리">6.6 콘텐츠 관리</h3>
+<ul>
+<li>도움말 내용은 앱 코드 안의 정적 데이터(JSON)로 관리한다. DB에 넣지 않아 오프라인에서도 볼 수 있고, 앱 업데이트와 함께 내용을 고친다.</li>
+<li>항목 구조: <code>id</code>, <code>term_ko</code>, <code>term_en</code>, <code>term_ja</code>, <code>category</code>(taste · bean · brew · shop), <code>summary</code>, <code>how_to</code>, <code>levels[]</code>(선택), <code>pitfalls</code>, <code>related[]</code>, <code>jp_phrase</code>(선택: 문장 · 발음 · 뜻)</li>
+<li>"내 기록에서는"(H-08)은 정적 데이터가 아니라 내 기록에서 계산해 붙인다.</li>
+<li>강도 평가 행의 단계 설명 글자도 이 데이터의 <code>levels[]</code>에서 가져와, 평가 화면과 용어 사전의 표현이 항상 같게 한다.</li>
+<li>첫 버전 용어는 29개(맛 평가 11, 원두 9, 추출·음료 6, 매장·일본 3).</li>
+<li>전체 용어 목록과 내용 초안은 <a href="#부록-a-용어-도움말-사전">부록 A</a>에 있다.</li>
+</ul>
+<hr />
+<h2 id="7-한일-지도-설계">7. 한일 지도 설계</h2>
+<h3 id="71-지도-서비스-비교">7.1 지도 서비스 비교</h3>
+<table>
+<thead>
+<tr>
+<th>서비스</th>
+<th>한국</th>
+<th>일본</th>
+<th>장소 검색</th>
+<th>비용 (개인 사용 기준)</th>
+<th>판단</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>카카오맵</strong></td>
+<td>매우 좋음</td>
+<td>지원 안 함</td>
+<td>국내 카페 정보 풍부</td>
+<td>장소 키워드 검색 월 10만 건 무료</td>
+<td><strong>한국 담당</strong></td>
+</tr>
+<tr>
+<td><strong>구글 지도</strong></td>
+<td>지도 표시는 가능하나 국내 장소 정보는 국내 서비스보다 약함</td>
+<td>매우 좋음</td>
+<td>일본 카페 정보 풍부, 다국어 검색</td>
+<td>지도 표시·텍스트 검색 등 기본 등급 SKU별 월 1만 건 무료</td>
+<td><strong>일본 + 전체 보기 담당</strong></td>
+</tr>
+<tr>
+<td>네이버 지도</td>
+<td>매우 좋음</td>
+<td>제한적</td>
+<td>장소 검색 API 조건 별도 확인 필요</td>
+<td>—</td>
+<td>카카오와 역할이 겹침</td>
+</tr>
+<tr>
+<td>Mapbox</td>
+<td>보통</td>
+<td>좋음 (일본 지도 데이터 제공)</td>
+<td>일본 장소 검색은 공개 베타, 일본어 검색어만 지원</td>
+<td>무료 구간 있음</td>
+<td>검색 제약으로 보류</td>
+</tr>
+<tr>
+<td>MapFan</td>
+<td>—</td>
+<td>좋음</td>
+<td>일본 시설 검색, 다국어</td>
+<td>유료 중심</td>
+<td>개인 앱에는 과함</td>
+</tr>
+<tr>
+<td>Leaflet + OpenStreetMap</td>
+<td>보통</td>
+<td>보통</td>
+<td>없음 (별도 필요)</td>
+<td>무료</td>
+<td>검색이 없어 보조용</td>
+</tr>
+</tbody>
+</table>
+<h3 id="72-결정-나라별-지도--공통-데이터-구조">7.2 결정: "나라별 지도 + 공통 데이터" 구조</h3>
+<pre><code>           ┌──────────── 지도 화면 ────────────┐
+           │  [ 한국 ]   [ 일본 ]   [ 전체 ]     │
+           └──────┬──────────┬──────────┬──────┘
+                  │          │          │
+             카카오맵 SDK   구글 지도 JS API  구글 지도 JS API
+             (한국 핀)     (일본 핀)       (모든 핀, 국가별 클러스터)
+                  │          │          │
+                  └──────────┴────┬─────┘
+                                  │
+                        cn_cafes (공통 테이블)
+                 country = 'KR' | 'JP' | 기타
+                 lat, lng, provider, provider_place_id
+</code></pre>
+<ul>
+<li><strong>데이터는 하나, 지도는 나라별</strong>: 매장 정보는 모두 <code>cn_cafes</code> 한 테이블에 위도·경도와 국가 코드로 저장한다. 어떤 지도 서비스로 표시할지는 화면에서 결정한다.</li>
+<li><strong>[한국] 탭</strong>: 카카오맵. 골목 단위까지 정확하고 국내 매장 표기가 익숙하다.</li>
+<li><strong>[일본] 탭</strong>: 구글 지도. 일본 매장 정보와 지도 품질이 좋고 일본어·한국어·영어 표기를 모두 지원한다.</li>
+<li><strong>[전체] 탭</strong>: 구글 지도 하나에 두 나라의 핀을 모두 표시한다. 축소하면 도시별 클러스터("서울 24", "교토 7")로 묶여 보인다. 한국 쪽 지도 세부 표현은 카카오맵보다 덜하지만, 전체를 훑어보는 용도로는 충분하다.</li>
+<li><strong>기본 탭</strong>: 마지막으로 본 탭을 기억한다. 현재 위치가 일본이면 [일본] 탭을 먼저 연다.</li>
+</ul>
+<h3 id="73-매장-등록-흐름">7.3 매장 등록 흐름</h3>
+<ol>
+<li>기록 화면에서 "매장 찾기"를 누른다.</li>
+<li>국가를 고른다. 기본값은 현재 위치 기준(위치 권한이 없으면 마지막으로 고른 국가)이다.</li>
+<li>검색어를 입력한다.
+   - 한국: 카카오 로컬 API 키워드 검색. 카테고리를 카페(CE7)로 우선 정렬한다.
+   - 일본: Google Places 텍스트 검색. 장소 유형을 카페로 제한하고, 결과는 일본어 원문 이름과 주소를 함께 보여 준다.</li>
+<li>결과를 고르면 이름, 주소, 좌표, 장소 ID가 자동으로 채워진다. 일본 매장은 내가 읽기 쉬운 이름(한국어 별칭)을 따로 적을 수 있다.</li>
+<li>검색되지 않으면 "지도에서 직접 위치 지정"을 눌러 핀을 놓고 이름을 입력한다.</li>
+</ol>
+<h3 id="74-지도-앱에서-열기">7.4 "지도 앱에서 열기"</h3>
+<table>
+<thead>
+<tr>
+<th>국가</th>
+<th>연결 방식</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>한국</td>
+<td>카카오맵 장소 페이지(장소 ID 사용). 휴대폰에 카카오맵 앱이 있으면 앱으로 열림</td>
+</tr>
+<tr>
+<td>일본</td>
+<td>구글 지도 URL(장소 ID 사용). 휴대폰에 구글 지도 앱이 있으면 앱으로 열림</td>
+</tr>
+<tr>
+<td>수동 지정</td>
+<td>좌표로 해당 국가의 지도 서비스 열기</td>
+</tr>
+</tbody>
+</table>
+<h3 id="75-api-키와-비용-관리">7.5 API 키와 비용 관리</h3>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>카카오 지도 표시</td>
+<td>JavaScript 키 사용, 카카오 개발자 콘솔에 웹 도메인 등록</td>
+</tr>
+<tr>
+<td>카카오 장소 검색</td>
+<td>REST API 키 사용. 브라우저에 노출하지 않도록 Supabase Edge Function에서 호출</td>
+</tr>
+<tr>
+<td>카카오 무료 쿼터</td>
+<td>개발자 계정당 처음 활성화한 앱 1개에만 무료 쿼터 제공. Travel Notebook에서 이미 카카오 앱을 쓰고 있다면 <strong>그 앱에 커피 노트 도메인을 추가해 같은 키를 사용</strong></td>
+</tr>
+<tr>
+<td>구글 지도 표시</td>
+<td>브라우저용 API 키 + HTTP 리퍼러(도메인) 제한</td>
+</tr>
+<tr>
+<td>구글 장소 검색</td>
+<td>서버용 API 키를 Supabase Edge Function에서 사용, 필요한 필드만 요청(Field Mask)해 비용 등급을 낮게 유지</td>
+</tr>
+<tr>
+<td>구글 비용 안전장치</td>
+<td>결제 계정 등록이 필요하므로 Google Cloud 콘솔에서 일일 할당량 상한과 예산 알림을 설정</td>
+</tr>
+<tr>
+<td>예상 사용량</td>
+<td>개인 사용 기준 월 수백 건 수준으로, 두 서비스 모두 무료 구간 안에 들어올 것으로 예상</td>
+</tr>
+</tbody>
+</table>
+<h3 id="76-주의할-점">7.6 주의할 점</h3>
+<ul>
+<li><strong>구글 데이터 저장 약관</strong>: Google Maps Platform 약관은 장소 ID 외의 콘텐츠(이름, 좌표 등)를 오래 저장하는 데 제한을 둔다. 구현 전에 약관을 확인하고, 필요하면 장소 ID를 기준으로 저장한 뒤 표시할 때 다시 조회하거나, 사용자가 지도에서 확정한 핀 좌표와 직접 확인한 매장명을 저장하는 방식을 택한다.</li>
+<li><strong>정책 변경</strong>: 카카오맵 API는 2026년 7월 21일부터 사용 방식과 무료 쿼터 정책이 바뀌었고, 구글도 2025년 3월에 요금 체계를 바꿨다. 개발 시작 시점에 두 콘솔의 현재 기준을 다시 확인한다.</li>
+<li><strong>기타 국가</strong>: 대만, 홍콩 등 다른 나라 매장은 [전체] 탭(구글 지도)에서 검색하거나 수동으로 핀을 지정해 기록할 수 있게 한다.</li>
+<li><strong>테마와 지도</strong>: 지도 바탕은 각 서비스의 스타일을 쓰고, 핀·이름표·여정선·선택 매장 카드만 테마 부품으로 그린다. 구글 지도는 테마별 지도 스타일(Map ID)로 바탕색을 맞춘다 (<code>DESIGN.md</code> 6.6).</li>
+</ul>
+<hr />
+<h2 id="8-화면-구성">8. 화면 구성</h2>
+<table>
+<thead>
+<tr>
+<th>화면</th>
+<th>주요 내용</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>홈 (타임라인)</td>
+<td>최근 방문 기록 카드, '보완 필요' 표시, 새 기록 버튼(＋)</td>
+</tr>
+<tr>
+<td>새 기록 – 빠른 기록</td>
+<td>매장 찾기, 음료 이름, 음료 유형(핸드드립·에스프레소·아메리카노·라떼·우유·시그니처), HOT/ICE, 사진 3칸, 원두 점수, 한 줄 감상, '저장'과 '자세히 쓰기' 버튼</td>
+</tr>
+<tr>
+<td>새 기록 – 자세한 기록</td>
+<td>원두 정보, 강도 평가(슬라이더 + 단계 설명), 질 체크, 향미 태그, 매장 평가</td>
+</tr>
+<tr>
+<td>매장 찾기</td>
+<td>국가 선택, 검색창, 결과 목록, 지도에서 직접 지정</td>
+</tr>
+<tr>
+<td>기록 상세</td>
+<td>사진, 음료별 평가, 레이더 차트(P1), 매장 정보, 수정·삭제</td>
+</tr>
+<tr>
+<td>지도</td>
+<td>[한국] [일본] [전체] 탭, 방문 핀과 위시리스트 핀, 핀 정보 카드</td>
+</tr>
+<tr>
+<td>매장 상세</td>
+<td>매장 정보, 방문 기록 목록, 평균 점수, 지도 앱에서 열기</td>
+</tr>
+<tr>
+<td>위시리스트</td>
+<td>가 보고 싶은 카페 목록 (국가·지역별)</td>
+</tr>
+<tr>
+<td>용어 사전</td>
+<td>처음 시음 가이드, 자주 열어 본 용어, 4분류 탭(개수 표시), 검색(한·영·일), 용어 카드 목록, 용어 상세(단계 기준 · 헷갈리기 쉬운 점 · 일본 카페 문장 · 내 기록에서는 · 관련 용어)</td>
+</tr>
+<tr>
+<td>내 취향 (P1)</td>
+<td>취향 프로필, 향미 워드 클라우드, 통계</td>
+</tr>
+<tr>
+<td>설정</td>
+<td>디자인 테마, 입문 모드, 기본 국가, 처음 시음 가이드 다시 보기, 데이터 내보내기, 로그아웃</td>
+</tr>
+</tbody>
+</table>
+<p><strong>모바일</strong>: 하단 탭 바 <strong>홈 · 지도 · ＋(새 기록) · 용어 사전 · 내 취향</strong>. 가운데 ＋는 위로 튀어나온 큰 원형 버튼이고, 빠른 기록은 하단 메뉴 없는 전체 화면으로 연다. 설정과 위시리스트는 홈 상단 메뉴에서 연다.</p>
+<p><strong>데스크톱</strong>: 왼쪽 메뉴(홈, 한일 지도, 용어 사전, 내 취향, 가 보고 싶은 카페, 입문 모드 상태) + 넓은 본문. 본문은 최대 폭을 제한하지 않고 화면을 넓게 쓴다. 홈은 인사 영역 → 요약 4칸 → 지도와 최근 기록(나란히) → 한 잔 상세 순서이고, 용어 사전은 카드 목록과 오른쪽 상세를 나란히 둔다.</p>
+<h3 id="81-디자인-테마">8.1 디자인 테마</h3>
+<p>세 테마는 같은 화면과 기능을 쓰고 모양만 다르다. 색·글꼴·부품 변형 등 세부 규칙은 <code>DESIGN.md</code>에 있다.</p>
+<table>
+<thead>
+<tr>
+<th>테마</th>
+<th>콘셉트</th>
+<th>강도 표시</th>
+<th>기록 카드</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. 로스터리 크래프트 (기본)</td>
+<td>크래프트지, 원두 봉투 라벨, 도구 선 그림</td>
+<td>원두 아이콘</td>
+<td>원두 라벨 + 국가 색 띠</td>
+</tr>
+<tr>
+<td>B. 브루 랩 노트</td>
+<td>모눈 연구 노트, 도구 설계도</td>
+<td>막대 칸</td>
+<td>시료 카드 + 미니 레이더 차트</td>
+</tr>
+<tr>
+<td>C. 킷사텐 패스포트</td>
+<td>밤의 킷사텐, 커피 여권</td>
+<td>빛나는 점</td>
+<td>기차표 + 점수 도장</td>
+</tr>
+</tbody>
+</table>
+<p>국가 색은 모든 테마에서 "한국은 따뜻한 색, 일본은 초록 계열"(B는 코발트/호박)로 일관되게 쓰고, 색만으로 구분하지 않도록 도시명을 함께 표시한다.</p>
+<hr />
+<h2 id="9-데이터-모델">9. 데이터 모델</h2>
+<h3 id="91-원칙">9.1 원칙</h3>
+<ul>
+<li>Travel Notebook과 같은 Supabase 프로젝트를 쓰고, 테이블 이름은 모두 <code>cn_</code>(Coffee Note)으로 시작한다.</li>
+<li>로그인(<code>auth.users</code>)은 공유한다. 모든 테이블에 <code>user_id</code>를 두고 행 수준 보안(RLS)으로 "본인 데이터만 읽고 쓰기"를 건다.</li>
+<li>사진은 비공개 Storage 버킷 <code>cn-photos</code>에 저장한다.</li>
+</ul>
+<h3 id="92-테이블">9.2 테이블</h3>
+<p><strong><code>cn_cafes</code> 매장</strong></p>
+<table>
+<thead>
+<tr>
+<th>컬럼</th>
+<th>타입</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid (PK)</td>
+<td></td>
+</tr>
+<tr>
+<td>user_id</td>
+<td>uuid</td>
+<td>auth.users 참조</td>
+</tr>
+<tr>
+<td>name</td>
+<td>text</td>
+<td>매장명 (원문)</td>
+</tr>
+<tr>
+<td>name_alias</td>
+<td>text</td>
+<td>읽기 쉬운 이름 (예: 일본 매장의 한국어 표기)</td>
+</tr>
+<tr>
+<td>country</td>
+<td>text</td>
+<td>'KR', 'JP' 등 ISO 국가 코드</td>
+</tr>
+<tr>
+<td>address</td>
+<td>text</td>
+<td>주소</td>
+</tr>
+<tr>
+<td>lat, lng</td>
+<td>double precision</td>
+<td>좌표</td>
+</tr>
+<tr>
+<td>provider</td>
+<td>text</td>
+<td>'kakao', 'google', 'manual'</td>
+</tr>
+<tr>
+<td>provider_place_id</td>
+<td>text</td>
+<td>카카오 장소 ID 또는 구글 장소 ID</td>
+</tr>
+<tr>
+<td>tags</td>
+<td>text[]</td>
+<td>매장 특징 태그</td>
+</tr>
+<tr>
+<td>is_wishlist</td>
+<td>boolean</td>
+<td>가 보고 싶은 카페 여부</td>
+</tr>
+<tr>
+<td>memo</td>
+<td>text</td>
+<td>매장 메모</td>
+</tr>
+<tr>
+<td>created_at, updated_at</td>
+<td>timestamptz</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>cn_visits</code> 방문</strong></p>
+<table>
+<thead>
+<tr>
+<th>컬럼</th>
+<th>타입</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid (PK)</td>
+<td></td>
+</tr>
+<tr>
+<td>user_id</td>
+<td>uuid</td>
+<td></td>
+</tr>
+<tr>
+<td>cafe_id</td>
+<td>uuid</td>
+<td>cn_cafes 참조</td>
+</tr>
+<tr>
+<td>visited_at</td>
+<td>date</td>
+<td>방문일</td>
+</tr>
+<tr>
+<td>rating_mood, rating_seat, rating_service, rating_value</td>
+<td>smallint</td>
+<td>매장 평가 (1~10, 0.5 단위 × 2)</td>
+</tr>
+<tr>
+<td>revisit</td>
+<td>text</td>
+<td>'yes', 'maybe', 'no'</td>
+</tr>
+<tr>
+<td>memo</td>
+<td>text</td>
+<td>방문 메모</td>
+</tr>
+<tr>
+<td>is_detailed</td>
+<td>boolean</td>
+<td>자세한 기록 완료 여부</td>
+</tr>
+<tr>
+<td>created_at, updated_at</td>
+<td>timestamptz</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>cn_beans</code> 원두</strong></p>
+<table>
+<thead>
+<tr>
+<th>컬럼</th>
+<th>타입</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid (PK)</td>
+<td></td>
+</tr>
+<tr>
+<td>user_id</td>
+<td>uuid</td>
+<td></td>
+</tr>
+<tr>
+<td>name</td>
+<td>text</td>
+<td>원두 이름</td>
+</tr>
+<tr>
+<td>roaster</td>
+<td>text</td>
+<td>로스터리</td>
+</tr>
+<tr>
+<td>origin_country</td>
+<td>text</td>
+<td>산지 국가</td>
+</tr>
+<tr>
+<td>origin_region</td>
+<td>text</td>
+<td>지역·농장</td>
+</tr>
+<tr>
+<td>varieties</td>
+<td>text[]</td>
+<td>품종</td>
+</tr>
+<tr>
+<td>process</td>
+<td>text</td>
+<td>가공 방식</td>
+</tr>
+<tr>
+<td>roast_level</td>
+<td>text</td>
+<td>'light', 'medium', 'dark'</td>
+</tr>
+<tr>
+<td>roaster_notes</td>
+<td>text[]</td>
+<td>로스터 컵 노트</td>
+</tr>
+<tr>
+<td>is_blend</td>
+<td>boolean</td>
+<td>블렌드 여부</td>
+</tr>
+<tr>
+<td>created_at, updated_at</td>
+<td>timestamptz</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>cn_drinks</code> 음료 한 잔</strong></p>
+<table>
+<thead>
+<tr>
+<th>컬럼</th>
+<th>타입</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid (PK)</td>
+<td></td>
+</tr>
+<tr>
+<td>user_id</td>
+<td>uuid</td>
+<td></td>
+</tr>
+<tr>
+<td>visit_id</td>
+<td>uuid</td>
+<td>cn_visits 참조</td>
+</tr>
+<tr>
+<td>bean_id</td>
+<td>uuid (null 허용)</td>
+<td>cn_beans 참조</td>
+</tr>
+<tr>
+<td>name</td>
+<td>text</td>
+<td>메뉴 이름</td>
+</tr>
+<tr>
+<td>drink_type</td>
+<td>text</td>
+<td>'black', 'milk', 'cream', 'signature', 'decaf'</td>
+</tr>
+<tr>
+<td>temperature</td>
+<td>text</td>
+<td>'hot', 'ice'</td>
+</tr>
+<tr>
+<td>brew_method</td>
+<td>text</td>
+<td>'pour_over', 'espresso', 'americano', 'cold_brew' 등</td>
+</tr>
+<tr>
+<td>price</td>
+<td>integer</td>
+<td>가격</td>
+</tr>
+<tr>
+<td>currency</td>
+<td>text</td>
+<td>'KRW', 'JPY'</td>
+</tr>
+<tr>
+<td>overall</td>
+<td>smallint</td>
+<td>종합 점수 (1~10, 필수)</td>
+</tr>
+<tr>
+<td>reorder</td>
+<td>text</td>
+<td>'yes', 'maybe', 'no'</td>
+</tr>
+<tr>
+<td>intensity</td>
+<td>jsonb</td>
+<td>강도 평가. 예: <code>{"aroma":4,"acidity":3,"sweetness":4,"bitterness":2,"body":2,"finish":3}</code></td>
+</tr>
+<tr>
+<td>qualities</td>
+<td>text[]</td>
+<td>질 체크 선택값</td>
+</tr>
+<tr>
+<td>flavor_tags</td>
+<td>text[]</td>
+<td>내가 느낀 향미 태그</td>
+</tr>
+<tr>
+<td>type_scores</td>
+<td>jsonb</td>
+<td>음료 유형별 추가 항목 점수 (우유 음료의 조화 등)</td>
+</tr>
+<tr>
+<td>blind_tags</td>
+<td>text[]</td>
+<td>블라인드 기록 시 먼저 고른 향미 (P1)</td>
+</tr>
+<tr>
+<td>note</td>
+<td>text</td>
+<td>한 줄 감상</td>
+</tr>
+<tr>
+<td>created_at, updated_at</td>
+<td>timestamptz</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>cn_settings</code> 사용자 설정</strong></p>
+<table>
+<thead>
+<tr>
+<th>컬럼</th>
+<th>타입</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>user_id</td>
+<td>uuid (PK)</td>
+<td>auth.users 참조</td>
+</tr>
+<tr>
+<td>theme</td>
+<td>text</td>
+<td>'roastery'(기본), 'lab', 'kissaten'</td>
+</tr>
+<tr>
+<td>beginner_mode</td>
+<td>boolean</td>
+<td>입문 모드 (기본 true)</td>
+</tr>
+<tr>
+<td>default_country</td>
+<td>text</td>
+<td>'KR', 'JP'</td>
+</tr>
+<tr>
+<td>help_counts</td>
+<td>jsonb</td>
+<td>용어별 도움말을 연 횟수 (H-06). 예: <code>{"바디":7,"내추럴":5}</code></td>
+</tr>
+<tr>
+<td>updated_at</td>
+<td>timestamptz</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>테마는 첫 화면 깜빡임을 막기 위해 기기(localStorage)에도 저장하고, 로그인 후 이 테이블 값과 맞춘다.</p>
+<p><strong><code>cn_photos</code> 사진</strong></p>
+<table>
+<thead>
+<tr>
+<th>컬럼</th>
+<th>타입</th>
+<th>설명</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>id</td>
+<td>uuid (PK)</td>
+<td></td>
+</tr>
+<tr>
+<td>user_id</td>
+<td>uuid</td>
+<td></td>
+</tr>
+<tr>
+<td>visit_id</td>
+<td>uuid</td>
+<td>cn_visits 참조</td>
+</tr>
+<tr>
+<td>drink_id</td>
+<td>uuid (null 허용)</td>
+<td>음료 사진이면 연결</td>
+</tr>
+<tr>
+<td>kind</td>
+<td>text</td>
+<td>'cafe', 'drink', 'bean'</td>
+</tr>
+<tr>
+<td>storage_path</td>
+<td>text</td>
+<td><code>{user_id}/{visit_id}/{uuid}.webp</code></td>
+</tr>
+<tr>
+<td>is_cover</td>
+<td>boolean</td>
+<td>대표 사진 여부</td>
+</tr>
+<tr>
+<td>sort_order</td>
+<td>smallint</td>
+<td>순서</td>
+</tr>
+<tr>
+<td>created_at</td>
+<td>timestamptz</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="93-제약과-보안">9.3 제약과 보안</h3>
+<ul>
+<li>방문 1건당 사진은 최대 3장 (앱과 DB 트리거 양쪽에서 확인).</li>
+<li>모든 <code>cn_</code> 테이블에 RLS 활성화: <code>user_id = auth.uid()</code>인 행만 조회·생성·수정·삭제.</li>
+<li><code>cn-photos</code> 버킷은 비공개. 경로 첫 폴더가 본인 <code>user_id</code>인 파일만 접근 허용, 화면에는 서명된 URL(signed URL)로 표시.</li>
+<li>웹앱에 들어가는 공개 키(anon key)는 누구나 볼 수 있으므로 RLS를 반드시 켠다.</li>
+</ul>
+<hr />
+<h2 id="10-기술-방향-제안">10. 기술 방향 (제안)</h2>
+<table>
+<thead>
+<tr>
+<th>영역</th>
+<th>제안</th>
+<th>비고</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>앱 형태</td>
+<td>모바일 우선 반응형 웹앱 + PWA</td>
+<td>휴대폰 홈 화면 설치, 카메라 사용</td>
+</tr>
+<tr>
+<td>프론트엔드</td>
+<td>React + TypeScript (Vite)</td>
+<td>Travel Notebook의 기술 스택이 있다면 그것을 따르는 편이 유지보수에 유리</td>
+</tr>
+<tr>
+<td>백엔드</td>
+<td>Supabase (Auth, Postgres, Storage, Edge Functions)</td>
+<td>기존 프로젝트 공유</td>
+</tr>
+<tr>
+<td>지도</td>
+<td>카카오맵 JavaScript SDK, Google Maps JavaScript API</td>
+<td>7장 참조</td>
+</tr>
+<tr>
+<td>장소 검색</td>
+<td>Supabase Edge Function에서 카카오 로컬 API, Google Places API 호출</td>
+<td>API 키 보호</td>
+</tr>
+<tr>
+<td>차트</td>
+<td>레이더 차트, 워드 클라우드용 경량 차트 라이브러리</td>
+<td>P1</td>
+</tr>
+<tr>
+<td>배포</td>
+<td>Vercel, Netlify 등 정적 호스팅</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="비기능-요구사항">비기능 요구사항</h3>
+<table>
+<thead>
+<tr>
+<th>항목</th>
+<th>기준</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>빠른 기록 소요 시간</td>
+<td>매장 검색부터 저장까지 30초 이내</td>
+</tr>
+<tr>
+<td>사진 업로드</td>
+<td>1장당 압축 후 500KB 이하 목표</td>
+</tr>
+<tr>
+<td>첫 화면 표시</td>
+<td>모바일 LTE 환경에서 3초 이내</td>
+</tr>
+<tr>
+<td>도움말</td>
+<td>네트워크가 없어도 용어 도움말 열람 가능</td>
+</tr>
+<tr>
+<td>언어</td>
+<td>화면은 한국어, 매장명은 원문(한국어·일본어) 그대로 표시</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="11-단계별-출시-계획">11. 단계별 출시 계획</h2>
+<table>
+<thead>
+<tr>
+<th>단계</th>
+<th>범위</th>
+<th>완료 기준</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1단계: 기록의 뼈대</td>
+<td>로그인, 테이블·RLS, 빠른 기록, 사진, 한국 매장 검색, 타임라인</td>
+<td>서울 카페 기록을 사진과 함께 남길 수 있다</td>
+</tr>
+<tr>
+<td>2단계: 평가와 도움말</td>
+<td>자세한 기록, 음료 유형별 평가, 용어 도움말(ⓘ, 입문 모드, 용어 사전 29개), 로스터리 크래프트 테마 완성</td>
+<td>용어를 몰라도 도움말을 보며 평가를 끝낼 수 있다</td>
+</tr>
+<tr>
+<td>3단계: 한일 지도</td>
+<td>일본 매장 검색, 지도 3개 탭, 위시리스트, 지도 앱에서 열기</td>
+<td>일본 여행 전에 위시리스트를 만들고 현지에서 기록할 수 있다</td>
+</tr>
+<tr>
+<td>4단계: 돌아보기와 테마 (P1)</td>
+<td>레이더 차트, 취향 프로필, 통계, 블라인드 비교, 처음 시음 가이드, 내보내기, 자주 본 용어·일본 카페 문장·내 기록에서는, 커피 여정선, 브루 랩 노트·킷사텐 패스포트 테마와 테마 선택</td>
+<td>30잔 이상 기록 후 내 취향 요약을 볼 수 있고, 테마를 바꿔도 모든 화면이 정상 표시된다</td>
+</tr>
+<tr>
+<td>5단계: 재미 요소 (P2)</td>
+<td>AI 라벨 인식, 연말 결산, 공유 카드, 배지</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="12-성공-기준-개인-앱-기준">12. 성공 기준 (개인 앱 기준)</h2>
+<table>
+<thead>
+<tr>
+<th>지표</th>
+<th>목표</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>기록 지속</td>
+<td>카페를 방문한 날의 80% 이상 기록</td>
+</tr>
+<tr>
+<td>자세한 기록 비율</td>
+<td>빠른 기록 중 50% 이상을 나중에 자세한 기록으로 보완</td>
+</tr>
+<tr>
+<td>학습 효과</td>
+<td>3개월 뒤 도움말을 여는 횟수가 처음보다 줄어듦</td>
+</tr>
+<tr>
+<td>취향 발견</td>
+<td>6개월 안에 "내가 좋아하는 커피"를 산지·가공 방식·향미로 한 문장 설명할 수 있음</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="13-위험-요소와-대응">13. 위험 요소와 대응</h2>
+<table>
+<thead>
+<tr>
+<th>위험</th>
+<th>영향</th>
+<th>대응</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>기록이 귀찮아 중단</td>
+<td>앱의 가치가 사라짐</td>
+<td>빠른 기록 우선, 필수 항목 최소화, 보완 알림은 부담 없는 수준으로</td>
+</tr>
+<tr>
+<td>평가 항목이 어려움</td>
+<td>평가 포기</td>
+<td>입문 모드, 단계 설명, 모든 항목 선택 입력</td>
+</tr>
+<tr>
+<td>지도 API 정책·요금 변경</td>
+<td>기능 중단 또는 비용 발생</td>
+<td>데이터는 좌표 기준으로 저장해 지도 서비스 교체 가능하게, 예산 알림 설정</td>
+</tr>
+<tr>
+<td>구글 데이터 저장 제한</td>
+<td>약관 위반 가능성</td>
+<td>7.6의 저장 방식 적용, 구현 전 약관 확인</td>
+</tr>
+<tr>
+<td>Supabase 저장 용량 부족</td>
+<td>사진 업로드 실패</td>
+<td>업로드 전 압축, 사용량 주기적 확인</td>
+</tr>
+<tr>
+<td>Travel Notebook과 충돌</td>
+<td>기존 앱 데이터 손상</td>
+<td><code>cn_</code> 접두사, 별도 버킷, 기존 <code>tn_</code> 테이블은 읽지도 쓰지도 않음</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="14-열린-질문">14. 열린 질문</h2>
+<table>
+<thead>
+<tr>
+<th>번호</th>
+<th>질문</th>
+<th>현재 가정</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Q1</td>
+<td>Travel Notebook은 어떤 기술 스택으로 만들었나? 같은 스택을 쓸까?</td>
+<td>React + TypeScript</td>
+</tr>
+<tr>
+<td>Q2</td>
+<td>Travel Notebook에서 카카오 지도 앱 키를 이미 쓰고 있나?</td>
+<td>쓰고 있다면 같은 카카오 앱을 공유</td>
+</tr>
+<tr>
+<td>Q3</td>
+<td>Travel Notebook의 여행 기록과 커피 기록을 연결해 보여 줄까?</td>
+<td>MVP에서는 연결하지 않음</td>
+</tr>
+<tr>
+<td>Q4</td>
+<td>종합 점수를 5단계(0.5 단위)로 확정할까, CVA처럼 9점 척도로 할까?</td>
+<td>원두 아이콘 5개, 0.5 단위로 결정 (내부 1~10 저장)</td>
+</tr>
+<tr>
+<td>Q5</td>
+<td>AI 라벨 인식을 언제 넣을까? (API 비용 발생)</td>
+<td>5단계</td>
+</tr>
+<tr>
+<td>Q6</td>
+<td>일본 매장의 한국어 별칭을 자동 번역으로 채울까?</td>
+<td>직접 입력</td>
+</tr>
+<tr>
+<td>Q7</td>
+<td>브루 랩 노트·킷사텐 패스포트 테마의 빠른 기록, 용어 사전 화면 시안을 따로 만들까?</td>
+<td>결정: 세 테마 모두 홈 · 빠른 기록 · 한 잔 상세 · 한일 지도 · 용어 사전 시안을 만듦 (<code>coffee-note-designs/</code>)</td>
+</tr>
+<tr>
+<td>Q8</td>
+<td>로스터리 크래프트·브루 랩 노트의 다크 모드(B-06)를 언제 만들까?</td>
+<td>4단계 이후</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="부록-a-용어-도움말-사전">부록 A. 용어 도움말 사전</h2>
+<p>각 용어는 <strong>뜻</strong>, <strong>이렇게 느껴 보세요(평가 방법)</strong>, <strong>헷갈리기 쉬운 점</strong> 순으로 정리했다. 강도 평가 항목은 <strong>단계 기준</strong>을 함께 둔다. 앱의 도움말 시트에 이 내용이 그대로 들어간다.</p>
+<h3 id="a-1-맛-평가-용어">A-1. 맛 평가 용어</h3>
+<h4 id="향-aroma--fragrance-香り">향 (Aroma / Fragrance, 香り)</h4>
+<ul>
+<li><strong>뜻</strong>: 코로 느끼는 커피의 냄새. 원두를 갈았을 때의 마른 향을 '프래그런스', 물과 만난 뒤의 향을 '아로마'라고 구분하기도 한다.</li>
+<li><strong>이렇게 느껴 보세요</strong>: 마시기 전에 잔을 코 가까이 대고 짧게 여러 번 맡아 보세요. 마신 뒤 코로 숨을 내쉬면 입안에서 올라오는 향도 느낄 수 있어요.</li>
+<li><strong>단계 기준</strong>: 1 거의 안 남 / 2 은은함 / 3 또렷함 / 4 풍성함 / 5 멀리서도 느껴질 만큼 화려함</li>
+<li><strong>헷갈리기 쉬운 점</strong>: 향이 강하다고 무조건 좋은 것은 아니에요. 어떤 향인지(꽃, 과일, 고소함)를 향미 태그로 함께 남기면 더 의미 있어요.</li>
+</ul>
+<h4 id="산미-acidity-酸味">산미 (Acidity, 酸味)</h4>
+<ul>
+<li><strong>뜻</strong>: 레몬, 사과, 베리처럼 새콤하고 밝게 느껴지는 맛. 커피를 생기 있고 입체적으로 만든다.</li>
+<li><strong>이렇게 느껴 보세요</strong>: 마신 뒤 혀 양옆이 찡하거나 침이 고이는지 보세요. 커피가 조금 식었을 때 더 잘 느껴져요.</li>
+<li><strong>단계 기준</strong>: 1 거의 없음 / 2 살짝 느껴짐 / 3 산뜻함 / 4 밝고 생기 있음 / 5 아주 새콤함</li>
+<li><strong>헷갈리기 쉬운 점</strong>: 좋은 산미(과일 같은 상큼함)와 불쾌한 신맛(덜 추출된 시큼함)은 달라요. 산미가 강하면 '질 체크'에서 상큼함인지 시큼함인지 골라 주세요. 라이트 로스팅일수록 산미가 강한 경향이 있어요.</li>
+</ul>
+<h4 id="단맛-sweetness-甘味">단맛 (Sweetness, 甘味)</h4>
+<ul>
+<li><strong>뜻</strong>: 설탕을 넣지 않았는데도 느껴지는 단 느낌. 캐러멜, 꿀, 익은 과일 같은 인상.</li>
+<li><strong>이렇게 느껴 보세요</strong>: 삼킨 뒤 입안이 부드럽고 둥글게 정리되는 느낌이 있는지 보세요. 단맛이 좋으면 산미나 쓴맛이 날카롭지 않게 느껴져요.</li>
+<li><strong>단계 기준</strong>: 1 거의 없음 / 2 살짝 / 3 은은하게 달콤 / 4 뚜렷하게 달콤 / 5 디저트처럼 달콤</li>
+<li><strong>헷갈리기 쉬운 점</strong>: 설탕물처럼 단 것이 아니라 "단 느낌"이에요. 산미와 함께 있으면 과일 주스 같은 인상을 줍니다.</li>
+</ul>
+<h4 id="쓴맛-bitterness-苦味">쓴맛 (Bitterness, 苦味)</h4>
+<ul>
+<li><strong>뜻</strong>: 다크초콜릿, 자몽 껍질, 탄 맛처럼 쌉쌀한 맛.</li>
+<li><strong>이렇게 느껴 보세요</strong>: 혀 안쪽에서 느껴지고, 삼킨 뒤에도 남는 경우가 많아요.</li>
+<li><strong>단계 기준</strong>: 1 거의 없음 / 2 살짝 쌉쌀 / 3 적당히 씀 / 4 진하게 씀 / 5 탄 맛에 가까움</li>
+<li><strong>헷갈리기 쉬운 점</strong>: 적당한 쓴맛은 커피의 뼈대가 돼요. 다크 로스팅, 에스프레소에서 강한 편이에요. 쓴맛이 떫음이나 탄 맛과 함께 오래 남으면 과추출일 수 있어요.</li>
+</ul>
+<h4 id="바디--바디감-body-ボディ">바디 / 바디감 (Body, ボディ)</h4>
+<ul>
+<li><strong>뜻</strong>: 커피를 입에 머금었을 때 느껴지는 무게감과 질감.</li>
+<li><strong>이렇게 느껴 보세요</strong>: 한 모금을 입안에 2~3초 머금고, 혀로 입천장을 살짝 눌러 보세요. 물처럼 가볍게 흘러가는지, 우유처럼 묵직하게 감기는지 느껴 봅니다. 물, 저지방 우유, 전지방 우유를 떠올리며 비교하면 쉬워요.</li>
+<li><strong>단계 기준</strong>: 1 물·연한 차 / 2 진한 차 / 3 저지방 우유 / 4 전지방 우유 / 5 시럽·크림</li>
+<li><strong>헷갈리기 쉬운 점</strong>: 바디가 가볍다고 나쁜 커피는 아니에요. 에스프레소, 프렌치프레스, 내추럴 가공, 다크 로스팅은 묵직한 편이고 핸드드립, 라이트 로스팅은 가벼운 편이에요.</li>
+</ul>
+<h4 id="여운--애프터테이스트-finish--aftertaste-余韻">여운 / 애프터테이스트 (Finish / Aftertaste, 余韻)</h4>
+<ul>
+<li><strong>뜻</strong>: 삼킨 뒤 입과 코에 남는 맛과 향, 그리고 그것이 남는 시간.</li>
+<li><strong>이렇게 느껴 보세요</strong>: 삼킨 뒤 코로 천천히 숨을 내쉬며 몇 초 동안 맛이 남는지 세어 보세요. 어떤 맛이 남는지도 함께 보세요.</li>
+<li><strong>단계 기준</strong>: 1 바로 사라짐 / 2 짧게 남음 / 3 몇 초 남음 / 4 길게 남음 / 5 한참 남음</li>
+<li><strong>헷갈리기 쉬운 점</strong>: 길이와 성격은 따로 봐요. 달콤하게 오래 남으면 좋은 신호지만, 쓰거나 떫게 오래 남으면 아쉬운 점이에요.</li>
+</ul>
+<h4 id="향미-flavor-風味">향미 (Flavor, 風味)</h4>
+<ul>
+<li><strong>뜻</strong>: 혀로 느끼는 맛과 코로 느끼는 향이 합쳐진 전체 인상. "레몬 같다", "초콜릿 같다"는 표현이 여기에 해당한다.</li>
+<li><strong>이렇게 느껴 보세요</strong>: "과일? 꽃? 초콜릿·견과? 고소함?"처럼 큰 범주부터 고르고, 그다음 세부 태그로 좁혀 보세요.</li>
+<li><strong>헷갈리기 쉬운 점</strong>: 실제로 그 재료가 들어간 것이 아니라, 그런 느낌이 난다는 뜻이에요.</li>
+</ul>
+<h4 id="컵-노트-cup-notes--tasting-notes">컵 노트 (Cup Notes / Tasting Notes)</h4>
+<ul>
+<li><strong>뜻</strong>: 로스터나 매장이 제시하는 그 원두의 향미 표현. 메뉴판이나 원두 카드에 "자스민, 레몬, 홍차"처럼 적혀 있다.</li>
+<li><strong>이렇게 느껴 보세요</strong>: 먼저 컵 노트를 보지 않고 마셔 본 뒤, 나중에 비교해 보세요. 겹치는 것이 하나만 있어도 충분해요.</li>
+<li><strong>헷갈리기 쉬운 점</strong>: 컵 노트를 다 느껴야 하는 것은 아니에요. 사람마다, 그날 추출에 따라 다르게 느껴져요.</li>
+</ul>
+<h4 id="클린컵--깔끔함-clean-cup">클린컵 / 깔끔함 (Clean Cup)</h4>
+<ul>
+<li><strong>뜻</strong>: 잡맛이나 텁텁함 없이 맛이 투명하고 깨끗하게 느껴지는 정도.</li>
+<li><strong>이렇게 느껴 보세요</strong>: 처음부터 끝까지 흙냄새, 종이 냄새, 이상한 맛이 섞이지 않는지 보세요.</li>
+<li><strong>헷갈리기 쉬운 점</strong>: 맛이 약하다는 뜻이 아니라, 맛이 선명하다는 뜻이에요.</li>
+</ul>
+<h4 id="밸런스-balance">밸런스 (Balance)</h4>
+<ul>
+<li><strong>뜻</strong>: 산미, 단맛, 쓴맛, 바디 같은 요소들이 서로 잘 어울리는 정도.</li>
+<li><strong>이렇게 느껴 보세요</strong>: 어느 한 가지 맛만 튀어서 다른 맛을 가리지 않는지 보세요.</li>
+<li><strong>헷갈리기 쉬운 점</strong>: 모든 맛이 같은 세기일 필요는 없어요. 산미가 강해도 단맛이 받쳐 주면 균형이 좋다고 느낄 수 있어요.</li>
+</ul>
+<h4 id="떫은맛-astringency-渋み">떫은맛 (Astringency, 渋み)</h4>
+<ul>
+<li><strong>뜻</strong>: 혀와 입안이 마르고 조이는 듯한 느낌. 덜 익은 감이나 아주 진하게 우린 홍차를 마셨을 때와 비슷하다.</li>
+<li><strong>이렇게 느껴 보세요</strong>: 삼킨 뒤 혀가 까끌하거나 입안이 마르는 느낌이 있는지 보세요.</li>
+<li><strong>헷갈리기 쉬운 점</strong>: 맛이라기보다 촉감에 가까워요. 과추출의 신호일 수 있어요.</li>
+</ul>
+<h4 id="과추출--미추출-over--under-extraction">과추출 / 미추출 (Over / Under-extraction)</h4>
+<ul>
+<li><strong>뜻</strong>: 원두에서 성분이 너무 많이 빠져나온 상태(과추출)와 덜 빠져나온 상태(미추출).</li>
+<li><strong>이렇게 느껴 보세요</strong>: 과추출은 쓰고 떫으며 텁텁해요. 미추출은 시큼하고 밍밍하며 여운이 짧아요.</li>
+<li><strong>헷갈리기 쉬운 점</strong>: 카페에서는 매장 책임이지만, 이런 느낌이 들면 메모해 두면 나중에 매장 평가에 도움이 돼요.</li>
+</ul>
+<h3 id="a-2-원두-용어">A-2. 원두 용어</h3>
+<h4 id="스페셜티-커피-specialty-coffee">스페셜티 커피 (Specialty Coffee)</h4>
+<ul>
+<li><strong>뜻</strong>: 재배부터 가공, 로스팅까지 품질을 관리해 산지의 개성이 잘 드러나는 고품질 커피. 전통적으로 SCA 커핑에서 100점 만점에 80점 이상을 받은 커피를 가리켰다.</li>
+<li><strong>헷갈리기 쉬운 점</strong>: 2024년 SCA의 새 평가 방식(CVA)은 하나의 점수보다 묘사와 인상을 나누어 기록하는 쪽으로 바뀌었어요. 매장에서 '스페셜티'라고 하면 보통 산지와 가공 방식을 밝힌 고품질 원두라고 이해하면 됩니다.</li>
+</ul>
+<h4 id="싱글-오리진-single-origin">싱글 오리진 (Single Origin)</h4>
+<ul>
+<li><strong>뜻</strong>: 한 나라, 한 지역 또는 한 농장에서 나온 원두만 쓴 커피.</li>
+<li><strong>이렇게 느껴 보세요</strong>: 산지마다 개성이 뚜렷해요. 같은 매장에서 산지가 다른 싱글 오리진 두 잔을 비교하면 차이를 배우기 좋아요.</li>
+</ul>
+<h4 id="블렌드-blend-ブレンド">블렌드 (Blend, ブレンド)</h4>
+<ul>
+<li><strong>뜻</strong>: 여러 산지의 원두를 섞어 맛의 균형을 맞춘 커피. 에스프레소와 일본 킷사텐 커피에 많이 쓰인다.</li>
+</ul>
+<h4 id="산지-origin">산지 (Origin)</h4>
+<ul>
+<li><strong>뜻</strong>: 커피가 재배된 나라와 지역.</li>
+<li><strong>이런 경향이 있어요</strong>: 에티오피아는 꽃·시트러스 향, 케냐는 베리 같은 진한 산미, 콜롬비아는 균형 잡힌 단맛, 브라질은 초콜릿·견과의 고소함이 자주 언급돼요.</li>
+<li><strong>헷갈리기 쉬운 점</strong>: 경향일 뿐이에요. 같은 나라라도 가공 방식과 로스팅에 따라 전혀 다른 맛이 날 수 있어요.</li>
+</ul>
+<h4 id="고도-altitude">고도 (Altitude)</h4>
+<ul>
+<li><strong>뜻</strong>: 커피가 재배된 땅의 해발 높이. 보통 미터(m) 또는 MASL로 표기한다.</li>
+<li><strong>헷갈리기 쉬운 점</strong>: 일반적으로 높은 곳에서 천천히 자란 커피가 산미가 밝고 복합적인 경향이 있지만, 절대적인 기준은 아니에요.</li>
+</ul>
+<h4 id="품종-variety">품종 (Variety)</h4>
+<ul>
+<li><strong>뜻</strong>: 커피나무의 종류. 스페셜티는 대부분 아라비카 종이며, 그 안에 여러 품종이 있다.</li>
+<li><strong>자주 보는 품종</strong>: 게이샤(Geisha/Gesha, 꽃향과 홍차 같은 우아함으로 유명한 고가 품종), 버번, 티피카, SL28·SL34(케냐), 74110·74112(에티오피아 토착 품종), 파카마라(큰 콩, 개성 강한 향미)</li>
+</ul>
+<h4 id="가공-방식-processing">가공 방식 (Processing)</h4>
+<ul>
+<li><strong>뜻</strong>: 커피 열매에서 씨앗(생두)을 꺼내 말리는 방법. 맛에 큰 영향을 준다.</li>
+<li><strong>워시드 (Washed)</strong>: 과육을 벗기고 물로 씻어 말린다. 깔끔하고 산미가 선명한 편이다.</li>
+<li><strong>내추럴 (Natural)</strong>: 열매째 말린 뒤 씨앗을 꺼낸다. 과일 같은 단맛과 진한 향, 묵직한 바디가 나는 편이다.</li>
+<li><strong>허니 (Honey)</strong>: 과육은 벗기되 끈적한 점액질을 일부 남긴 채 말린다. 워시드와 내추럴의 중간 성격.</li>
+<li><strong>무산소 발효 (Anaerobic)</strong>: 산소를 차단한 통에서 발효한다. 와인, 열대 과일 같은 강렬하고 독특한 향이 나기도 한다.</li>
+<li><strong>인퓨즈드 (Infused)</strong>: 발효 중에 과일, 향신료 등을 함께 넣어 향을 입힌다. 향이 아주 화려하다.</li>
+<li><strong>헷갈리기 쉬운 점</strong>: 내추럴이나 발효 가공의 과일 향을 좋아하는지, 워시드의 깔끔함을 좋아하는지 기록해 두면 취향을 찾는 데 큰 도움이 돼요.</li>
+</ul>
+<h4 id="로스팅-정도-roast-level-焙煎度">로스팅 정도 (Roast Level, 焙煎度)</h4>
+<ul>
+<li><strong>뜻</strong>: 생두를 볶은 정도.</li>
+<li><strong>라이트 (浅煎り, 아사이리)</strong>: 산미와 꽃·과일 향이 살아 있다. 스페셜티 매장에서 많이 쓴다.</li>
+<li><strong>미디엄 (中煎り, 추이리)</strong>: 산미와 단맛, 고소함의 균형.</li>
+<li><strong>다크 (深煎り, 후카이리)</strong>: 쓴맛, 초콜릿·스모키한 향, 묵직한 바디. 일본 킷사텐과 노포 로스터리에서 많이 볼 수 있다.</li>
+</ul>
+<h4 id="로스팅-날짜--디개싱-roast-date--degassing">로스팅 날짜 / 디개싱 (Roast Date / Degassing)</h4>
+<ul>
+<li><strong>뜻</strong>: 원두를 볶은 날짜. 볶은 직후에는 가스가 많이 나오는데, 이 가스가 빠지는 과정을 디개싱이라 한다.</li>
+<li><strong>헷갈리기 쉬운 점</strong>: 볶은 바로 다음 날보다 며칠에서 몇 주 지난 뒤 맛이 안정되는 경우가 많아요. 원두를 살 때 로스팅 날짜를 기록해 두면 좋아요.</li>
+</ul>
+<h4 id="디카페인-decaf">디카페인 (Decaf)</h4>
+<ul>
+<li><strong>뜻</strong>: 카페인을 대부분 제거한 커피. 물, 이산화탄소 등을 이용한 방식이 있다.</li>
+</ul>
+<h3 id="a-3-추출과-음료-용어">A-3. 추출과 음료 용어</h3>
+<h4 id="핸드드립--푸어오버-hand-drip--pour-over-ハンドドリップ">핸드드립 / 푸어오버 (Hand Drip / Pour-over, ハンドドリップ)</h4>
+<ul>
+<li><strong>뜻</strong>: 종이나 천 필터에 분쇄한 원두를 담고 손으로 물을 부어 내리는 방식. 원두 본연의 향미를 맛보기 좋다.</li>
+</ul>
+<h4 id="드리퍼-종류">드리퍼 종류</h4>
+<ul>
+<li><strong>V60</strong>: 원뿔형, 큰 구멍 하나. 물 붓는 방식에 따라 맛 변화가 크고 산미와 향이 선명한 편이다.</li>
+<li><strong>칼리타 웨이브</strong>: 바닥이 평평한 형태. 고르게 추출되어 균형 잡힌 맛을 내기 쉽다.</li>
+<li><strong>오리가미</strong>: 주름진 형태의 일본 드리퍼. 원뿔형·평평형 필터를 모두 쓸 수 있다.</li>
+<li><strong>케멕스</strong>: 두꺼운 필터를 쓰는 유리 드리퍼. 아주 깔끔한 맛.</li>
+</ul>
+<h4 id="넬드립-flannel-drip-ネルドリップ">넬드립 (Flannel Drip, ネルドリップ)</h4>
+<ul>
+<li><strong>뜻</strong>: 융(플란넬) 천 필터로 내리는 방식. 종이보다 기름 성분이 많이 통과해 부드럽고 묵직한 맛이 난다. 일본 킷사텐의 전통 방식이다.</li>
+</ul>
+<h4 id="에어로프레스-aeropress">에어로프레스 (AeroPress)</h4>
+<ul>
+<li><strong>뜻</strong>: 주사기처럼 공기압으로 눌러 추출하는 도구. 깔끔하면서도 진한 맛을 낸다.</li>
+</ul>
+<h4 id="프렌치프레스-french-press">프렌치프레스 (French Press)</h4>
+<ul>
+<li><strong>뜻</strong>: 원두를 물에 담가 우린 뒤 금속 필터로 눌러 걸러 내는 방식. 기름 성분이 남아 바디가 묵직하다.</li>
+</ul>
+<h4 id="사이펀-siphon-サイフォン">사이펀 (Siphon, サイフォン)</h4>
+<ul>
+<li><strong>뜻</strong>: 증기압으로 물을 위로 끌어올려 추출하는 유리 기구. 깨끗하고 향이 화사하다. 일본 킷사텐에서 볼 수 있다.</li>
+</ul>
+<h4 id="에스프레소-espresso">에스프레소 (Espresso)</h4>
+<ul>
+<li><strong>뜻</strong>: 곱게 간 원두에 높은 압력으로 뜨거운 물을 통과시켜 짧게 뽑은 진한 커피. 아메리카노와 라떼의 바탕이 된다.</li>
+<li><strong>이렇게 느껴 보세요</strong>: 양이 적고 진하므로 한 모금씩 나누어 마시며 단맛, 산미, 쓴맛의 균형과 묵직한 바디를 보세요.</li>
+</ul>
+<h4 id="크레마-crema">크레마 (Crema)</h4>
+<ul>
+<li><strong>뜻</strong>: 에스프레소 위에 생기는 갈색 거품층.</li>
+<li><strong>헷갈리기 쉬운 점</strong>: 크레마가 두껍다고 무조건 맛있는 것은 아니에요.</li>
+</ul>
+<h4 id="아메리카노-americano">아메리카노 (Americano)</h4>
+<ul>
+<li><strong>뜻</strong>: 에스프레소에 물을 더한 음료.</li>
+</ul>
+<h4 id="콜드브루-cold-brew">콜드브루 (Cold Brew)</h4>
+<ul>
+<li><strong>뜻</strong>: 찬물이나 상온의 물로 오랜 시간 우려낸 커피. 산미와 쓴맛이 부드럽다.</li>
+</ul>
+<h4 id="마이크로폼-microfoam">마이크로폼 (Microfoam)</h4>
+<ul>
+<li><strong>뜻</strong>: 스팀으로 데운 우유에 생긴, 거품 입자가 아주 고운 우유 거품. 윤기 있고 매끄러워 라떼 아트를 그릴 수 있다.</li>
+<li><strong>이렇게 느껴 보세요</strong>: 입에 닿는 거품이 큰 기포 없이 벨벳처럼 부드러운지 보세요.</li>
+</ul>
+<h4 id="라떼--카푸치노--플랫화이트--코르타도">라떼 / 카푸치노 / 플랫화이트 / 코르타도</h4>
+<ul>
+<li><strong>라떼 (Latte)</strong>: 에스프레소 + 많은 양의 스팀 우유 + 얇은 거품. 부드럽다.</li>
+<li><strong>카푸치노 (Cappuccino)</strong>: 라떼보다 거품층이 두껍다.</li>
+<li><strong>플랫화이트 (Flat White)</strong>: 라떼보다 우유가 적고 거품이 얇아 커피 맛이 진하다.</li>
+<li><strong>코르타도 (Cortado)</strong>: 에스프레소와 비슷한 양의 우유를 섞은 작은 음료.</li>
+<li><strong>헷갈리기 쉬운 점</strong>: 매장마다 비율이 조금씩 달라요. 우유 음료는 '커피 존재감'과 '우유와의 조화'를 중심으로 평가하세요.</li>
+</ul>
+<h4 id="아인슈페너-einspänner">아인슈페너 (Einspänner)</h4>
+<ul>
+<li><strong>뜻</strong>: 커피 위에 달콤한 크림을 올린 음료. 한국 카페에서 특히 인기가 많다.</li>
+</ul>
+<h4 id="시그니처-음료-signature-drink">시그니처 음료 (Signature Drink)</h4>
+<ul>
+<li><strong>뜻</strong>: 매장이 독자적으로 개발한 대표 음료. 과일, 시럽, 크림 등을 조합한 베리에이션이 많다.</li>
+</ul>
+<h3 id="a-4-매장-용어">A-4. 매장 용어</h3>
+<h4 id="로스터리-roastery-自家焙煎">로스터리 (Roastery, 自家焙煎)</h4>
+<ul>
+<li><strong>뜻</strong>: 원두를 직접 볶는 매장. 일본에서는 '자가배전(自家焙煎)'이라는 간판을 자주 볼 수 있다.</li>
+</ul>
+<h4 id="킷사텐-喫茶店">킷사텐 (喫茶店)</h4>
+<ul>
+<li><strong>뜻</strong>: 일본의 전통 다방. 다크 로스팅 블렌드, 넬드립·사이펀 커피, 레트로한 분위기가 특징인 곳이 많다. 현금만 받거나 흡연석이 있는 곳도 있다.</li>
+</ul>
+<h4 id="원두-선택-bean-selection">원두 선택 (Bean Selection)</h4>
+<ul>
+<li><strong>뜻</strong>: 핸드드립이나 에스프레소에 쓸 원두를 손님이 여러 종류 중에서 고를 수 있는 서비스. 스페셜티 매장에서 흔하다.</li>
+</ul>
+<h4 id="커핑-cupping">커핑 (Cupping)</h4>
+<ul>
+<li><strong>뜻</strong>: 정해진 방법으로 커피를 우려 맛과 향을 비교·평가하는 과정. 일부 매장은 손님 대상 커핑 행사를 연다.</li>
+</ul>
+<hr />
+<h2 id="부록-b-참고-자료">부록 B. 참고 자료</h2>
+<h3 id="평가-기준">평가 기준</h3>
+<ul>
+<li>SCA, <a href="https://sca.coffee/value-assessment">The Coffee Value Assessment (CVA)</a></li>
+<li>SCA, <a href="https://sca.coffee/sca-news/sca-new-cva-cupping-standards">The SCA Officially Adopts CVA Descriptive and Affective Assessments as New Cupping Standards</a></li>
+<li>SCA, <a href="https://sca.coffee/sca-news/cva-in-action-descriptive">The CVA In Action: The Descriptive Assessment</a></li>
+<li>SCA, <a href="https://sca.coffee/sca-news/how-to-use-the-flavor-wheel-in-eight-steps?rq=wheel">How to Use the Coffee Taster's Flavor Wheel in Eight Steps</a></li>
+<li>Sweet Maria's, <a href="https://library.sweetmarias.com/wp-content/uploads/2025/06/SCA-CVA-Forms-English-May-2025.pdf">SCA CVA Forms (May 2025)</a></li>
+<li>Blue Bottle, <a href="https://blog.bluebottlecoffee.com/posts/beginners-guide-to-coffee-tasting">A Beginner's Guide to Coffee Tasting</a></li>
+<li>Blue Bottle, <a href="https://blog.bluebottlecoffee.com/posts/3od8h4z6k99v1uk8dgy2wbnhlmf0sq">The Five Elements of Coffee Tasting</a></li>
+</ul>
+<h3 id="지도">지도</h3>
+<ul>
+<li>Kakao Developers, <a href="https://developers.kakao.com/docs/latest/ko/kakaomap/common">카카오맵 API 공통 가이드</a></li>
+<li>Kakao Developers, <a href="https://developers.kakao.com/docs/latest/ko/local/common">로컬 API 공통 가이드</a></li>
+<li>Kakao Developers, <a href="https://developers.kakao.com/docs/latest/ko/getting-started/quota">쿼터 안내</a></li>
+<li>Kakao DevTalk, <a href="https://devtalk.kakao.com/t/api-notice-on-new-kakao-map-api-features-and-free-quota-policy/150222">카카오맵 API 신규 기능 및 무료 쿼터 정책 안내</a></li>
+<li>Google, <a href="https://developers.google.com/maps/billing/overview/">Google Maps Platform pricing overview</a></li>
+<li>Google, <a href="https://developers.google.com/maps/billing-and-pricing/march-2025">March 2025 pricing changes</a></li>
+<li>Mapbox, <a href="https://docs.mapbox.com/help/troubleshooting/japan-specific-considerations-search-api/">Japan-specific considerations for the Search API</a></li>
+<li>MapFan, <a href="https://business.mapfan.com/en/api">MapFan API</a></li>
+</ul>
+<h3 id="참고한-앱">참고한 앱</h3>
+<ul>
+<li><a href="https://apps.apple.com/app/beanconqueror/id1445297158">Beanconqueror</a>, <a href="https://apps.apple.com/us/app/id6756827606">CafeConnections</a>, <a href="https://mwm.ai/apps/cappuccin-coffee-log-map/6755759425">Cappuccin</a>, <a href="https://apps.apple.com/app/id6752912692">Café Cartographer</a>, <a href="https://apps.apple.com/app/id6739510872">Coffee Compass</a>, <a href="https://apps.apple.com/us/app/id6755054258">Coffee Zip</a>, <a href="https://apps.apple.com/app/id6761858870">Tamped</a>, <a href="https://apps.apple.com/us/app/2manybeans/id6761014463">2manybeans</a>, <a href="https://apps.apple.com/us/app/id6744072433">BrewLab</a></li>
+</ul>
+<blockquote>
+<p>앱 기능 설명은 앱 스토어 소개 문구를 바탕으로 했으며, 지도 API의 요금과 무료 사용량은 개발 시작 시점에 각 콘솔에서 다시 확인해야 한다.</p>
+</blockquote>
+</article></main>
+<button id="toTop" aria-label="맨 위로">↑</button>
+<script>
+(function(){
+  const links=[...document.querySelectorAll('#sidebar a[data-id]')];
+  const map=new Map(links.map(a=>[a.dataset.id,a]));
+  const heads=[...document.querySelectorAll('article h2[id], article h3[id]')].filter(h=>map.has(h.id));
+  function setActive(id){
+    links.forEach(a=>a.classList.remove('active'));
+    document.querySelectorAll('.nav-l1>li').forEach(li=>li.classList.remove('open'));
+    const a=map.get(id); if(!a) return;
+    a.classList.add('active');
+    const li=a.closest('.nav-l1>li'); if(li){li.classList.add('open');}
+    const sb=document.getElementById('sidebar');
+    const r=a.getBoundingClientRect(), sr=sb.getBoundingClientRect();
+    if(r.top<sr.top+80||r.bottom>sr.bottom-40) sb.scrollTop+=r.top-sr.top-sb.clientHeight/2;
+  }
+  function onScroll(){
+    let cur=heads[0]&&heads[0].id;
+    for(const h of heads){ if(h.getBoundingClientRect().top<50) cur=h.id; else break; }
+    if(cur) setActive(cur);
+    document.getElementById('toTop').classList.toggle('show',window.scrollY>600);
+  }
+  let t; window.addEventListener('scroll',()=>{cancelAnimationFrame(t);t=requestAnimationFrame(onScroll)},{passive:true});
+  onScroll();
+  // mobile menu
+  document.getElementById('menuBtn').onclick=()=>document.body.classList.toggle('nav-open');
+  document.getElementById('backdrop').onclick=()=>document.body.classList.remove('nav-open');
+  links.forEach(a=>a.addEventListener('click',()=>document.body.classList.remove('nav-open')));
+  document.getElementById('toTop').onclick=()=>window.scrollTo({top:0});
+  // nav search
+  document.getElementById('search').addEventListener('input',e=>{
+    const q=e.target.value.trim().toLowerCase();
+    document.querySelectorAll('.nav-l1>li').forEach(li=>{
+      const subs=[...li.querySelectorAll('.nav-l2 li')];
+      let any=li.firstElementChild.textContent.toLowerCase().includes(q);
+      subs.forEach(s=>{const m=!q||s.textContent.toLowerCase().includes(q);s.style.display=m?'':'none';if(m&&q)any=true;});
+      li.style.display=(!q||any)?'':'none';
+      li.classList.toggle('open',!!q&&subs.some(s=>s.style.display!=='none'));
+    });
+    if(!q) onScroll();
+  });
+})();
+</script>
+</body>
+</html>

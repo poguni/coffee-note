@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>커피 노트 · B. 모바일 · 한일 지도</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Noto+Serif+JP:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#2F5BD3}a:hover{color:#1D2B3A}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+</style>
+<script>if (window.self !== window.top) document.documentElement.classList.add('embed');</script>
+<style>body{margin:0;min-height:100vh;background:#6E6259;display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px 0 40px;box-sizing:border-box;font-family:sans-serif}#dc-root{box-shadow:0 20px 60px rgba(0,0,0,.35);border-radius:34px;overflow:hidden;width:390px}.cn-bar{color:#F4EADA;font-size:14px;display:flex;gap:14px;align-items:center}.cn-bar a{color:#F4EADA}.embed body{padding:0;background:none;gap:0}.embed .cn-bar,.embed .cn-float{display:none}.embed #dc-root{border-radius:0;box-shadow:none}</style>
+</head>
+<body>
+<div class="cn-bar"><a href="index.html">← 시안 목록</a><span>B. 모바일 · 한일 지도</span></div>
+<div id="dc-root"></div>
+
+<template id="dc-tpl">
+
+<div style="width: 390px; height: 844px; box-sizing: border-box; background-color: #F5F3EC; background-image: linear-gradient(#E4E1D6 1px, transparent 1px), linear-gradient(90deg, #E4E1D6 1px, transparent 1px); background-size: 20px 20px; color: #1D2B3A; font-family: 'IBM Plex Sans KR', sans-serif; font-size: 14px; line-height: 1.5; display: flex; flex-direction: column; overflow: hidden">
+<header style="display: flex; align-items: center; justify-content: space-between; padding: 16px 18px 8px"><div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #2F5BD3; font-weight: 600">FIELD MAP · KR 4 / JP 4</div><h1 style="margin: 0; font-size: 22px">채집 지도</h1></div><button onClick="{{toggleWish}}" aria-pressed="{{wishAria}}" style="min-height: 44px; padding: 0 12px; border: 1.5px solid #1D2B3A; background: {{wishBg}}; color: {{wishFg}}; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 50%; border: 1.5px dashed currentColor"></span>가 보고 싶은 곳</button></header>
+<div role="tablist" aria-label="국가 선택" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 16px 10px; border: 1.5px solid #1D2B3A"><sc-for list="{{tabs}}" as="t" hint-placeholder-count="3"><button role="tab" aria-selected="{{t.on}}" onClick="{{t.pick}}" style="min-height: 48px; border: 0; background: {{t.bg}}; color: {{t.fg}}; font-weight: 600; font-size: 14px; line-height: 1.15">{{t.label}}<span style="display: block; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 400">{{t.sub}}</span></button></sc-for></div>
+<div style="flex: 1; position: relative; margin: 0 16px; border: 1.5px solid #1D2B3A; overflow: hidden; background: #F7F9FE"><svg viewBox="{{vb}}" preserveAspectRatio="xMidYMid slice" style="position: absolute; inset: 0; width: 100%; height: 100%" role="img" aria-label="{{mapAria}}"><g stroke="#DCE3F0" stroke-width="{{grid}}"><path d="M-200 46 H1100 M-200 138 H1100 M-200 230 H1100 M-200 322 H1100 M-200 414 H1100 M86 -300 V800 M258 -300 V800 M430 -300 V800 M602 -300 V800 M774 -300 V800"></path></g><path d="M100 81 L124 123 L110 163 L119 224 L110 264 L167 258 L220 244 L253 219 L263 180 L258 123 L225 67 L208 34 L158 50 L129 70 Z" fill="{{krFill}}" stroke="#1D2B3A" stroke-width="{{sw}}"></path><ellipse cx="122" cy="326" rx="22" ry="10" fill="{{krFill}}" stroke="#1D2B3A" stroke-width="{{sw}}"></ellipse><path d="M330 292 L377 295 L411 275 L473 269 L530 258 L535 297 L564 320 L612 275 L640 258 L678 258 L707 255 L726 224 L755 238 L784 224 L807 191 L807 123 L817 50 L841 0 L760 0 L745 56 L712 79 L683 112 L635 135 L621 101 L607 129 L573 196 L535 196 L487 205 L440 205 L411 213 L363 252 L330 269 Z M277 331 L306 297 L334 297 L363 331 L354 426 L320 454 L296 438 L296 393 L277 370 Z M411 297 L406 337 L430 359 L483 325 L511 303 L506 280 L473 269 L440 292 Z" fill="{{jpFill}}" stroke="#1D2B3A" stroke-width="{{sw}}"></path><sc-for list="{{pins}}" as="p" hint-placeholder-count="10"><g opacity="{{p.op}}"><circle cx="{{p.cx}}" cy="{{p.cy}}" r="{{p.r}}" fill="{{p.fill}}" stroke="#1D2B3A" stroke-width="{{sw}}" stroke-dasharray="{{p.dash}}"></circle><text x="{{p.cx}}" y="{{p.ny}}" font-size="{{p.nfs}}" fill="{{p.nfg}}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="600">{{p.n}}</text><text x="{{p.tx}}" y="{{p.ty}}" font-size="{{fs}}" fill="#1D2B3A" text-anchor="{{p.anchor}}" font-family="IBM Plex Mono, monospace">{{p.code}}</text></g></sc-for></svg><div style="position: absolute; left: 10px; top: 10px; background: #1D2B3A; color: #FFFFFF; font-family: 'IBM Plex Mono', monospace; font-size: 11px; padding: 6px 8px; line-height: 1.4">{{readout}}</div></div>
+<article style="margin: 10px 16px; background: #FFFFFF; border: 1.5px solid #1D2B3A; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px"><div style="display: flex; justify-content: space-between; gap: 10px"><div><div style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #4E5D6C">{{card.code}} · {{card.meta}}</div><div style="font-weight: 700; font-size: 18px">{{card.name}}</div><div style="font-size: 13px; color: #33404D">{{card.drink}}</div></div><div style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; font-size: 24px">{{card.score}}</div></div><div style="display: flex; gap: 8px"><a href="#" style="flex: 1; min-height: 44px; background: #2F5BD3; color: #FFFFFF; border: 1.5px solid #1D2B3A; box-shadow: 3px 3px 0 #1D2B3A; text-decoration: none; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px">{{card.open}}</a><a href="LabPhone.dc.html" style="min-height: 44px; padding: 0 14px; border: 1.5px solid #1D2B3A; color: #1D2B3A; text-decoration: none; display: flex; align-items: center; font-weight: 600; font-size: 14px">기록 보기</a></div></article>
+<nav aria-label="하단 메뉴" style="height: 84px; flex-shrink: 0; background: #FFFFFF; border-top: 1.5px solid #1D2B3A; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; padding: 0 6px 10px; box-sizing: border-box; position: relative; z-index: 3">
+<a href="LabHome.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #1D2B3A; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 10 12 4l8 6v10H4z"></path></svg>기록</a>
+<a href="LabMap.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #2F5BD3; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14"></path></svg>지도</a>
+<div style="display: flex; justify-content: center"><a href="LabQuick.dc.html" aria-label="새 기록" style="width: 60px; height: 60px; margin-top: -26px; border: 1.5px solid #1D2B3A; background: #2F5BD3; color: #FFFFFF; box-shadow: 3px 3px 0 #1D2B3A; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6 M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3 M12 12v5 M9.5 14.5h5"></path></svg></a></div>
+<a href="LabGlossaryPhone.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #1D2B3A; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M8 9h7 M8 13h5"></path></svg>용어 사전</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; gap: 2px; color: #1D2B3A; text-decoration: none; font-size: 11px; min-height: 44px; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z M12 12v9"></path></svg>분석</a>
+</nav>
+</div>
+</template>
+<script>
+/* 커피 노트 시안용 소형 실행기: {{값}}, sc-for, sc-if, on이벤트를 처리해 화면을 다시 그립니다. */
+(function () {
+  var HOLE = /\{\{\s*([\w$.]+)\s*\}\}/g;
+  var WHOLE = /^\s*\{\{\s*([\w$.]+)\s*\}\}\s*$/;
+  var EVENTS = { onclick: 'click', onchange: 'input', oninput: 'input', onsubmit: 'submit', onkeydown: 'keydown' };
+  function lookup(scope, path) {
+    if (path === 'true') return true;
+    if (path === 'false') return false;
+    if (/^-?\d+(\.\d+)?$/.test(path)) return Number(path);
+    var parts = path.split('.'), v = scope;
+    for (var i = 0; i < parts.length; i++) { if (v == null) return undefined; v = v[parts[i]]; }
+    return v;
+  }
+  function interp(str, scope) {
+    return str.replace(HOLE, function (_, p) { var v = lookup(scope, p); return v == null ? '' : String(v); });
+  }
+  function child(scope, extra) { var s = Object.create(scope); for (var k in extra) s[k] = extra[k]; return s; }
+  function build(node, scope, out) {
+    if (node.nodeType === 3) { out.appendChild(document.createTextNode(interp(node.nodeValue, scope))); return; }
+    if (node.nodeType !== 1) return;
+    var tag = node.localName;
+    if (tag === 'sc-for') {
+      var list = lookup(scope, (node.getAttribute('list').match(/[\w$.]+/) || [''])[0]) || [];
+      var as = node.getAttribute('as') || 'item';
+      for (var i = 0; i < list.length; i++) {
+        var extra = { $index: i }; extra[as] = list[i];
+        var s = child(scope, extra);
+        for (var c = node.firstChild; c; c = c.nextSibling) build(c, s, out);
+      }
+      return;
+    }
+    if (tag === 'sc-if') {
+      var val = lookup(scope, (node.getAttribute('value').match(/[\w$.]+/) || [''])[0]);
+      if (val) for (var c2 = node.firstChild; c2; c2 = c2.nextSibling) build(c2, scope, out);
+      return;
+    }
+    var el = document.createElementNS(node.namespaceURI, node.localName);
+    for (var a = 0; a < node.attributes.length; a++) {
+      var at = node.attributes[a], name = at.name, v = at.value;
+      if (name.indexOf('hint-') === 0) continue;
+      var m = v.match(WHOLE);
+      if (m) {
+        var raw = lookup(scope, m[1]);
+        if (typeof raw === 'function') {
+          var ev = EVENTS[name.toLowerCase()] || name.slice(2).toLowerCase();
+          el.addEventListener(ev, raw);
+          continue;
+        }
+        el.setAttribute(name, raw == null ? '' : String(raw));
+        if (name === 'value' && 'value' in el) el.value = raw == null ? '' : String(raw);
+      } else {
+        el.setAttribute(name, v.indexOf('{{') >= 0 ? interp(v, scope) : v);
+      }
+      if (name === 'href' && /\.dc\.html$/.test(el.getAttribute('href') || '')) {
+        el.setAttribute('href', (window.DC_LINKS || {})[el.getAttribute('href')] || '#');
+      }
+    }
+    for (var k = node.firstChild; k; k = k.nextSibling) build(k, scope, el);
+    if (tag === 'textarea') el.value = el.textContent;
+    out.appendChild(el);
+  }
+  window.DCLogic = function (props) { this.props = props || {}; this.state = this.state || {}; };
+  window.DCLogic.prototype.setState = function (p) {
+    var next = typeof p === 'function' ? p(this.state, this.props) : p;
+    for (var k in next) this.state[k] = next[k];
+    if (this.__render) this.__render();
+  };
+  window.DCLogic.prototype.forceUpdate = function () { if (this.__render) this.__render(); };
+  window.dcMount = function (Component, templateEl, root) {
+    var comp = new Component({});
+    var tpl = templateEl.content;
+    comp.__render = function () {
+      var active = document.activeElement, id = active && active.id, sel = null;
+      if (id && active.selectionStart != null) sel = [active.selectionStart, active.selectionEnd];
+      var vals = comp.renderVals ? comp.renderVals() : {};
+      var frag = document.createDocumentFragment();
+      for (var c = tpl.firstChild; c; c = c.nextSibling) build(c, vals, frag);
+      root.replaceChildren(frag);
+      if (id) { var again = document.getElementById(id); if (again) { again.focus(); if (sel && again.setSelectionRange) again.setSelectionRange(sel[0], sel[1]); } }
+    };
+    comp.__render();
+    if (comp.componentDidMount) comp.componentDidMount();
+  };
+})();
+
+</script>
+<script>
+window.DC_LINKS = {"Main.dc.html": "A-roastery-desktop.html", "RoasteryPhone.dc.html": "A-roastery-mobile-home.html", "RoasteryQuick.dc.html": "A-roastery-mobile-quick.html", "RoasteryDetail.dc.html": "A-roastery-mobile-detail.html", "RoasteryMap.dc.html": "A-roastery-mobile-map.html", "GlossaryDesktop.dc.html": "A-glossary-desktop.html", "GlossaryPhone.dc.html": "A-glossary-mobile.html", "RoasteryStyle.dc.html": "A-roastery-style-guide.html", "LabDesktop.dc.html": "B-lab-desktop.html", "LabHome.dc.html": "B-lab-mobile-home.html", "LabQuick.dc.html": "B-lab-mobile-quick.html", "LabPhone.dc.html": "B-lab-mobile-detail.html", "LabMap.dc.html": "B-lab-mobile-map.html", "LabGlossaryDesktop.dc.html": "B-glossary-desktop.html", "LabGlossaryPhone.dc.html": "B-glossary-mobile.html", "KissatenDesktop.dc.html": "C-kissaten-desktop.html", "KissatenHome.dc.html": "C-kissaten-mobile-home.html", "KissatenQuick.dc.html": "C-kissaten-mobile-quick.html", "KissatenDetail.dc.html": "C-kissaten-mobile-detail.html", "KissatenPhone.dc.html": "C-kissaten-mobile-map.html", "KissatenGlossaryDesktop.dc.html": "C-glossary-desktop.html", "KissatenGlossaryPhone.dc.html": "C-glossary-mobile.html"};
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { country: 'KR', wish: true }; }
+  renderVals() {
+    const s = this.state, c = s.country;
+    const V = { all: ['40 -230 820 940', 22, 12, 2], KR: ['60 20 290 336', 9, 6, 1], JP: ['270 -40 540 700', 14, 9, 1.5] }[c];
+    const P = [['KR',142,91,'end',0],['KR',234,81,'start',0],['KR',242,226,'start',0],['KR',121,323,'start',0],['JP',306,315,'start',0],['JP',549,253,'end',0],['JP',562,222,'start',0],['JP',750,197,'end',0],['KR',150,190,'start',1],['JP',616,226,'start',1]];
+    let kr = 0, jp = 0, wk = 0;
+    const pins = P.filter(p => s.wish || !p[4]).map(([k,cx,cy,anchor,w], i) => { const r = V[2], sel = i === (c === 'JP' ? 6 : 0) && c !== 'all';
+      const n = w ? 'W' + (++wk) : String(k === 'KR' ? ++kr : ++jp).padStart(2, '0');
+      return { cx, cy, r, anchor, n, code: c === 'all' ? '' : (w ? 'WISH-' + wk : k + '-' + n), fill: w ? '#FFFFFF' : (sel ? '#2F5BD3' : '#FFFFFF'), nfg: sel ? '#FFFFFF' : '#1D2B3A', nfs: r * 0.95, ny: cy + r * 0.34,
+        dash: w ? (r * 0.5) + ' ' + (r * 0.35) : 'none', op: (c === 'all' || c === k) ? 1 : 0.2, tx: anchor === 'end' ? cx - r * 1.4 : cx + r * 1.4, ty: cy + V[1] * 0.35 }; });
+    const cards = { KR: { code: 'KR-01', meta: '서울 성수 · 방문 3회', name: '모노 로스터스', drink: '최근: 에티오피아 구지 · 핸드드립', score: '4.3', open: '카카오맵에서 열기' }, JP: { code: 'JP-03', meta: '교토 기온 · 방문 1회', name: '喫茶 ほたる', drink: '深煎り 블렌드 · 넬드립', score: '4.0', open: '구글 지도에서 열기' } };
+    return {
+      tabs: [['all','전체','ALL'],['KR','한국','KAKAO'],['JP','일본','GOOGLE']].map(([id,label,sub]) => ({ label, sub, on: c === id ? 'true' : 'false', bg: c === id ? '#1D2B3A' : '#FFFFFF', fg: c === id ? '#FFFFFF' : '#1D2B3A', pick: () => this.setState({ country: id }) })),
+      pins, vb: V[0], fs: V[1], sw: V[3], grid: V[3] * 0.8,
+      mapAria: { all: '한국과 일본 전체 지도', KR: '한국 지도, 카카오맵으로 표시', JP: '일본 지도, 구글 지도로 표시' }[c],
+      readout: { all: 'ALL · 8 SITES', KR: 'KR-01 · 37.54N 127.05E', JP: 'JP-03 · 35.00N 135.77E' }[c],
+      krFill: c === 'JP' ? '#F7F9FE' : '#DCE5FA', jpFill: c === 'KR' ? '#F7F9FE' : '#DCE5FA',
+      wishAria: s.wish ? 'true' : 'false', wishBg: s.wish ? '#1D2B3A' : '#FFFFFF', wishFg: s.wish ? '#FFFFFF' : '#1D2B3A', toggleWish: () => this.setState({ wish: !s.wish }),
+      card: cards[c === 'JP' ? 'JP' : 'KR']
+    };
+  }
+}
+dcMount(Component, document.getElementById('dc-tpl'), document.getElementById('dc-root'));
+</script>
+</body>
+</html>
