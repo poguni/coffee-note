@@ -308,6 +308,7 @@ export type Database = {
           help_counts: NonNullable<Json>
           last_drink_seq: number
           last_map_tab: string | null
+          photo_quality: string
           theme: string
           updated_at: string
           user_id: string
@@ -320,6 +321,7 @@ export type Database = {
           help_counts?: NonNullable<Json>
           last_drink_seq?: number
           last_map_tab?: string | null
+          photo_quality?: string
           theme?: string
           updated_at?: string
           user_id?: string
@@ -331,6 +333,7 @@ export type Database = {
           help_counts?: NonNullable<Json>
           last_drink_seq?: number
           last_map_tab?: string | null
+          photo_quality?: string
           theme?: string
           updated_at?: string
           user_id?: string

@@ -45,6 +45,7 @@ DB 구조는 `supabase/migrations/`에 SQL 파일로 남깁니다. 파일 이름
 | `20261220125644_cn_photos_user_idx.sql` | `cn_photos.user_id` 인덱스 |
 | `20261220132542_cn_hardening.sql` | 코드 리뷰 반영: TRUNCATE 등 권한 회수, 기록 번호 카운터 보호(열 단위 권한), 사진 3장 제한을 옮기기에도 적용 |
 | `20261220150924_cn_road_address_photo_exif.sql` | 매장 도로명 주소·건물명 열, 사진 EXIF 열(exif·taken_at·lat·lng) |
+| `20261220154308_cn_photo_quality.sql` | 설정의 사진 화질 열(`photo_quality`: standard·medium·original)과 열 단위 쓰기 권한, 버킷 장당 한도 5MB → 50MB |
 
 새 마이그레이션을 적용하는 순서는 다음과 같습니다.
 

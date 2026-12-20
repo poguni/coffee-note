@@ -11,20 +11,38 @@ describe('toSettings', () => {
       theme: 'roastery',
       beginnerMode: true,
       defaultCountry: 'KR',
+      photoQuality: 'standard',
     })
   })
 
   test('DB 값을 앱 설정으로 바꾼다', () => {
-    expect(toSettings({ theme: 'kissaten', beginner_mode: false, default_country: 'JP' })).toEqual({
+    expect(
+      toSettings({
+        theme: 'kissaten',
+        beginner_mode: false,
+        default_country: 'JP',
+        photo_quality: 'original',
+      }),
+    ).toEqual({
       theme: 'kissaten',
       beginnerMode: false,
       defaultCountry: 'JP',
+      photoQuality: 'original',
     })
   })
 
-  test('모르는 테마·국가는 기본값으로', () => {
-    const s = toSettings({ theme: 'paper', beginner_mode: true, default_country: 'TW' })
+  test('모르는 테마·국가·화질은 기본값으로', () => {
+    const s = toSettings({
+      theme: 'paper',
+      beginner_mode: true,
+      default_country: 'TW',
+      photo_quality: 'ultra',
+    })
     expect(s.theme).toBe('roastery')
     expect(s.defaultCountry).toBe('KR')
+    expect(s.photoQuality).toBe('standard')
+    expect(
+      toSettings({ theme: 'lab', beginner_mode: true, default_country: 'KR' }).photoQuality,
+    ).toBe('standard')
   })
 })

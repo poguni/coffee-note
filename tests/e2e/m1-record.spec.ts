@@ -118,6 +118,40 @@ test.describe('M1 빠른 기록', () => {
     // 확장자는 실제로 만든 형식(WebP를 못 만들면 jpg)에 따라 정해지므로, .webp면 WebP로 줄여 올린 것
   })
 
+  test('사진 화질이 원본이면 JPEG를 다시 저장하지 않고 그대로 올린다', async ({ page }) => {
+    const server = await loginAsFake(page, {
+      theme: 'roastery',
+      beginner_mode: true,
+      default_country: 'KR',
+      photo_quality: 'original',
+    })
+    await openQuickRecord(page)
+    const dialog = page.getByRole('dialog', { name: '빠른 기록' })
+    await dialog.getByRole('button', { name: '매장 찾기' }).click()
+    const picker = page.getByRole('dialog', { name: '매장 찾기' })
+    await picker.getByRole('searchbox', { name: '매장 이름이나 동네' }).fill('모노')
+    await picker.getByRole('button', { name: /모노 로스터스/ }).click()
+    await dialog.getByRole('textbox', { name: '무엇을 마셨나요?' }).fill('케냐 AA')
+    await dialog.locator('input[type=file]').setInputFiles({
+      name: 'coffee.jpg',
+      mimeType: 'image/jpeg',
+      buffer: await makeJpegWithExif(page),
+    })
+    await expect(dialog.getByRole('img', { name: '음료 사진 1' })).toBeVisible()
+    await dialog.getByRole('button', { name: /^4점 주기/ }).click()
+    await dialog.getByRole('button', { name: /저장/ }).click()
+    await expect(page.getByRole('dialog')).toBeHidden()
+
+    const db = server.db
+    expect(db.cn_photos[0]).toMatchObject({ width: 640, height: 480 })
+    // 원본 파일 그대로(.jpg)이고, 썸네일도 같은 형식. 기본 화질이었다면 WebP로 다시 저장했을 것
+    expect(db.uploads.map((u) => u.path)).toEqual([
+      expect.stringMatching(/[\w-]+\.jpg$/),
+      expect.stringMatching(/_thumb800\.jpg$/),
+    ])
+    expect((db.cn_photos[0] as Record<string, unknown>).exif).toMatchObject({ Make: 'Apple' })
+  })
+
   test('필수 항목이 빠지면 저장하지 않고 알려 준다', async ({ page }) => {
     const server = await loginAsFake(page)
     await openQuickRecord(page)

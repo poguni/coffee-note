@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState, type Dispatch, type SetStateAction } from 'react'
 import { PHOTO_KIND_LABEL, type PhotoKind } from '../../content/drinks'
 import { PhotoError, preparePhoto } from '../../lib/photo'
+import { useQueryClient } from '@tanstack/react-query'
+import { fetchSettings, settingsKey, type Settings } from '../settings/api'
 import ui from '../../components/ui.module.css'
 import styles from './PhotoSlots.module.css'
 import type { PhotoDraft } from './types'
@@ -24,6 +26,7 @@ export function PhotoSlots({
   urls: Record<string, string>
 }) {
   const id = useId()
+  const qc = useQueryClient()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const nextKind = KIND_ORDER.find((k) => !photos.some((p) => p.kind === k)) ?? 'drink'
@@ -40,7 +43,16 @@ export function PhotoSlots({
     setError(null)
     setBusy(true)
     try {
-      const prepared = await preparePhoto(file)
+      // 설정의 사진 화질: 아직 불러오지 않았으면 기다립니다 (원본을 골랐는데 줄여 버리면 되돌릴 수 없음)
+      let settings: Settings
+      try {
+        settings = await qc.ensureQueryData({ queryKey: settingsKey, queryFn: fetchSettings })
+      } catch {
+        throw new PhotoError(
+          '사진 화질 설정을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 골라 주세요.',
+        )
+      }
+      const prepared = await preparePhoto(file, settings.photoQuality)
       // 줄이는 동안 창을 닫았으면 미리보기 주소를 만들지 않습니다 (주소 누수 방지)
       if (!mounted.current) return
       const kind = nextKind

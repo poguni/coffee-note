@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { DEFAULT_PHOTO_QUALITY, isPhotoQuality, type PhotoQuality } from '../../lib/photo'
 import { supabase } from '../../lib/supabase'
 import { DEFAULT_THEME, isTheme, type Theme } from '../../theme/themes'
 
@@ -11,15 +12,23 @@ export interface Settings {
   theme: Theme
   beginnerMode: boolean
   defaultCountry: Country
+  /** 사진을 저장할 때의 화질 (기본·중간·원본) */
+  photoQuality: PhotoQuality
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: DEFAULT_THEME,
   beginnerMode: true,
   defaultCountry: 'KR',
+  photoQuality: DEFAULT_PHOTO_QUALITY,
 }
 
-type SettingsRow = { theme: string; beginner_mode: boolean; default_country: string }
+type SettingsRow = {
+  theme: string
+  beginner_mode: boolean
+  default_country: string
+  photo_quality?: string
+}
 
 /** DB 행 → 앱 설정. 모르는 값은 기본값으로 바꿉니다. */
 export function toSettings(row: SettingsRow | null): Settings {
@@ -30,13 +39,14 @@ export function toSettings(row: SettingsRow | null): Settings {
     defaultCountry: (COUNTRIES as readonly string[]).includes(row.default_country)
       ? (row.default_country as Country)
       : 'KR',
+    photoQuality: isPhotoQuality(row.photo_quality) ? row.photo_quality : DEFAULT_PHOTO_QUALITY,
   }
 }
 
-const COLUMNS = 'theme, beginner_mode, default_country'
+const COLUMNS = 'theme, beginner_mode, default_country, photo_quality'
 export const settingsKey = ['settings'] as const
 
-async function fetchSettings(): Promise<Settings> {
+export async function fetchSettings(): Promise<Settings> {
   const { data, error } = await supabase.from('cn_settings').select(COLUMNS).maybeSingle()
   if (error) throw error
   return toSettings(data)
@@ -64,7 +74,12 @@ export function useSettings() {
   return useQuery({ queryKey: settingsKey, queryFn: fetchSettings })
 }
 
-type SettingsPatch = Partial<{ theme: Theme; beginner_mode: boolean; default_country: Country }>
+type SettingsPatch = Partial<{
+  theme: Theme
+  beginner_mode: boolean
+  default_country: Country
+  photo_quality: PhotoQuality
+}>
 
 /** 설정 저장. 첫 로그인 때 행을 만들지 못했어도 저장이 사라지지 않도록 upsert로 씁니다. */
 export async function saveSettings(userId: string, patch: SettingsPatch): Promise<void> {
@@ -74,7 +89,7 @@ export async function saveSettings(userId: string, patch: SettingsPatch): Promis
   if (error) throw error
 }
 
-/** 입문 모드·기본 국가 저장. 화면에는 바로 반영하고, 실패하면 되돌립니다. */
+/** 입문 모드·기본 국가·사진 화질 저장. 화면에는 바로 반영하고, 실패하면 되돌립니다. */
 export function useSaveSettings(userId: string | undefined) {
   const qc = useQueryClient()
   return useMutation({
@@ -90,6 +105,7 @@ export function useSaveSettings(userId: string | undefined) {
           ...before,
           ...(patch.beginner_mode !== undefined && { beginnerMode: patch.beginner_mode }),
           ...(patch.default_country !== undefined && { defaultCountry: patch.default_country }),
+          ...(patch.photo_quality !== undefined && { photoQuality: patch.photo_quality }),
         })
       }
       return { before }

@@ -140,6 +140,21 @@ test.describe('M0 로그인 후 틀', () => {
     expect(server.settings?.theme).toBe('kissaten')
   })
 
+  test('사진 화질은 기본으로 시작하고, 고르면 계정에 저장한다', async ({ page }) => {
+    const server = await loginAsFake(page)
+    await page.goto('/settings')
+    const group = page.getByRole('group', { name: '사진 화질' })
+    await expect(group.getByRole('radio', { name: /기본/ })).toBeChecked()
+    await group.getByRole('radio', { name: /원본/ }).click()
+    await expect(group.getByRole('radio', { name: /원본/ })).toBeChecked()
+    await expect.poll(() => server.settings?.photo_quality).toBe('original')
+    await group.getByRole('radio', { name: /중간/ }).click()
+    await expect.poll(() => server.settings?.photo_quality).toBe('medium')
+    // 다시 열어도 저장된 화질
+    await page.reload()
+    await expect(page.getByRole('radio', { name: /중간/ })).toBeChecked()
+  })
+
   test('로그아웃은 이 기기에서만 하고 로그인 화면으로 간다', async ({ page }) => {
     const server = await loginAsFake(page)
     await page.goto('/settings')

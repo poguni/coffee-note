@@ -1,15 +1,31 @@
 /**
  * 사진 줄이기 (PRD P-04, 구현 계획 4.7). 여행 수첩(lib/photo.ts)에서 검증한 방식을 옮겼습니다.
- * - 보기용: 긴 변 1600px, 장당 500KB 이하 목표 / 썸네일: 긴 변 800px
+ * - 보기용은 설정의 사진 화질을 따릅니다: 기본 1600px·500KB / 중간 2000px·1MB / 원본 그대로
+ * - 썸네일: 긴 변 800px (화질 설정과 상관없이)
  * - WebP를 만들 수 없는 브라우저(아이폰 Safari 등)는 같은 크기의 JPEG
  * - 캔버스로 다시 그리면 파일의 EXIF는 사라지므로, 원본에서 먼저 읽어 함께 돌려줍니다 (cn_photos.exif 등에 저장)
  */
 import { readExif, type PhotoExif } from './exif'
 
-export const FULL_SIZE = 1600
 export const THUMB_SIZE = 800
-const FULL_BYTES = 500 * 1024
 const THUMB_BYTES = 200 * 1024
+/** 사진 버킷(cn-photos)의 장당 한도와 같습니다 */
+export const MAX_UPLOAD_BYTES = 50 * 1024 * 1024
+
+export const PHOTO_QUALITIES = ['standard', 'medium', 'original'] as const
+export type PhotoQuality = (typeof PHOTO_QUALITIES)[number]
+export const DEFAULT_PHOTO_QUALITY: PhotoQuality = 'standard'
+
+/** 화질별 긴 변 최대 길이(null이면 줄이지 않음)와 목표 용량 */
+export const PHOTO_QUALITY_SPECS: Record<PhotoQuality, { max: number | null; bytes: number }> = {
+  standard: { max: 1600, bytes: 500 * 1024 },
+  medium: { max: 2000, bytes: 1024 * 1024 },
+  original: { max: null, bytes: MAX_UPLOAD_BYTES },
+}
+
+export function isPhotoQuality(value: unknown): value is PhotoQuality {
+  return (PHOTO_QUALITIES as readonly unknown[]).includes(value)
+}
 
 /** 사용자에게 그대로 보여 줄 수 있는 사진 오류 */
 export class PhotoError extends Error {}
@@ -93,7 +109,23 @@ async function encode(canvas: HTMLCanvasElement, type: string, target: number): 
   return last
 }
 
-export async function preparePhoto(file: File): Promise<PreparedPhoto> {
+/** 아이폰 Safari 캔버스의 최대 면적(약 16.7MP). 원본도 이 안으로만 다시 그립니다 */
+const MAX_CANVAS_AREA = 16_777_216
+
+/** 줄이지 않는 원본을 다시 그릴 때의 긴 변: 캔버스 면적 한도를 넘으면 그 안으로 줄입니다 */
+export function canvasMax(width: number, height: number) {
+  const scale = Math.min(1, Math.sqrt(MAX_CANVAS_AREA / (width * height)))
+  return Math.floor(Math.max(width, height) * scale)
+}
+
+const TOO_LARGE =
+  '사진이 너무 커서 올릴 수 없어요(장당 50MB까지). 설정에서 사진 화질을 낮춰 주세요.'
+
+export async function preparePhoto(
+  file: File,
+  quality: PhotoQuality = DEFAULT_PHOTO_QUALITY,
+): Promise<PreparedPhoto> {
+  const spec = PHOTO_QUALITY_SPECS[quality]
   const exif = await readExif(file)
   let image: ImageBitmap
   try {
@@ -104,15 +136,29 @@ export async function preparePhoto(file: File): Promise<PreparedPhoto> {
     )
   }
   try {
-    const fullCanvas = draw(image, FULL_SIZE)
     const thumbCanvas = draw(image, THUMB_SIZE)
+
+    // 원본: JPEG·WebP 파일은 다시 저장하지 않고 그대로 올립니다 (파일 안 EXIF도 남음). 썸네일은 같은 형식으로
+    const asIs =
+      quality === 'original' && (file.type === 'image/jpeg' || file.type === 'image/webp')
+    if (asIs) {
+      if (file.size > MAX_UPLOAD_BYTES) throw new PhotoError(TOO_LARGE)
+      const ext: PreparedPhoto['ext'] = file.type === 'image/webp' ? 'webp' : 'jpg'
+      const thumb = await encode(thumbCanvas, file.type, THUMB_BYTES)
+      // Safari처럼 캔버스로 WebP를 못 만들면 PNG가 나오므로, 그때는 아래에서 JPEG로 다시 저장합니다
+      if (thumb.type === file.type)
+        return { full: file, thumb, ext, width: image.width, height: image.height, exif }
+    }
+
+    const fullCanvas = draw(image, spec.max ?? canvasMax(image.width, image.height))
     // WebP를 지원하지 않는 브라우저는 요청한 형식 대신 PNG를 돌려주므로 확인 후 JPEG로 만듭니다
-    let full = await encode(fullCanvas, 'image/webp', FULL_BYTES)
+    let full = await encode(fullCanvas, 'image/webp', spec.bytes)
     let ext: PreparedPhoto['ext'] = 'webp'
     if (full.type !== 'image/webp') {
-      full = await encode(fullCanvas, 'image/jpeg', FULL_BYTES)
+      full = await encode(fullCanvas, 'image/jpeg', spec.bytes)
       ext = 'jpg'
     }
+    if (full.size > MAX_UPLOAD_BYTES) throw new PhotoError(TOO_LARGE)
     const thumb = await encode(
       thumbCanvas,
       ext === 'webp' ? 'image/webp' : 'image/jpeg',

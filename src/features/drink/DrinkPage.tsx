@@ -86,7 +86,12 @@ export function DrinkPage() {
             {record.photos.map((p, i) => (
               <li key={p.id} className={styles.photo} data-cover={i === 0 || undefined}>
                 {urls.data?.[p.storage_path] ? (
-                  <img src={urls.data[p.storage_path]} alt={`${PHOTO_KIND_LABEL[p.kind]} 사진`} />
+                  <img
+                    src={urls.data[p.storage_path]}
+                    alt={`${PHOTO_KIND_LABEL[p.kind]} 사진`}
+                    loading="lazy"
+                    decoding="async"
+                  />
                 ) : (
                   <span className={styles.photoLoading}>{PHOTO_KIND_LABEL[p.kind]}</span>
                 )}

@@ -100,6 +100,64 @@
   outline-offset: 2px;
 }
 
+/* 사진 화질: 설명이 붙은 세로 선택지 */
+.qualityList {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.qualityItem {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: var(--cn-touch);
+  padding: 10px 14px;
+  border: var(--cn-border) solid var(--cn-line);
+  border-radius: var(--cn-radius-sm);
+  cursor: pointer;
+}
+.qualityItem:has(input:checked) {
+  border-color: var(--cn-accent);
+  box-shadow: inset 0 0 0 1px var(--cn-accent);
+}
+.qualityItem input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--cn-accent);
+}
+.qualityItem > span {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.qualityTag {
+  margin-left: 8px;
+  font-size: var(--cn-text-xs);
+  font-weight: 700;
+  border: 1px solid currentColor;
+  border-radius: var(--cn-radius-pill);
+  padding: 0 8px;
+}
+.qualityDetail {
+  font-size: var(--cn-text-sm);
+  color: var(--cn-ink-muted);
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* 테마 카드: 카드 자체에 data-theme이 붙어 그 테마의 토큰으로 그려집니다 */
 .themes {
   width: 100%;

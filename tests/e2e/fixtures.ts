@@ -38,7 +38,12 @@ function fakeSession() {
   }
 }
 
-export type FakeSettings = { theme: string; beginner_mode: boolean; default_country: string }
+export type FakeSettings = {
+  theme: string
+  beginner_mode: boolean
+  default_country: string
+  photo_quality?: string
+}
 
 export interface FakeServer {
   /** cn_settings에 저장(upsert)한 본문들 */

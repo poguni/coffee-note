@@ -1,12 +1,24 @@
 import { useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import ui from '../../components/ui.module.css'
+import { PHOTO_QUALITIES, type PhotoQuality } from '../../lib/photo'
 import { supabase } from '../../lib/supabase'
 import { COUNTRIES, COUNTRY_LABELS, useSaveSettings, useSettings } from './api'
 import styles from './SettingsPage.module.css'
 import { ThemePicker } from './ThemePicker'
 
-/** 설정 (/settings): 디자인 테마, 입문 모드, 기본 국가, 로그아웃 (PRD 8장) */
+/** 사진 화질 선택지 (lib/photo.ts PHOTO_QUALITY_SPECS와 같은 값). 크기는 4000×3000 사진 기준 */
+const QUALITY_OPTIONS: Record<PhotoQuality, { label: string; detail: string }> = {
+  standard: { label: '기본', detail: '긴 변 1600px (1600×1200) · 장당 약 0.5MB 이하' },
+  medium: { label: '중간', detail: '긴 변 2000px (2000×1500) · 장당 약 1MB 이하' },
+  original: {
+    label: '원본',
+    detail:
+      '줄이지 않고 찍은 그대로 (4000×3000, 기기에 따라 더 큼) · 장당 약 3~10MB · 기록 상세 화면에서 이 크기 그대로 내려받고, 사진 파일에 촬영 정보(위치 포함)가 남아요',
+  },
+}
+
+/** 설정 (/settings): 디자인 테마, 입문 모드, 기본 국가, 사진 화질, 로그아웃 (PRD 8장) */
 export function SettingsPage() {
   const { user } = useAuth()
   const { data: settings, isPending, isError } = useSettings()
@@ -89,7 +101,7 @@ export function SettingsPage() {
                 ))}
               </div>
             </fieldset>
-            {save.isError && (
+            {save.isError && save.variables?.photo_quality === undefined && (
               <p className={ui.alert} role="alert">
                 저장하지 못했어요. 잠시 뒤에 다시 시도해 주세요.
               </p>
@@ -97,6 +109,46 @@ export function SettingsPage() {
           </>
         )}
       </section>
+
+      {settings && (
+        <section className={`${ui.panel} ${styles.section}`} aria-labelledby="photo-title">
+          <h2 id="photo-title" className={styles.sectionTitle}>
+            사진 화질
+          </h2>
+          <p className={styles.help} id="photo-help">
+            앞으로 추가하는 커피·매장 사진을 어떤 크기로 저장할지 골라요. 이미 저장한 사진은
+            그대로예요. 화질이 높을수록 여행 수첩과 함께 쓰는 무료 저장 공간을 빨리 써요. 목록과
+            지도에 보이는 작은 사진은 어느 화질이든 같아요.
+          </p>
+          <fieldset className={styles.qualityList} aria-describedby="photo-help">
+            <legend className={styles.srOnly}>사진 화질</legend>
+            {PHOTO_QUALITIES.map((q) => (
+              <label key={q} className={styles.qualityItem}>
+                <input
+                  type="radio"
+                  name="photo-quality"
+                  value={q}
+                  checked={settings.photoQuality === q}
+                  disabled={save.isPending}
+                  onChange={() => save.mutate({ photo_quality: q })}
+                />
+                <span>
+                  <span className={styles.rowTitle}>
+                    {QUALITY_OPTIONS[q].label}
+                    {q === 'standard' && <span className={styles.qualityTag}>추천</span>}
+                  </span>
+                  <span className={styles.qualityDetail}>{QUALITY_OPTIONS[q].detail}</span>
+                </span>
+              </label>
+            ))}
+          </fieldset>
+          {save.isError && save.variables?.photo_quality !== undefined && (
+            <p className={ui.alert} role="alert">
+              저장하지 못했어요. 잠시 뒤에 다시 시도해 주세요.
+            </p>
+          )}
+        </section>
+      )}
 
       <section className={`${ui.panel} ${styles.section}`} aria-labelledby="account-title">
         <h2 id="account-title" className={styles.sectionTitle}>

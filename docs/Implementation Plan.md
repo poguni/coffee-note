@@ -200,7 +200,7 @@ Coffee Note/
 
 1. 카메라 촬영 또는 앨범 선택. 방문 1건에 최대 3장이고, 3장이면 추가 버튼을 감춥니다.
 2. 원본에서 EXIF(촬영 시각, 카메라, 촬영 설정, GPS 등)를 읽어 둡니다(`lib/exif.ts`). 사진 행의 `exif`·`taken_at`·`lat`·`lng`에 저장합니다(2026-12-21 추가).
-3. 캔버스로 다시 그려 **원본 WebP(긴 변 1600px, 500KB 이하 목표)**와 **썸네일(긴 변 800px)**을 만듭니다. WebP를 못 만드는 브라우저에서는 JPEG로 만듭니다. HEIC를 브라우저가 못 읽으면 "JPG로 바꿔 올려 주세요"라고 안내합니다.
+3. 캔버스로 다시 그려 **보기용 WebP**와 **썸네일(긴 변 800px)**을 만듭니다. 보기용 크기는 설정의 사진 화질(`cn_settings.photo_quality`, 2026-12-21 추가)을 따릅니다: 기본 긴 변 1600px·500KB 이하 / 중간 2000px·1MB 이하 / 원본은 줄이지 않음(JPEG·WebP는 다시 저장하지 않고 파일 그대로 올림, 장당 50MB까지). WebP를 못 만드는 브라우저에서는 JPEG로 만듭니다. HEIC를 브라우저가 못 읽으면 "JPG로 바꿔 올려 주세요"라고 안내합니다.
 4. 경로: `cn-photos/{user_id}/{visit_id}/{uuid}.webp`와 `…_thumb800.webp`
 5. 사진마다 분류(매장/음료/원두)를 고르고, 음료 사진은 그 잔과 연결합니다. 대표 사진은 1장이며, 첫 사진이 기본값입니다.
 6. 표시할 때는 서명 URL을 한꺼번에 받습니다(유효 1시간). 목록과 지도에는 썸네일, 상세에는 원본을 씁니다.
@@ -260,7 +260,7 @@ Coffee Note/
 
 ### 5.3 Storage
 
-- 비공개 버킷 `cn-photos`. 파일 크기 제한 5MB, 허용 형식은 `image/webp`, `image/jpeg`입니다.
+- 비공개 버킷 `cn-photos`. 파일 크기 제한 50MB(원본 화질 때문에 5MB에서 올림, 2026-12-21), 허용 형식은 `image/webp`, `image/jpeg`입니다.
 - `storage.objects` 정책: `bucket_id = 'cn-photos' and (storage.foldername(name))[1] = (select auth.uid())::text` (읽기·올리기·지우기)
 
 ### 5.4 보안 확인
