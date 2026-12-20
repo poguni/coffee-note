@@ -243,7 +243,7 @@ Coffee Note/
 
 | 테이블 | 주요 열 |
 |---|---|
-| `cn_settings` | `user_id pk`, `theme check in (roastery, lab, kissaten) default 'roastery'`, `beginner_mode bool default true`, `default_country default 'KR'`, `last_map_tab`, `help_counts jsonb default '{}'` |
+| `cn_settings` | `user_id pk`, `theme check in (roastery, lab, kissaten) default 'roastery'`, `beginner_mode bool default true`, `default_country default 'KR'`, `last_map_tab`, `help_counts jsonb default '{}'`, `last_drink_seq int default 0`(기록 번호 카운터, 트리거만 바꿈) |
 | `cn_cafes` | `name`, `name_alias`, `country`(ISO 2자), `city`, `district`, `city_en`, `address`, `lat`, `lng`, `provider check in (kakao, google, manual)`, `provider_place_id`, `tags text[]`, `is_wishlist bool`, `memo`, `unique (id, user_id)`, 부분 유일 `(user_id, provider, provider_place_id) where provider_place_id is not null` |
 | `cn_visits` | `(cafe_id, user_id) → cn_cafes on delete restrict`, `visited_at date`, `rating_mood`·`rating_seat`·`rating_service`·`rating_value smallint check 1~10`, `revisit check in (yes, maybe, no)`, `memo`, `is_detailed bool default false`, `unique (id, user_id)` |
 | `cn_beans` | `name`, `roaster`, `origin_country`, `origin_region`, `varieties text[]`, `process`, `roast_level check in (light, medium, dark)`, `roaster_notes text[]`, `is_blend bool` |
@@ -251,9 +251,10 @@ Coffee Note/
 | `cn_photos` | `(visit_id, user_id) → cn_visits on delete cascade`, `drink_id → cn_drinks on delete set null`, `kind check in (cafe, drink, bean)`, `storage_path`, `thumb_path`, `width`, `height`, `is_cover bool`, `sort_order` |
 
 - 트리거
-  - `cn_drinks_assign_seq`: 새 음료에 `max(seq)+1`을 붙입니다.
-  - `cn_photos_limit`: 방문 1건당 사진이 3장을 넘으면 거부합니다.
-  - `cn_photos_one_cover`: 대표 사진을 방문당 1장으로 유지합니다.
+  - `cn_drinks_seq`: 새 음료에 `cn_settings.last_drink_seq + 1`을 붙입니다. 카운터를 따로 두므로 한 잔을 지워도 번호를 다시 쓰지 않고, 설정 행 잠금으로 동시 저장에도 겹치지 않습니다. 고칠 때는 원래 번호를 지킵니다. (security definer, 사용자는 카운터 열에 쓸 권한이 없음)
+  - `cn_photos_limit`: 방문 1건당 사진이 3장을 넘으면 거부합니다(새로 올릴 때와 다른 방문으로 옮길 때 모두).
+  - 대표 사진 1장은 트리거 대신 부분 유일 인덱스 `cn_photos_one_cover`로 지킵니다.
+- 권한: `authenticated`에는 select·insert·update·delete만 줍니다(TRUNCATE 등은 회수). `cn_settings`의 insert·update는 열 단위로 줍니다.
 - 인덱스: 각 테이블 `(user_id)`, `cn_visits (cafe_id)`, `cn_visits (user_id, visited_at desc)`, `cn_drinks (visit_id)`, `cn_drinks (bean_id)`, `cn_photos (visit_id)`
 
 ### 5.3 Storage
