@@ -488,8 +488,8 @@ git branch -M main
 | M0 전 | `git init`, 원격 연결 (9장) | |
 | M0 | 테스트용 두 번째 계정 이메일 정하기 | RLS 확인용 |
 | M0 | `.env.local` 확인 | Supabase URL과 publishable 키는 MCP로 받아 채워 드림 |
-| M1 전 | **카카오 개발자 앱 만들기**: JavaScript 키(웹 도메인에 `http://localhost:5173` 등록), REST API 키, 카카오맵 사용 설정 | 같은 계정에 이미 활성화한 앱이 있으면 무료 쿼터 때문에 그 앱을 같이 씀(PRD 7.5). 발급 순서는 안내서로 드림 |
-| M1 전 | Supabase 대시보드 > Edge Functions > Secrets에 `CN_KAKAO_REST_KEY` 넣기 | 키를 대화창에 붙여 넣지 않아도 됨 |
+| M1 전 | **카카오: "지금 열린 도서관" 앱을 함께 씀** (무료 쿼터 앱). JavaScript SDK 도메인은 `http://localhost:5173`이 이미 등록됨, 배포 주소는 M5에서 추가. JavaScript 키는 `.env.local`에 넣음 | 2026-12-20 완료 |
+| M1 전 | Supabase 대시보드 > Edge Functions > Secrets에 `CN_KAKAO_REST_KEY` 넣기 (같은 앱의 REST API 키) | 2026-12-20 완료. 확인용 함수로 키가 있고 키워드 장소 검색이 되는 것(HTTP 200)을 확인 |
 | M3 전 | **Google Cloud**: 프로젝트·결제 계정, Maps JavaScript API와 Places API(New) 사용 설정, 브라우저 키(리퍼러 제한), 서버 키(API 제한), 일일 할당량 상한·예산 알림, 테마별 Map ID 3개 | 서버 키는 `CN_GOOGLE_PLACES_KEY` 비밀값으로 넣음 |
 | M3 | 장소 데이터 저장 방식 결정 (3-0) | 약관 확인 결과를 보고 고름 |
 | M5 | Vercel 프로젝트 연결, 배포 주소를 카카오 도메인·구글 리퍼러·Supabase Redirect URL에 추가 | |
