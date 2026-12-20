@@ -9,6 +9,12 @@ export default defineConfig({
     command: 'npm run dev -- --port 5181 --strictPort',
     url: 'http://localhost:5181',
     reuseExistingServer: true,
+    // 테스트는 모든 요청을 가로채므로 실제 키가 필요 없습니다 (.env.local이 없어도 돌아가게)
+    env: {
+      VITE_SUPABASE_URL: 'https://exsxsbqrjuwnvdssohae.supabase.co',
+      VITE_SUPABASE_ANON_KEY: 'e2e-anon-key',
+      VITE_KAKAO_JS_KEY: 'e2e-fake-key',
+    },
   },
   projects: [
     {

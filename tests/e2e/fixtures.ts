@@ -1,4 +1,5 @@
 import { expect, test as base, type Page } from '@playwright/test'
+import { emptyDb, installFakeBackend, type FakeDb } from './fakeDb'
 
 /**
  * 화면 테스트용 가짜 로그인과 가짜 서버 응답.
@@ -46,11 +47,15 @@ export interface FakeServer {
   settings: FakeSettings | null
   /** 보낸 로그아웃 요청 주소들 */
   logouts: string[]
+  /** 기록·매장·사진의 메모리 DB */
+  db: FakeDb
 }
 
 export interface FakeOptions {
   /** 설정을 읽는 응답을 늦춥니다 (ms). 불러오는 동안의 경합을 재현할 때 씁니다 */
   settingsDelay?: number
+  /** 미리 채워 둔 메모리 DB */
+  db?: FakeDb
 }
 
 /** 페이지를 열기 전에 테마(기기 저장값)를 정합니다 */
@@ -63,7 +68,14 @@ export async function loginAsFake(
   settings: FakeSettings | null = { theme: 'roastery', beginner_mode: true, default_country: 'KR' },
   options: FakeOptions = {},
 ): Promise<FakeServer> {
-  const server: FakeServer = { writes: [], settings: settings && { ...settings }, logouts: [] }
+  const server: FakeServer = {
+    writes: [],
+    settings: settings && { ...settings },
+    logouts: [],
+    db: options.db ?? emptyDb(),
+  }
+  // 기록 표·사진·장소 검색·지도 SDK (cn_settings는 아래에서 따로 다룸: 나중에 등록한 경로가 먼저 처리됨)
+  await installFakeBackend(page, server.db)
   await page.addInitScript(([key, session]) => localStorage.setItem(key, JSON.stringify(session)), [
     `sb-${PROJECT_REF}-auth-token`,
     fakeSession(),

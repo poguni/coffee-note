@@ -1,0 +1,343 @@
+import type { Page, Route } from '@playwright/test'
+
+/**
+ * 화면 테스트용 메모리 DB (Supabase REST·Storage·Edge Function·카카오 SDK 대역).
+ * 앱이 보내는 요청을 가로채 이 안의 배열에 읽고 씁니다. 실제 서버로는 아무 요청도 나가지 않습니다.
+ * PostgREST의 필터(eq, in), 정렬, 한 행 응답(Accept: vnd.pgrst.object), 개수(HEAD + count)를 앱이 쓰는 만큼만 흉내 냅니다.
+ */
+type Row = Record<string, unknown>
+
+export interface FakeDb {
+  cn_cafes: Row[]
+  cn_visits: Row[]
+  cn_drinks: Row[]
+  cn_photos: Row[]
+  /** 올린 파일 경로와 형식 */
+  uploads: { path: string; contentType: string }[]
+  /** 지운 파일 경로 */
+  removed: string[]
+  placeCalls: Record<string, unknown>[]
+  /**
+   * 이 표·요청에서 500 오류를 냅니다 (실패 되돌리기 시험용).
+   * nth가 있으면 그 번째 요청 한 번만 실패하고, 없으면 매번 실패합니다.
+   */
+  failOn: { table: string; method: string; nth?: number } | null
+  /** failOn에 맞은 요청 수 */
+  failSeen: number
+  seq: number
+}
+
+export function emptyDb(): FakeDb {
+  return {
+    cn_cafes: [],
+    cn_visits: [],
+    cn_drinks: [],
+    cn_photos: [],
+    uploads: [],
+    removed: [],
+    placeCalls: [],
+    failOn: null,
+    failSeen: 0,
+    seq: 0,
+  }
+}
+
+let counter = 0
+const uuid = () => `00000000-0000-4000-8000-${String(++counter).padStart(12, '0')}`
+const now = () => new Date(Date.now() + counter).toISOString()
+
+/** 기본값을 채워 한 행을 넣습니다 (시드 데이터용으로도 씀) */
+export function insertRow(db: FakeDb, table: keyof FakeDb, values: Row): Row {
+  const base: Row = { id: uuid(), created_at: now(), updated_at: now() }
+  if (table === 'cn_cafes')
+    Object.assign(base, { tags: [], is_wishlist: false, name_alias: null, memo: null })
+  if (table === 'cn_visits')
+    Object.assign(base, { is_detailed: false, visited_at: '2026-12-20', memo: null })
+  if (table === 'cn_drinks')
+    Object.assign(base, {
+      seq: ++db.seq,
+      drink_type: 'black',
+      brew_method: null,
+      temperature: null,
+      note: null,
+      flavor_tags: [],
+      intensity: {},
+      bean_id: null,
+    })
+  if (table === 'cn_photos') Object.assign(base, { drink_id: null, is_cover: false, sort_order: 0 })
+  const row = { ...base, ...values }
+  if (table === 'cn_drinks') row.seq = base.seq // 트리거처럼 순번은 서버가 정함
+  ;(db[table] as Row[]).push(row)
+  return row
+}
+
+const RESERVED = new Set(['select', 'order', 'limit', 'offset', 'on_conflict', 'columns'])
+
+function matches(row: Row, params: URLSearchParams): boolean {
+  for (const [col, expr] of params) {
+    if (RESERVED.has(col)) continue
+    const [op, ...rest] = expr.split('.')
+    const value = rest.join('.')
+    if (op === 'eq' && String(row[col]) !== value) return false
+    if (op === 'in') {
+      const list = value
+        .replace(/^\(|\)$/g, '')
+        .split(',')
+        .map((v) => v.replace(/^"|"$/g, ''))
+      if (!list.includes(String(row[col]))) return false
+    }
+  }
+  return true
+}
+
+function visitWithRelations(db: FakeDb, v: Row): Row {
+  return {
+    ...v,
+    cafe: db.cn_cafes.find((c) => c.id === v.cafe_id) ?? null,
+    photos: db.cn_photos.filter((p) => p.visit_id === v.id),
+    drinks: db.cn_drinks.filter((d) => d.visit_id === v.id),
+  }
+}
+
+async function handleRest(route: Route, db: FakeDb) {
+  const req = route.request()
+  const url = new URL(req.url())
+  const table = url.pathname.split('/').pop() as keyof FakeDb
+  const method = req.method()
+  const params = url.searchParams
+  const wantsObject = (req.headers()['accept'] ?? '').includes('vnd.pgrst.object')
+  const returning = (req.headers()['prefer'] ?? '').includes('return=representation')
+  const rows = db[table] as Row[] | undefined
+  if (!Array.isArray(rows))
+    return route.fulfill({ status: 404, json: { message: `no table ${table}` } })
+  if (db.failOn && db.failOn.table === table && db.failOn.method === method) {
+    db.failSeen += 1
+    if (db.failOn.nth === undefined || db.failOn.nth === db.failSeen)
+      return route.fulfill({ status: 500, json: { message: 'fake failure' } })
+  }
+  // 실제 DB 제약 흉내: 방문당 사진 3장(트리거), 방문당 대표 사진 1장(부분 유일 인덱스)
+  const photoRule = (visitId: unknown, id: unknown, cover: unknown) => {
+    const others = db.cn_photos.filter((p) => p.visit_id === visitId && p.id !== id)
+    if (id === undefined && others.length >= 3)
+      return { code: 'P0001', message: '방문 한 번에 사진은 3장까지 올릴 수 있어요' }
+    if (cover === true && others.some((p) => p.is_cover))
+      return {
+        code: '23505',
+        message: 'duplicate key value violates unique constraint "cn_photos_one_cover"',
+      }
+    return null
+  }
+
+  const reply = (data: Row[], status = 200) => {
+    if (wantsObject) {
+      if (data.length === 0 && method === 'GET')
+        return route.fulfill({ status: 406, json: { code: 'PGRST116' } })
+      return route.fulfill({ status, json: data[0] ?? null })
+    }
+    return route.fulfill({ status, json: data })
+  }
+
+  if (method === 'HEAD') {
+    const n = rows.filter((r) => matches(r, params)).length
+    return route.fulfill({ status: 200, headers: { 'content-range': `*/${n}` }, body: '' })
+  }
+  if (method === 'GET') {
+    let found = rows.filter((r) => matches(r, params))
+    if (table === 'cn_visits') {
+      found = found
+        .map((v) => visitWithRelations(db, v))
+        .sort(
+          (a, b) =>
+            String(b.visited_at).localeCompare(String(a.visited_at)) ||
+            String(b.created_at).localeCompare(String(a.created_at)),
+        )
+    }
+    if (table === 'cn_drinks' && (params.get('select') ?? '').includes('visit:')) {
+      found = found.map((d) => ({
+        ...d,
+        visit: visitWithRelations(
+          db,
+          db.cn_visits.find((v) => v.id === d.visit_id)!,
+        ),
+      }))
+    }
+    if (table === 'cn_cafes') found = [...found].reverse()
+    const limit = Number(params.get('limit') ?? 0)
+    if (limit) found = found.slice(0, limit)
+    if (wantsObject && found.length === 0) return route.fulfill({ status: 200, json: null })
+    return reply(found)
+  }
+  if (method === 'POST') {
+    const body = req.postDataJSON()
+    if (table === 'cn_photos') {
+      for (const v of Array.isArray(body) ? body : [body]) {
+        const broken = photoRule(v.visit_id, undefined, v.is_cover)
+        if (broken) return route.fulfill({ status: 400, json: broken })
+      }
+    }
+    const inserted = (Array.isArray(body) ? body : [body]).map((v: Row) => insertRow(db, table, v))
+    return returning ? reply(inserted, 201) : route.fulfill({ status: 201, body: '' })
+  }
+  if (method === 'PATCH') {
+    const body = req.postDataJSON() as Row
+    const changed = rows.filter((r) => matches(r, params))
+    if (table === 'cn_photos') {
+      for (const r of changed) {
+        const broken = photoRule(body.visit_id ?? r.visit_id, r.id, body.is_cover)
+        if (broken) return route.fulfill({ status: 400, json: broken })
+      }
+    }
+    for (const r of changed) Object.assign(r, body, { updated_at: now() })
+    return returning ? reply(changed) : route.fulfill({ status: 204, body: '' })
+  }
+  if (method === 'DELETE') {
+    const gone = rows.filter((r) => matches(r, params))
+    ;(db[table] as Row[]) = rows.filter((r) => !gone.includes(r))
+    if (table === 'cn_visits') {
+      const ids = new Set(gone.map((v) => v.id))
+      db.cn_drinks = db.cn_drinks.filter((d) => !ids.has(d.visit_id))
+      db.cn_photos = db.cn_photos.filter((p) => !ids.has(p.visit_id))
+    }
+    return route.fulfill({ status: 204, body: '' })
+  }
+  return route.fulfill({ status: 405, body: '' })
+}
+
+/** 1×1 PNG (서명된 사진 주소로 돌려주는 그림) */
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mN8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==',
+  'base64',
+)
+
+async function handleStorage(route: Route, db: FakeDb) {
+  const req = route.request()
+  const url = new URL(req.url())
+  const path = decodeURIComponent(url.pathname.replace(/^.*\/storage\/v1\/object\//, ''))
+  if (req.method() === 'GET')
+    return route.fulfill({ status: 200, contentType: 'image/png', body: PNG })
+  if (req.method() === 'POST' && path.startsWith('sign/cn-photos')) {
+    const { paths } = req.postDataJSON() as { paths: string[] }
+    return route.fulfill({
+      json: paths.map((p) => ({
+        path: p,
+        signedURL: `/object/sign/cn-photos/${p}?token=fake`,
+        error: null,
+      })),
+    })
+  }
+  if (req.method() === 'DELETE') {
+    const { prefixes } = req.postDataJSON() as { prefixes: string[] }
+    db.removed.push(...prefixes)
+    return route.fulfill({ json: [] })
+  }
+  if (req.method() === 'POST' || req.method() === 'PUT') {
+    const filePath = path.replace(/^cn-photos\//, '')
+    db.uploads.push({ path: filePath, contentType: req.headers()['content-type'] ?? '' })
+    return route.fulfill({ json: { Key: path, Id: uuid() } })
+  }
+  return route.fulfill({ status: 405, body: '' })
+}
+
+/** 장소 검색 결과 (카카오 응답을 Edge Function이 바꾼 모양) */
+export const FAKE_PLACES = [
+  {
+    provider: 'kakao',
+    placeId: '1001',
+    name: '모노 로스터스',
+    address: '서울 성동구 성수동2가 315-63',
+    roadAddress: '서울 성동구 연무장길 1',
+    lat: 37.5446,
+    lng: 127.0559,
+    category: '음식점 > 카페',
+    isCafe: true,
+    url: 'https://place.map.kakao.com/1001',
+  },
+  {
+    provider: 'kakao',
+    placeId: '1002',
+    name: '영도 브루바',
+    address: '부산 영도구 봉래동2가 1',
+    roadAddress: null,
+    lat: 35.09,
+    lng: 129.04,
+    category: '음식점 > 카페',
+    isCafe: true,
+    url: 'https://place.map.kakao.com/1002',
+  },
+]
+
+/** 카카오맵 SDK 대역: 지도 가운데를 옮기면 idle 이벤트를 부릅니다 (window.__fakeMap) */
+const KAKAO_STUB = `
+window.kakao = { maps: {
+  load: function (cb) { cb() },
+  LatLng: function (lat, lng) { this.getLat = function () { return lat }; this.getLng = function () { return lng } },
+  Map: function (el, o) {
+    var self = this; self._idle = []; self.c = o.center; el.setAttribute('data-fake-map', '1'); window.__fakeMap = self
+    self.getCenter = function () { return self.c }
+    self.setCenter = function (c) { self.c = c; self._idle.forEach(function (f) { f() }) }
+    self.relayout = function () {}
+  },
+  event: { addListener: function (t, type, fn) { if (type === 'idle') { t._idle.push(fn); fn() } } }
+} }`
+
+export async function installFakeBackend(page: Page, db: FakeDb) {
+  await page.route('**/rest/v1/cn_*', (route) => handleRest(route, db))
+  await page.route('**/storage/v1/object/**', (route) => handleStorage(route, db))
+  await page.route('**/functions/v1/cn-place-search', async (route) => {
+    const body = route.request().postDataJSON() as Record<string, unknown>
+    db.placeCalls.push(body)
+    if (body.action === 'reverse')
+      return route.fulfill({
+        json: { address: { address: '서울 중구 태평로1가 31', roadAddress: null } },
+      })
+    const q = String(body.query ?? '')
+    return route.fulfill({
+      json: { results: FAKE_PLACES.filter((p) => p.name.includes(q) || p.address.includes(q)) },
+    })
+  })
+  await page.route('**/dapi.kakao.com/v2/maps/sdk.js*', (route) =>
+    route.fulfill({ contentType: 'application/javascript', body: KAKAO_STUB }),
+  )
+}
+
+/** 시드: 기록 한 건(매장·방문·한 잔)을 넣고 한 잔의 id를 돌려줍니다 */
+export function seedRecord(
+  db: FakeDb,
+  opts: {
+    cafe?: Row
+    visit?: Row
+    drink?: Row
+    photos?: Row[]
+  } = {},
+): { drinkId: string; visitId: string; cafeId: string } {
+  const cafe = insertRow(db, 'cn_cafes', {
+    name: '모노 로스터스',
+    country: 'KR',
+    city: '서울',
+    district: '성수',
+    city_en: 'SEOUL',
+    address: '서울 성동구 성수동2가 315-63',
+    provider: 'kakao',
+    provider_place_id: '1001',
+    lat: 37.5446,
+    lng: 127.0559,
+    ...opts.cafe,
+  })
+  const visit = insertRow(db, 'cn_visits', {
+    cafe_id: cafe.id,
+    visited_at: '2026-12-14',
+    ...opts.visit,
+  })
+  const drink = insertRow(db, 'cn_drinks', {
+    visit_id: visit.id,
+    name: '에티오피아 구지',
+    drink_type: 'black',
+    brew_method: 'pour_over',
+    temperature: 'hot',
+    overall: 9,
+    note: '식을수록 레몬 사탕 같은 단맛!',
+    ...opts.drink,
+  })
+  for (const p of opts.photos ?? []) insertRow(db, 'cn_photos', { visit_id: visit.id, ...p })
+  return { drinkId: String(drink.id), visitId: String(visit.id), cafeId: String(cafe.id) }
+}
