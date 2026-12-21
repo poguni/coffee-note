@@ -1,11 +1,18 @@
+import { useState } from 'react'
 import { Link, Outlet } from 'react-router'
 import { RecordCard } from '../../components/RecordCard/RecordCard'
 import { HeroIllustration } from '../../components/Illustration/HeroIllustration'
 import { Icon } from '../../components/icons/Icon'
 import ui from '../../components/ui.module.css'
+import { ScoreBadge } from '../../components/ScoreBadge/ScoreBadge'
+import { servedLabel } from '../../content/drinks'
+import { longDate } from '../../lib/dates'
+import { useMediaQuery } from '../../lib/useMediaQuery'
 import { useTheme } from '../../theme/ThemeContext'
 import type { Theme } from '../../theme/themes'
+import { DrinkDetailSections } from '../drink/DrinkDetailSections'
 import { useRecentRecords } from '../record/api'
+import type { DrinkRecord } from '../record/types'
 import styles from './HomePage.module.css'
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
@@ -94,6 +101,9 @@ const RECENT_TITLE: Record<Theme, string> = {
 function RecentRecords() {
   const { theme } = useTheme()
   const { data, isPending, isError } = useRecentRecords()
+  // 데스크톱에서는 카드를 누르면 아래 한 잔 상세 패널이 바뀝니다 (PRD L-06, DESIGN.md 5.3)
+  const desktop = useMediaQuery('(min-width: 1024px)')
+  const [selectedId, setSelectedId] = useState<string | null>(null)
   if (isPending) return <p role="status">기록을 불러오는 중…</p>
   if (isError)
     return (
@@ -102,19 +112,31 @@ function RecentRecords() {
       </p>
     )
   if (data.length === 0) return <EmptyState />
+  const selected = data.find((r) => r.id === selectedId) ?? data[0]
   return (
-    <section className={styles.recent} aria-labelledby="recent-title">
-      <h2 id="recent-title" className={styles.recentTitle}>
-        {RECENT_TITLE[theme]}
-      </h2>
-      <ul className={styles.cards}>
-        {data.map((r) => (
-          <li key={r.id}>
-            <RecordCard record={r} />
-          </li>
-        ))}
-      </ul>
-    </section>
+    <>
+      <section className={styles.recent} aria-labelledby="recent-title">
+        <h2 id="recent-title" className={styles.recentTitle}>
+          {RECENT_TITLE[theme]}
+        </h2>
+        <ul className={styles.cards}>
+          {data.map((r) => (
+            <li key={r.id}>
+              {desktop ? (
+                <RecordCard
+                  record={r}
+                  selected={r.id === selected.id}
+                  onSelect={() => setSelectedId(r.id)}
+                />
+              ) : (
+                <RecordCard record={r} />
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+      {desktop && <DetailPanel record={selected} />}
+    </>
   )
 }
 
@@ -126,6 +148,49 @@ export function HomePage() {
       <RecentRecords />
       <Outlet />
     </>
+  )
+}
+
+/** 데스크톱 홈 아래쪽 한 잔 상세 패널 (L-06). 고친 기록을 바로 보도록 카드 목록과 같은 데이터를 씁니다 */
+function DetailPanel({ record }: { record: DrinkRecord }) {
+  const served = servedLabel(record.drinkType, record.brewMethod)
+  return (
+    <section className={`${ui.panel} ${styles.panel}`} aria-labelledby="panel-title">
+      {/* 카드를 바꿀 때 패널 전체가 아니라 짧은 요약만 읽어 줍니다 */}
+      <p className="sr-only" aria-live="polite">
+        {record.cafe.name} · {record.name} 상세
+      </p>
+      <div className={styles.panelHead}>
+        <div>
+          <p className={styles.eyebrow}>
+            {record.cafe.name} · {longDate(record.visitedAt)}
+          </p>
+          <h2 id="panel-title" className={styles.panelTitle}>
+            {record.name}
+            {served && <span className={styles.panelSub}> · {served}</span>}
+          </h2>
+          {record.note && <p className={styles.panelNote}>{record.note}</p>}
+        </div>
+        <ScoreBadge stars={record.stars} country={record.cafe.country} />
+      </div>
+      <DrinkDetailSections record={record} />
+      {!record.isDetailed && (
+        <p className={ui.notice}>
+          아직 자세한 기록을 마치지 않았어요. 자세히 쓰면 강도·향미·원두 정보가 여기에 보여요.
+        </p>
+      )}
+      <div className={styles.actions}>
+        <Link to={`/drinks/${record.id}`} className={ui.btnSecondary}>
+          한 잔 상세 열기
+        </Link>
+        <Link
+          to={`/visits/${record.visitId}/edit?drink=${record.id}`}
+          className={record.isDetailed ? ui.btnSecondary : ui.btnPrimary}
+        >
+          {record.isDetailed ? '자세한 기록 고치기' : '자세히 쓰기'}
+        </Link>
+      </div>
+    </section>
   )
 }
 

@@ -26,6 +26,8 @@ const SAVE_LABEL: Record<Theme, string> = {
   kissaten: '스탬프 찍기 (저장)',
 }
 
+export type SubmitMode = 'save' | 'detail'
+
 type Errors = Partial<Record<'cafe' | 'name' | 'stars' | 'submit', string>>
 
 function choiceLabel(choice: CafeChoice): { name: string; sub: string } {
@@ -78,8 +80,11 @@ export function RecordForm({
 }: {
   /** 있으면 고치기 */
   record?: DrinkRecord
-  /** 저장. 사진 한 장을 올릴 때마다 onPhotoSaved로 알려 주면 그 사진을 '이미 올린 사진'으로 바꿉니다 */
-  onSubmit: (input: RecordInput, onPhotoSaved: PhotoSaved) => Promise<void>
+  /**
+   * 저장. 사진 한 장을 올릴 때마다 onPhotoSaved로 알려 주면 그 사진을 '이미 올린 사진'으로 바꿉니다.
+   * mode가 'detail'이면 저장한 뒤 자세한 기록으로 이어 갑니다 (새 기록에서만).
+   */
+  onSubmit: (input: RecordInput, onPhotoSaved: PhotoSaved, mode: SubmitMode) => Promise<void>
   onClose: () => void
   /** 저장 중에는 대화상자를 닫지 못하게 바깥에 알립니다 */
   onSavingChange?: (saving: boolean) => void
@@ -100,6 +105,8 @@ export function RecordForm({
   const [errors, setErrors] = useState<Errors>({})
   const [saving, setSaving] = useState(false)
   const cafeButton = useRef<HTMLButtonElement>(null)
+  const formRef = useRef<HTMLFormElement>(null)
+  const modeRef = useRef<SubmitMode>('save')
   const urls = useSignedUrls(record?.photos.map((p) => p.thumb_path) ?? [])
 
   // 화면을 떠날 때 미리보기용 주소를 돌려줍니다
@@ -112,8 +119,11 @@ export function RecordForm({
     [],
   )
 
-  async function submit(e: FormEvent) {
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    // "자세히 쓰기" 버튼으로 보냈으면 저장 뒤 자세한 기록으로. Enter(암시적 제출)는 늘 그냥 저장입니다
+    const mode = modeRef.current
+    modeRef.current = 'save'
     const next: Errors = {}
     if (!cafe) next.cafe = '매장을 골라 주세요.'
     if (!name.trim()) next.name = '무엇을 마셨는지 적어 주세요.'
@@ -155,6 +165,7 @@ export function RecordForm({
           photos,
         },
         markSaved,
+        mode,
       )
     } catch (err) {
       console.error(err)
@@ -171,7 +182,7 @@ export function RecordForm({
 
   return (
     <>
-      <form className={styles.form} onSubmit={submit} noValidate aria-busy={saving}>
+      <form ref={formRef} className={styles.form} onSubmit={submit} noValidate aria-busy={saving}>
         <header className={styles.header}>
           <button
             type="button"
@@ -329,6 +340,12 @@ export function RecordForm({
               onChange={(e) => e.target.value && setVisitedAt(e.target.value)}
             />
           </div>
+          {record && record.visitDrinkCount > 1 && (
+            <p className={ui.notice}>
+              이 방문에는 {record.visitDrinkCount}잔이 함께 기록되어 있어요. 매장이나 방문일을
+              바꾸면 {record.visitDrinkCount}잔 모두에 적용돼요.
+            </p>
+          )}
 
           {errors.submit && (
             <p className={ui.alert} role="alert">
@@ -338,6 +355,19 @@ export function RecordForm({
         </div>
 
         <footer className={styles.footer}>
+          {!record && (
+            <button
+              type="button"
+              className={ui.btnSecondary}
+              disabled={saving}
+              onClick={() => {
+                modeRef.current = 'detail'
+                formRef.current?.requestSubmit()
+              }}
+            >
+              자세히 쓰기
+            </button>
+          )}
           <button type="submit" className={`${ui.btnPrimary} ${styles.save}`} disabled={saving}>
             {saving ? '저장하는 중…' : record ? '고친 내용 저장' : SAVE_LABEL[theme]}
           </button>

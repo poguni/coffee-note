@@ -11,6 +11,7 @@ export interface FakeDb {
   cn_cafes: Row[]
   cn_visits: Row[]
   cn_drinks: Row[]
+  cn_beans: Row[]
   cn_photos: Row[]
   /** 올린 파일 경로와 형식 */
   uploads: { path: string; contentType: string }[]
@@ -32,6 +33,7 @@ export function emptyDb(): FakeDb {
     cn_cafes: [],
     cn_visits: [],
     cn_drinks: [],
+    cn_beans: [],
     cn_photos: [],
     uploads: [],
     removed: [],
@@ -52,7 +54,17 @@ export function insertRow(db: FakeDb, table: keyof FakeDb, values: Row): Row {
   if (table === 'cn_cafes')
     Object.assign(base, { tags: [], is_wishlist: false, name_alias: null, memo: null })
   if (table === 'cn_visits')
-    Object.assign(base, { is_detailed: false, visited_at: '2026-12-20', memo: null })
+    Object.assign(base, {
+      is_detailed: false,
+      visited_at: '2026-12-20',
+      memo: null,
+      rating_mood: null,
+      rating_seat: null,
+      rating_service: null,
+      rating_value: null,
+      revisit: null,
+    })
+  if (table === 'cn_beans') Object.assign(base, { varieties: [], roaster_notes: [] })
   if (table === 'cn_drinks')
     Object.assign(base, {
       seq: ++db.seq,
@@ -63,6 +75,12 @@ export function insertRow(db: FakeDb, table: keyof FakeDb, values: Row): Row {
       flavor_tags: [],
       intensity: {},
       bean_id: null,
+      size: null,
+      price: null,
+      currency: null,
+      reorder: null,
+      type_scores: {},
+      qualities: [],
     })
   if (table === 'cn_photos') Object.assign(base, { drink_id: null, is_cover: false, sort_order: 0 })
   const row = { ...base, ...values }
@@ -90,12 +108,17 @@ function matches(row: Row, params: URLSearchParams): boolean {
   return true
 }
 
+/** 잔 행에 원두를 붙입니다 (bean:cn_beans(...) 임베드) */
+function drinkWithBean(db: FakeDb, d: Row): Row {
+  return { ...d, bean: db.cn_beans.find((b) => b.id === d.bean_id) ?? null }
+}
+
 function visitWithRelations(db: FakeDb, v: Row): Row {
   return {
     ...v,
     cafe: db.cn_cafes.find((c) => c.id === v.cafe_id) ?? null,
     photos: db.cn_photos.filter((p) => p.visit_id === v.id),
-    drinks: db.cn_drinks.filter((d) => d.visit_id === v.id),
+    drinks: db.cn_drinks.filter((d) => d.visit_id === v.id).map((d) => drinkWithBean(db, d)),
   }
 }
 
@@ -154,7 +177,7 @@ async function handleRest(route: Route, db: FakeDb) {
     }
     if (table === 'cn_drinks' && (params.get('select') ?? '').includes('visit:')) {
       found = found.map((d) => ({
-        ...d,
+        ...drinkWithBean(db, d),
         visit: visitWithRelations(
           db,
           db.cn_visits.find((v) => v.id === d.visit_id)!,
@@ -193,6 +216,9 @@ async function handleRest(route: Route, db: FakeDb) {
   if (method === 'DELETE') {
     const gone = rows.filter((r) => matches(r, params))
     ;(db[table] as Row[]) = rows.filter((r) => !gone.includes(r))
+    // 잔을 지우면 그 잔의 음료 사진은 연결만 풀립니다 (on delete set null)
+    if (table === 'cn_drinks')
+      for (const p of db.cn_photos) if (gone.some((d) => d.id === p.drink_id)) p.drink_id = null
     if (table === 'cn_visits') {
       const ids = new Set(gone.map((v) => v.id))
       db.cn_drinks = db.cn_drinks.filter((d) => !ids.has(d.visit_id))

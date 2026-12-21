@@ -1,4 +1,5 @@
 import type { PhotoKind } from '../../content/drinks'
+import type { CafeRatingKey } from '../../content/options'
 import type { PlaceResult } from '../../lib/places'
 import type { PreparedPhoto } from '../../lib/photo'
 import type { Stars } from '../../lib/score'
@@ -18,6 +19,8 @@ export interface Cafe {
   provider_place_id: string | null
   lat: number
   lng: number
+  /** 매장 특징 태그 (PRD 5.7) */
+  tags: string[]
 }
 
 export interface Photo {
@@ -28,6 +31,27 @@ export interface Photo {
   thumb_path: string
   is_cover: boolean
   sort_order: number
+}
+
+/** 원두 정보 (PRD 5.2, cn_beans) */
+export interface Bean {
+  id: string
+  name: string | null
+  roaster: string | null
+  origin_country: string | null
+  origin_region: string | null
+  varieties: string[]
+  process: string | null
+  roast_level: 'light' | 'medium' | 'dark' | null
+  roaster_notes: string[]
+  is_blend: boolean | null
+}
+
+/** 매장 평가 (cn_visits, PRD 5.7). 점수는 원두 0.5 단위(0이면 매기지 않음) */
+export interface VisitRating {
+  ratings: Record<CafeRatingKey, Stars>
+  revisit: 'yes' | 'maybe' | 'no' | null
+  memo: string | null
 }
 
 /** 카드·상세에서 쓰는 한 잔 */
@@ -42,9 +66,21 @@ export interface DrinkRecord {
   note: string | null
   flavorTags: string[]
   intensity: Record<string, number>
+  /** 음료 유형별 항목 (우유·크림·시그니처·디카페인) */
+  typeScores: Record<string, number>
+  /** 질 체크 (묶음.선택지) */
+  qualities: string[]
+  reorder: 'yes' | 'maybe' | 'no' | null
+  size: string | null
+  price: number | null
+  currency: string | null
+  bean: Bean | null
   visitId: string
   visitedAt: string
   isDetailed: boolean
+  visit: VisitRating
+  /** 같은 방문에 기록한 잔 수 (방문일·매장을 고치면 모든 잔에 적용됨을 알릴 때) */
+  visitDrinkCount: number
   cafe: Cafe
   /** 방문의 사진 (순서대로) */
   photos: Photo[]
@@ -73,6 +109,8 @@ export interface PhotoDraft {
   existing?: Photo
   prepared?: PreparedPhoto
   previewUrl?: string
+  /** 자세한 기록: 음료 사진이 연결될 잔 (잔의 key) */
+  drinkKey?: string
 }
 
 export interface RecordInput {

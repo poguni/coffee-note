@@ -1,4 +1,5 @@
 import { useEffect, useRef, type KeyboardEvent } from 'react'
+import { NO_DETAIL } from '../record/defaults'
 import { RecordCard } from '../../components/RecordCard/RecordCard'
 import type { DrinkRecord } from '../record/types'
 import { loadThemeFonts } from '../../theme/fonts'
@@ -36,9 +37,11 @@ const SAMPLE: DrinkRecord = {
     provider_place_id: null,
     lat: 37.54,
     lng: 127.05,
+    tags: [],
   },
   photos: [],
   cover: null,
+  ...NO_DETAIL,
 }
 
 /**

@@ -12,6 +12,9 @@ interface RecordCardProps {
   theme?: Theme
   /** 링크 없이 그림만 (설정의 테마 미리보기) */
   preview?: boolean
+  /** 데스크톱 홈: 누르면 아래 상세 패널이 바뀌는 선택 카드 (L-06) */
+  onSelect?: () => void
+  selected?: boolean
 }
 
 /**
@@ -20,7 +23,13 @@ interface RecordCardProps {
  * - lab: 시료 카드 + 미니 레이더 + 기록 번호
  * - kissaten: 밝은 종이 기차표 + 노선 표기 + 점선 절취선 + 점수 도장
  */
-export function RecordCard({ record, theme: forced, preview = false }: RecordCardProps) {
+export function RecordCard({
+  record,
+  theme: forced,
+  preview = false,
+  onSelect,
+  selected = false,
+}: RecordCardProps) {
   const { theme: current } = useTheme()
   const theme = forced ?? current
   const t = cardText(record)
@@ -122,6 +131,13 @@ export function RecordCard({ record, theme: forced, preview = false }: RecordCar
       <span {...props} aria-hidden="true">
         {body}
       </span>
+    )
+  }
+  if (onSelect) {
+    return (
+      <button {...props} type="button" aria-pressed={selected} onClick={onSelect}>
+        {body}
+      </button>
     )
   }
   return (

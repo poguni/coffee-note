@@ -126,3 +126,8 @@ export async function loginAsFake(
 
 export const test = base
 export { expect }
+
+/** 홈의 기록 카드 역할: 데스크톱은 아래 상세 패널을 바꾸는 선택 버튼(L-06), 그 밖에는 상세로 가는 링크 */
+export function cardRole(info: { project: { name: string } }): 'button' | 'link' {
+  return info.project.name === 'desktop' ? 'button' : 'link'
+}

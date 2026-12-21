@@ -43,6 +43,14 @@ export const routes = [
             children: [{ path: 'edit', element: <EditRecordDialog /> }],
           },
           {
+            // 자세한 기록 (구현 계획 2-4): 방문 하나와 그 방문의 여러 잔
+            path: '/visits/:id/edit',
+            lazy: () =>
+              import('../features/visit/VisitEditPage').then((m) => ({
+                Component: m.VisitEditPage,
+              })),
+          },
+          {
             path: '/settings',
             lazy: () =>
               import('../features/settings/SettingsPage').then((m) => ({
@@ -50,7 +58,14 @@ export const routes = [
               })),
           },
           { path: '/map', element: <PlannedPage title="한일 지도" milestone="M3" /> },
-          { path: '/glossary', element: <PlannedPage title="용어 사전" milestone="M2" /> },
+          // 용어 사전 (구현 계획 2-9): 모바일은 /glossary/:id에서 상세만, 데스크톱은 목록 옆에 상세
+          ...['/glossary', '/glossary/:id'].map((path) => ({
+            path,
+            lazy: () =>
+              import('../features/glossary/GlossaryPage').then((m) => ({
+                Component: m.GlossaryPage,
+              })),
+          })),
           { path: '/taste', element: <PlannedPage title="내 취향" milestone="M4" /> },
           { path: '/wishlist', element: <PlannedPage title="가 보고 싶은 카페" milestone="M3" /> },
           { path: '*', element: <NotFoundPage /> },

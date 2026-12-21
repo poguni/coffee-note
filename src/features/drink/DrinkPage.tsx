@@ -12,6 +12,7 @@ import { recordNo } from '../../lib/recordNo'
 import { useTheme } from '../../theme/ThemeContext'
 import { deleteRecord, recordKeys, useDrink, useSignedUrls } from '../record/api'
 import type { DrinkRecord } from '../record/types'
+import { DrinkDetailSections } from './DrinkDetailSections'
 import styles from './DrinkPage.module.css'
 
 /** 머리 문구 (시안 A·B·C 한 잔 상세) */
@@ -126,6 +127,8 @@ export function DrinkPage() {
           </div>
         </div>
 
+        <DrinkDetailSections record={record} />
+
         <div className={styles.actions}>
           <a
             className={ui.btnSecondary}
@@ -136,6 +139,12 @@ export function DrinkPage() {
             <Icon name="pin" size={18} />
             카카오맵에서 열기
           </a>
+          <Link
+            to={`/visits/${record.visitId}/edit?drink=${record.id}`}
+            className={record.isDetailed ? ui.btnSecondary : ui.btnPrimary}
+          >
+            {record.isDetailed ? '자세한 기록 고치기' : '자세히 쓰기'}
+          </Link>
           <Link to="edit" className={ui.btnSecondary}>
             고치기
           </Link>

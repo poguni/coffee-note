@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { NO_DETAIL } from '../../features/record/defaults'
 import type { DrinkRecord } from '../../features/record/types'
 import { cardText, radarPoints } from './cardText'
 
@@ -31,9 +32,11 @@ const base: DrinkRecord = {
     provider_place_id: '1',
     lat: 37.5,
     lng: 127,
+    tags: [],
   },
   photos: [],
   cover: null,
+  ...NO_DETAIL,
 }
 
 describe('기록 카드 글자 (DESIGN.md 6.3)', () => {

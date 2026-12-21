@@ -24,11 +24,14 @@ export function NewRecordDialog() {
         titleId={titleId}
         onClose={close}
         onSavingChange={setSaving}
-        onSubmit={async (input, onPhotoSaved) => {
-          await createRecord(user!.id, input, onPhotoSaved)
+        onSubmit={async (input, onPhotoSaved, mode) => {
+          const saved = await createRecord(user!.id, input, onPhotoSaved)
           await qc.invalidateQueries({ queryKey: recordKeys.all })
           void qc.invalidateQueries({ queryKey: recordKeys.cafes })
-          close()
+          // "자세히 쓰기": 저장한 방문의 자세한 기록으로 이어 갑니다 (R-02)
+          if (mode === 'detail')
+            navigate(`/visits/${saved.visitId}/edit?drink=${saved.drinkId}`, { replace: true })
+          else close()
         }}
       />
     </Dialog>

@@ -18,12 +18,15 @@ export function PhotoSlots({
   photos,
   setPhotos,
   urls,
+  drinks,
 }: {
   photos: PhotoDraft[]
   /** 함수형 갱신을 쓰므로, 사진을 줄이는 동안 다른 칸을 바꿔도 덮어쓰지 않습니다 */
   setPhotos: Dispatch<SetStateAction<PhotoDraft[]>>
   /** 이미 올린 사진의 썸네일 주소 */
   urls: Record<string, string>
+  /** 자세한 기록: 잔이 여럿이면 음료 사진마다 어느 잔인지 고릅니다 (R-03) */
+  drinks?: { key: string; label: string }[]
 }) {
   const id = useId()
   const qc = useQueryClient()
@@ -96,6 +99,10 @@ export function PhotoSlots({
     setPhotos((prev) => prev.map((p) => (p.key === key ? { ...p, kind } : p)))
   }
 
+  function setDrink(key: string, drinkKey: string) {
+    setPhotos((prev) => prev.map((p) => (p.key === key ? { ...p, drinkKey } : p)))
+  }
+
   return (
     <div className={styles.wrap}>
       <ul className={styles.grid}>
@@ -133,6 +140,25 @@ export function PhotoSlots({
                     </option>
                   ))}
                 </select>
+                {drinks && drinks.length > 1 && p.kind === 'drink' && (
+                  <>
+                    <label className="sr-only" htmlFor={`${id}-${p.key}-drink`}>
+                      사진 {i + 1}의 잔
+                    </label>
+                    <select
+                      id={`${id}-${p.key}-drink`}
+                      className={styles.kind}
+                      value={drinks.some((d) => d.key === p.drinkKey) ? p.drinkKey : drinks[0].key}
+                      onChange={(e) => setDrink(p.key, e.target.value)}
+                    >
+                      {drinks.map((d) => (
+                        <option key={d.key} value={d.key}>
+                          {d.label}
+                        </option>
+                      ))}
+                    </select>
+                  </>
+                )}
                 <div className={styles.row}>
                   {i > 0 && (
                     <button type="button" className={styles.small} onClick={() => makeCover(p.key)}>

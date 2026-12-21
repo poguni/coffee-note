@@ -41,11 +41,25 @@ describe('DB 행 → 한 잔', () => {
         note: null,
         flavor_tags: [],
         intensity: null,
+        size: null,
+        price: null,
+        currency: null,
+        reorder: 'maybe',
+        type_scores: { foam: 4, wrong: 'x' },
+        qualities: null,
+        created_at: '2026-12-20T00:00:00Z',
+        bean: null,
       },
       {
         id: 'v1',
         visited_at: '2026-12-20',
         is_detailed: false,
+        rating_mood: 9,
+        rating_seat: null,
+        rating_service: null,
+        rating_value: null,
+        revisit: 'bogus',
+        memo: null,
         cafe: null,
         photos: [
           photo({ id: 'b', sort_order: 1 }),
@@ -56,6 +70,13 @@ describe('DB 행 → 한 잔', () => {
     expect(r.stars).toBe(3.5)
     expect(r.temperature).toBe('ice')
     expect(r.intensity).toEqual({})
+    // 자세한 항목: 숫자가 아닌 점수는 버리고, 모르는 의향 값은 비움
+    expect(r.typeScores).toEqual({ foam: 4 })
+    expect(r.qualities).toEqual([])
+    expect(r.reorder).toBe('maybe')
+    expect(r.visit.ratings.rating_mood).toBe(4.5)
+    expect(r.visit.ratings.rating_seat).toBe(0)
+    expect(r.visit.revisit).toBeNull()
     expect(r.photos.map((p) => p.id)).toEqual(['a', 'b'])
   })
 })

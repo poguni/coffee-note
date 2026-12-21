@@ -1,0 +1,89 @@
+.sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 16px 28px;
+}
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding-top: 14px;
+  border-top: 1px dashed var(--cn-line);
+}
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: var(--cn-text-lg);
+}
+.sub {
+  font-family: var(--cn-font-body);
+  font-size: var(--cn-text-xs);
+  font-weight: 400;
+  color: var(--cn-ink-muted);
+}
+.list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 14px;
+  margin: 0;
+}
+.list dt {
+  color: var(--cn-ink-muted);
+  font-size: var(--cn-text-sm);
+}
+.list dd {
+  margin: 0;
+  min-width: 0;
+}
+.meters {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+.meterRow {
+  display: grid;
+  grid-template-columns: minmax(92px, 130px) auto 1fr;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--cn-touch);
+}
+.meterLabel {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+}
+.levelText {
+  font-size: var(--cn-text-sm);
+  color: var(--cn-ink-muted);
+}
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.flavor,
+.chip {
+  padding: 3px 12px;
+  border-radius: var(--cn-radius-pill);
+  font-size: var(--cn-text-sm);
+}
+/* 향미 칩: 범주별 연한 바탕 + 어두운 글자 */
+.flavor {
+  color: #2a1c14;
+}
+.chip {
+  border: 1px solid var(--cn-line);
+  background: var(--cn-surface-2);
+}
+:global([data-theme='lab']) .flavor,
+:global([data-theme='lab']) .chip {
+  border-radius: 0;
+}

@@ -168,3 +168,27 @@
 .cards > li > * {
   flex: 1;
 }
+
+/* 데스크톱 홈 한 잔 상세 패널 (L-06) */
+.panel {
+  margin-top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.panelHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+}
+.panelTitle {
+  font-size: var(--cn-text-2xl);
+}
+.panelSub {
+  font-size: var(--cn-text-lg);
+  color: var(--cn-ink-muted);
+}
+.panelNote {
+  margin: 6px 0 0;
+}

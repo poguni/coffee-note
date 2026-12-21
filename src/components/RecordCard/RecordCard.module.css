@@ -14,6 +14,19 @@
 .card[data-country='jp'] {
   --country: var(--cn-jp);
 }
+/* 데스크톱 홈의 선택 카드 (버튼) */
+button.card {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.card[aria-pressed='true'],
+button.card:hover,
+button.card:focus-visible,
 a.card:hover,
 a.card:focus-visible {
   box-shadow: var(--cn-shadow-selected);
@@ -201,7 +214,10 @@ a.card:focus-visible {
   bottom: -8px;
 }
 a.card[data-variant='kissaten']:hover,
-a.card[data-variant='kissaten']:focus-visible {
+a.card[data-variant='kissaten']:focus-visible,
+button.card[data-variant='kissaten']:hover,
+button.card[data-variant='kissaten']:focus-visible,
+.card[data-variant='kissaten'][aria-pressed='true'] {
   transform: none;
   box-shadow: var(--cn-shadow-selected);
 }

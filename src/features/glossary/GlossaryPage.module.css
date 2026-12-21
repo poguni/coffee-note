@@ -1,0 +1,328 @@
+/* 용어 사전 (시안 A·B·C glossary) */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 20px;
+}
+.kicker {
+  margin: 0;
+  font-size: var(--cn-text-sm);
+  font-weight: 700;
+  color: var(--cn-accent-text);
+}
+:global([data-theme='lab']) .kicker {
+  font-family: var(--cn-font-accent);
+}
+.title {
+  font-size: var(--cn-text-3xl);
+}
+.search {
+  flex: 0 1 460px;
+  min-width: min(100%, 260px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  background: var(--cn-surface-2);
+  border: var(--cn-border) solid var(--cn-ink);
+  border-radius: var(--cn-radius-pill);
+}
+:global([data-theme='lab']) .search {
+  border-radius: 0;
+}
+:global([data-theme='kissaten']) .search {
+  border-color: var(--cn-accent);
+}
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  border: 0;
+  background: transparent;
+  outline: none;
+}
+.search:focus-within {
+  outline: 3px solid var(--cn-accent-text);
+  outline-offset: 2px;
+}
+.count {
+  font-size: var(--cn-text-sm);
+  color: var(--cn-ink-muted);
+}
+
+/* 분류 탭 (개수 표시) */
+.tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px 2px;
+}
+.tab {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--cn-touch);
+  padding: 0 14px;
+  border: 1.5px solid var(--cn-ink);
+  border-radius: var(--cn-radius-pill);
+  background: transparent;
+  font-weight: 700;
+  font-size: var(--cn-text-sm);
+}
+.tab[aria-selected='true'] {
+  background: var(--cn-ink);
+  color: var(--cn-bg);
+}
+:global([data-theme='lab']) .tab {
+  border-radius: 0;
+}
+:global([data-theme='kissaten']) .tab {
+  border: 1px solid var(--cn-accent);
+}
+:global([data-theme='kissaten']) .tab[aria-selected='true'] {
+  background: var(--cn-accent);
+  color: var(--cn-on-accent);
+}
+.tab:focus-visible {
+  outline: 3px solid var(--cn-accent-text);
+  outline-offset: 2px;
+}
+.tabCount {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 분류 색 (시안 A의 분류 점 색) */
+[data-category='taste'] {
+  --cat: #b5532a;
+}
+[data-category='bean'] {
+  --cat: #7a3a1e;
+}
+[data-category='brew'] {
+  --cat: #3e5a45;
+}
+[data-category='shop'] {
+  --cat: #8a6a2e;
+}
+:global([data-theme='kissaten']) [data-category='bean'] {
+  --cat: #c98a5a;
+}
+:global([data-theme='kissaten']) [data-category='brew'] {
+  --cat: #7fb3a3;
+}
+:global([data-theme='kissaten']) [data-category='taste'] {
+  --cat: #f07a63;
+}
+:global([data-theme='kissaten']) [data-category='shop'] {
+  --cat: #e8a44a;
+}
+
+.layout {
+  display: grid;
+  gap: 24px;
+}
+@media (min-width: 1024px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+    align-items: start;
+  }
+  .side {
+    position: sticky;
+    top: 16px;
+  }
+}
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+}
+.card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px 14px 20px;
+  position: relative;
+  background: var(--cn-surface);
+  border: var(--cn-border) solid var(--cn-ink);
+  border-radius: var(--cn-radius-md);
+  color: inherit;
+  text-decoration: none;
+}
+.card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background: var(--cat);
+  border-radius: var(--cn-radius-md) 0 0 var(--cn-radius-md);
+}
+:global([data-theme='kissaten']) .card {
+  border-color: var(--cn-line);
+}
+.card:hover,
+.card:focus-visible,
+.card[aria-current='true'] {
+  box-shadow: var(--cn-shadow-selected);
+}
+.cardName {
+  font-family: var(--cn-font-display);
+  font-weight: 700;
+  font-size: var(--cn-text-lg);
+}
+.cardAlt,
+.cardCat {
+  font-size: var(--cn-text-xs);
+  color: var(--cn-ink-muted);
+}
+.cardMean {
+  font-size: var(--cn-text-sm);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* 상세 */
+.back {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cn-touch);
+  font-weight: 700;
+  color: inherit;
+}
+.mobileDetail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px;
+  background: var(--cn-help-bg);
+  color: var(--cn-help-ink);
+  border-radius: var(--cn-radius-lg);
+}
+:global([data-theme='lab']) .detail {
+  border: 1.5px solid var(--cn-ink);
+}
+.detail p {
+  margin: 0;
+}
+.detailCat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--cn-text-xs);
+  font-weight: 700;
+}
+.detailCat::before {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cat);
+}
+.detailName {
+  font-size: var(--cn-text-3xl);
+}
+.detailAlt {
+  opacity: 0.85;
+}
+.detailMean {
+  font-size: var(--cn-text-lg);
+  font-weight: 700;
+}
+.detailLabel {
+  margin-top: 8px;
+  font-family: var(--cn-font-body);
+  font-size: var(--cn-text-sm);
+  font-weight: 700;
+  color: var(--cn-help-accent);
+}
+:global([data-theme='roastery']) .detailLabel {
+  font-family: var(--cn-font-accent);
+  font-size: var(--cn-text-xl);
+  font-weight: 400;
+}
+.levels {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.levels li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+/* 어두운 도움말 바탕(roastery) 위의 강도 표시가 보이도록 */
+:global([data-theme='roastery']) .detail {
+  --cn-ink: var(--cn-help-ink);
+  --cn-surface-2: transparent;
+  --cn-rating-on: var(--cn-help-accent);
+}
+:global([data-theme='kissaten']) .detail {
+  --cn-accent: var(--cn-help-accent);
+  --cn-rating-on: var(--cn-help-accent);
+  --cn-rating-glow: none;
+}
+:global([data-theme='lab']) .detail {
+  --cn-rating-off: transparent;
+}
+.related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.relatedBtn {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cn-touch);
+  padding: 0 14px;
+  border: 1.5px solid currentColor;
+  border-radius: var(--cn-radius-pill);
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+:global([data-theme='lab']) .relatedBtn {
+  border-radius: 0;
+}
+.phrase {
+  margin-top: 8px;
+  padding-top: 10px;
+  border-top: 1px dashed currentColor;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ja {
+  font-family: 'Noto Serif JP', var(--cn-font-display), serif;
+  font-size: var(--cn-text-lg);
+  font-weight: 700;
+}
+.read {
+  font-size: var(--cn-text-sm);
+  opacity: 0.85;
+}
