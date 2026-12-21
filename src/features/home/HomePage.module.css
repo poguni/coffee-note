@@ -11,6 +11,12 @@
   box-shadow: var(--cn-shadow-hero);
   overflow: hidden;
 }
+/* 로스터리·브루 랩: 그림이 카드 높이를 정하므로 위아래 안쪽 여백을 조금 줄입니다 */
+:global([data-theme='roastery']) .hero,
+:global([data-theme='lab']) .hero {
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
 .heroText {
   flex: 1 1 340px;
   display: flex;

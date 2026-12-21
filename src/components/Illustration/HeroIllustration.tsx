@@ -24,51 +24,20 @@ function RoasteryTools() {
   )
 }
 
-/** B: 케멕스, 구스넥 주전자, 저울 설계도와 수치 (1.6px 선, 고정폭 글꼴) */
+/**
+ * B: 케멕스, 온도계를 단 구스넥 주전자, 저울 위 비커, 줄지어 놓은 원두 (연구 노트풍 일러스트, 배경 투명, 2026-12-22 사용자 제공).
+ * 로스터리 그림과 같은 크기·여백이라 같은 방식으로 투명 여백을 덜어 냅니다 (.photo).
+ */
 function LabBlueprint() {
   return (
-    <svg
-      className={styles.hero}
-      viewBox="0 0 540 230"
-      role="img"
-      aria-label="케멕스, 구스넥 주전자, 저울을 설계도처럼 그린 그림과 93도, 1대 15, 2분 30초 표시"
-    >
-      <g
-        fill="none"
-        stroke="var(--cn-ink)"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M20 212 H520" />
-        <path d="M70 40 L130 40 L108 110 L130 200 L70 200 L92 110 Z" fill="var(--cn-surface-2)" />
-        <path d="M92 110 L108 110 M86 96 H114 M80 126 H120" />
-        <path d="M76 168 L124 168 L130 200 L70 200 Z" fill="var(--cn-accent-soft)" />
-        <path d="M158 40 V200 M152 40 H164 M152 200 H164" stroke="var(--cn-accent)" />
-        <path d="M210 200 L224 120 Q256 106 288 120 L302 200 Z" fill="var(--cn-surface)" />
-        <path d="M216 176 C186 170 182 130 186 116 C189 104 178 94 168 92" />
-        <path d="M296 130 Q330 136 316 186" />
-        <path d="M256 100 V78 M240 78 H272" stroke="var(--cn-accent)" />
-        <rect x="360" y="170" width="140" height="30" rx="3" fill="var(--cn-surface)" />
-        <rect x="420" y="178" width="66" height="14" fill="var(--cn-ink)" />
-        <path d="M380 150 Q430 118 480 150 Z" fill="var(--cn-surface-2)" />
-        <path d="M350 212 V224 M510 212 V224 M350 220 H510" stroke="var(--cn-accent)" />
-      </g>
-      <g fontFamily="IBM Plex Mono, monospace" fontSize="13" fill="var(--cn-ink)">
-        <text x="172" y="125">
-          H 160
-        </text>
-        <text x="230" y="70">
-          93°C
-        </text>
-        <text x="398" y="140">
-          1 : 15
-        </text>
-        <text x="426" y="189" fill="var(--cn-accent-soft)" fontSize="11">
-          02:30
-        </text>
-      </g>
-    </svg>
+    <img
+      className={`${styles.hero} ${styles.photo}`}
+      src="/images/hero-lab.webp"
+      width={1120}
+      height={470}
+      alt="치수선을 그린 연구 노트처럼 표현한 케멕스, 온도계를 단 구스넥 주전자, 저울 위의 커피 비커, 줄지어 놓은 커피 원두 그림"
+      decoding="async"
+    />
   )
 }
 
