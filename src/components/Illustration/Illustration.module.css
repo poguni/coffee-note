@@ -4,6 +4,13 @@
   max-width: 560px;
   height: auto;
 }
+/* 로스터리 그림(1120×470): 그림은 가운데 764px 남짓이고 양옆은 투명 여백이라,
+   양옆을 조금 잘라(900×470 비율) 같은 자리에서 그림이 약 25% 크게 보이게 합니다 */
+.photo {
+  aspect-ratio: 900 / 470;
+  object-fit: cover;
+  object-position: center;
+}
 .emblem {
   display: block;
   width: 130px;

@@ -8,12 +8,13 @@ import styles from './Illustration.module.css'
 
 /**
  * A: 구스넥 주전자, 드리퍼와 서버, 핸드 그라인더, 원두 (손그림 일러스트, 배경 투명, 2026-12-22 사용자 제공).
+ * 그림 양옆의 투명 여백을 보여 줄 때 덜어 내 그림을 조금 크게 보입니다 (Illustration.module.css .photo).
  * 화면에 최대 560px로 보이므로 2배 크기(1120×470) WebP를 씁니다. width·height로 자리를 미리 잡아 화면이 밀리지 않습니다.
  */
 function RoasteryTools() {
   return (
     <img
-      className={styles.hero}
+      className={`${styles.hero} ${styles.photo}`}
       src="/images/hero-roastery.webp"
       width={1120}
       height={470}
