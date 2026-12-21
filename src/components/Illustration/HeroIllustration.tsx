@@ -43,7 +43,7 @@ function LabBlueprint() {
 
 /**
  * C: 여권 표지의 금박 문장 — 드리퍼와 커피 잔, 양옆 원두, 위의 별 (원 밖은 투명, 2026-12-22 사용자 제공).
- * 화면에 130px로 보이므로 4배 크기(520×520) WebP를 씁니다.
+ * 화면에 150px로 보이므로 3.5배쯤 큰 520×520 WebP를 씁니다.
  */
 function KissatenEmblem() {
   return (
