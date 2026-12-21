@@ -41,33 +41,20 @@ function LabBlueprint() {
   )
 }
 
-/** C: 드리퍼·원두·별을 엮은 금박 문장 (1.6px 금색 선, 원형 테두리와 점선 원) */
+/**
+ * C: 여권 표지의 금박 문장 — 드리퍼와 커피 잔, 양옆 원두, 위의 별 (원 밖은 투명, 2026-12-22 사용자 제공).
+ * 화면에 130px로 보이므로 4배 크기(520×520) WebP를 씁니다.
+ */
 function KissatenEmblem() {
   return (
-    <svg
+    <img
       className={styles.emblem}
-      viewBox="0 0 130 130"
-      role="img"
-      aria-label="드리퍼, 원두, 별을 엮은 금박 문장"
-    >
-      <g
-        fill="none"
-        stroke="var(--cn-accent)"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <circle cx="65" cy="65" r="60" />
-        <circle cx="65" cy="65" r="52" strokeDasharray="1 4" />
-        <path d="M42 46 H88 L76 70 H54 Z M54 70 L58 90 H72 L76 70 M50 96 H80" />
-        <path d="M58 52 L62 64 M65 50 V64 M72 52 L68 64" />
-        <ellipse cx="34" cy="78" rx="8" ry="11" transform="rotate(-30 34 78)" />
-        <path d="M31 70 C37 75 30 82 37 87" />
-        <ellipse cx="96" cy="78" rx="8" ry="11" transform="rotate(30 96 78)" />
-        <path d="M99 70 C93 75 100 82 93 87" />
-        <path d="M65 22 L68 30 L76 30 L70 35 L72 43 L65 38 L58 43 L60 35 L54 30 L62 30 Z" />
-      </g>
-    </svg>
+      src="/images/hero-kissaten.webp"
+      width={520}
+      height={520}
+      alt="드리퍼에서 커피 잔으로 떨어지는 커피, 양옆의 원두와 위의 별을 새긴 금박 문장"
+      decoding="async"
+    />
   )
 }
 
