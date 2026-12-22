@@ -29,7 +29,9 @@ export function SettingsPage() {
   async function logout() {
     setLogoutError(false)
     const { error } = await supabase.auth.signOut({ scope: 'local' })
-    if (error) setLogoutError(true)
+    if (error) return setLogoutError(true)
+    // 이 기기에 저장해 둔 사진도 지웁니다 (같이 쓰는 기기에서 다음 사람이 보지 않게)
+    await window.caches?.delete('cn-photos').catch(() => false)
   }
 
   return (

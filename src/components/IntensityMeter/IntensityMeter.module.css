@@ -54,7 +54,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 36px;
+  min-width: var(--cn-touch);
   min-height: var(--cn-touch);
   padding: 0 2px;
   border: 0;
@@ -62,7 +62,6 @@
   cursor: pointer;
 }
 :global([data-theme='lab']) .step {
-  min-width: 0;
   padding: 0;
 }
 :global([data-theme='lab']) .step .mark {

@@ -8,6 +8,7 @@ import { HomePage } from '../features/home/HomePage'
 import { EditRecordDialog, NewRecordDialog } from '../features/record/RecordDialogs'
 import { AppLayout } from './layouts/AppLayout'
 import { NotFoundPage } from './NotFoundPage'
+import { RouteError } from './RouteError'
 
 // 화면 주소 (구현 계획 4.3)
 export const routes = [
@@ -21,9 +22,27 @@ export const routes = [
   },
   // 재설정 메일 링크로 들어와 새 비밀번호를 정하는 화면 (링크가 로그인 정보를 만들어 줌)
   { path: '/update-password', element: <UpdatePasswordPage /> },
+  // 용어 사전 (구현 계획 2-9): 정적 내용이라 로그인 없이도 엽니다.
+  // 로그인 토큰이 만료된 채 비행기 모드로 열어도 볼 수 있게 (구현 계획 5-1)
+  {
+    element: <AppLayout />,
+    errorElement: <RouteError />,
+    HydrateFallback: () => null,
+    children: [
+      // 용어 사전 (구현 계획 2-9): 모바일은 /glossary/:id에서 상세만, 데스크톱은 목록 옆에 상세
+      ...['/glossary', '/glossary/:id'].map((path) => ({
+        path,
+        lazy: () =>
+          import('../features/glossary/GlossaryPage').then((m) => ({
+            Component: m.GlossaryPage,
+          })),
+      })),
+    ],
+  },
   // 로그인한 사용자만
   {
     element: <RequireAuth />,
+    errorElement: <RouteError />,
     HydrateFallback: () => null,
     children: [
       {
@@ -60,14 +79,6 @@ export const routes = [
             path: '/map',
             lazy: () => import('../features/map/MapPage').then((m) => ({ Component: m.MapPage })),
           },
-          // 용어 사전 (구현 계획 2-9): 모바일은 /glossary/:id에서 상세만, 데스크톱은 목록 옆에 상세
-          ...['/glossary', '/glossary/:id'].map((path) => ({
-            path,
-            lazy: () =>
-              import('../features/glossary/GlossaryPage').then((m) => ({
-                Component: m.GlossaryPage,
-              })),
-          })),
           {
             // 전체 기록 (구현 계획 4-1·4-2): 검색·필터는 주소에 남김
             path: '/records',

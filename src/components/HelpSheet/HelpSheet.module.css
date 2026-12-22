@@ -282,6 +282,7 @@
 
 /* 점선 밑줄 용어 */
 .term {
+  position: relative;
   padding: 0;
   border: 0;
   background: none;
@@ -291,6 +292,12 @@
   text-decoration-thickness: 1.5px;
   text-underline-offset: 4px;
   cursor: help;
+}
+/* 글자 크기는 그대로 두고, 누르는 영역만 위아래로 넓혀 44px로 (DESIGN.md 8장) */
+.term::before {
+  content: '';
+  position: absolute;
+  inset: -10px -4px;
 }
 .term:focus-visible {
   outline: 3px solid var(--cn-accent-text);

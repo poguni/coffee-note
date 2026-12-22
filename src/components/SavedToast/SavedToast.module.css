@@ -1,0 +1,101 @@
+/* 저장 완료 효과 (DESIGN.md 9장). 화면 아래쪽 가운데, 모바일은 하단 메뉴 위 */
+.region {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--cn-bottom-bar) + env(safe-area-inset-bottom) + 24px);
+  transform: translateX(-50%);
+  z-index: 50;
+  pointer-events: none;
+}
+.toast {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border: var(--cn-border) solid var(--cn-ink);
+  border-radius: var(--cn-radius-md);
+  background: var(--cn-surface);
+  color: var(--cn-ink);
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: var(--cn-shadow-selected);
+}
+.mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+}
+
+/* 하단 메뉴가 없는 넓은 화면 */
+@media (min-width: 768px) {
+  .region {
+    bottom: 24px;
+  }
+}
+
+/* roastery: 원두 라벨이 붙는 듯 기울었다 펴짐 */
+.label {
+  width: 26px;
+  height: 18px;
+  border-radius: 4px;
+  background: var(--cn-kr);
+  border: 2px solid var(--cn-ink);
+  animation: stick 0.5s ease-out;
+}
+@keyframes stick {
+  0% {
+    transform: rotate(-14deg) translateY(-6px);
+    opacity: 0;
+  }
+  60% {
+    transform: rotate(4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(0);
+  }
+}
+
+/* lab: 체크 표시 그리기 */
+.check {
+  fill: none;
+  stroke: var(--cn-accent);
+  stroke-width: 2.6;
+  stroke-linecap: square;
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+  animation: draw 0.45s ease-out;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+
+/* kissaten: 도장 찍힘 */
+.stamp {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--cn-accent);
+  color: var(--cn-accent);
+  font-family: var(--cn-font-accent);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-10deg);
+  animation: stamp 0.4s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+@keyframes stamp {
+  from {
+    transform: scale(1.8) rotate(-30deg);
+    opacity: 0;
+  }
+}
+:global([data-theme='kissaten']) .toast {
+  border: 1px solid var(--cn-accent);
+}

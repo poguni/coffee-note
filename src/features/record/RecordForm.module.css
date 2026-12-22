@@ -81,7 +81,7 @@
   color: var(--cn-ink-muted);
 }
 .pill {
-  min-height: 40px;
+  min-height: var(--cn-touch);
   padding: 0 12px;
   border-radius: var(--cn-radius-pill);
   border: 1.5px solid var(--cn-ink);
@@ -117,7 +117,7 @@
   gap: 6px;
 }
 .chip {
-  min-height: 36px;
+  min-height: var(--cn-touch);
   padding: 0 12px;
   border-radius: var(--cn-radius-pill);
   border: 1.5px solid var(--cn-ink);
@@ -149,7 +149,7 @@
   border-color: var(--cn-accent);
 }
 .temp {
-  min-height: 42px;
+  min-height: var(--cn-touch);
   border: 0;
   background: var(--cn-surface);
   font-weight: 700;

@@ -40,7 +40,8 @@ export function NewRecordDialog() {
             // "자세히 쓰기": 저장한 방문의 자세한 기록으로 이어 갑니다 (R-02)
             if (mode === 'detail')
               navigate(`/visits/${saved.visitId}/edit?drink=${saved.drinkId}`, { replace: true })
-            else close()
+            // 홈으로 돌아가며 저장 완료 효과를 보여 줍니다 (구현 계획 5-2)
+            else navigate('/', { replace: true, state: { saved: '기록을 저장했어요' } })
           }}
         />
       )}
@@ -71,7 +72,15 @@ export function EditRecordDialog() {
           </button>
         </div>
       ) : (
-        <EditForm record={record} titleId={titleId} onClose={close} onSavingChange={setSaving} />
+        <EditForm
+          record={record}
+          titleId={titleId}
+          onClose={close}
+          onSaved={() =>
+            navigate(`/drinks/${id}`, { replace: true, state: { saved: '고친 내용을 저장했어요' } })
+          }
+          onSavingChange={setSaving}
+        />
       )}
     </Dialog>
   )
@@ -85,11 +94,14 @@ function EditForm({
   record: loaded,
   titleId,
   onClose,
+  onSaved,
   onSavingChange,
 }: {
   record: DrinkRecord
   titleId: string
   onClose: () => void
+  /** 저장한 뒤 (저장 완료 효과와 함께 상세로) */
+  onSaved: () => void
   onSavingChange: (saving: boolean) => void
 }) {
   const [original] = useState(loaded)
@@ -109,7 +121,7 @@ function EditForm({
           await qc.invalidateQueries({ queryKey: recordKeys.all })
           void qc.invalidateQueries({ queryKey: recordKeys.cafes })
         }
-        onClose()
+        onSaved()
       }}
     />
   )

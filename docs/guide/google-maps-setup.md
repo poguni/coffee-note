@@ -35,7 +35,7 @@
 | 항목 | 값 |
 |---|---|
 | 애플리케이션 제한 | **웹사이트** (HTTP 리퍼러) |
-| 웹사이트 | `http://localhost:5173/*`, `http://localhost:5181/*` (배포 주소는 M5에서 추가) |
+| 웹사이트 | `http://localhost:5173/*`, `http://localhost:5181/*`, 배포 주소 `https://<배포 주소>/*` ([배포 안내](deploy.md) 2절) |
 | API 제한 | **키 제한** > Maps JavaScript API 하나만 |
 
 ### 3-2. 서버 키 (`coffee-note-server`)

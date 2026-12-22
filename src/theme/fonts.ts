@@ -18,6 +18,8 @@ export function loadThemeFonts(theme: Theme): void {
   const link = document.createElement('link')
   link.rel = 'stylesheet'
   link.href = fontHref(theme)
+  // CORS로 받아야 서비스 워커가 내용을 확인하고 저장할 수 있습니다 (인터넷 없이도 테마 글꼴)
+  link.crossOrigin = 'anonymous'
   link.dataset.fontTheme = theme
   document.head.appendChild(link)
 }

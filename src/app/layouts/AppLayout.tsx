@@ -1,5 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query'
+import { useEffect } from 'react'
 import { Outlet } from 'react-router'
+import { SavedToast } from '../../components/SavedToast/SavedToast'
+import { CHUNK_RELOADED } from '../staleChunk'
 import { useAuth } from '../../features/auth/AuthContext'
 import { useRefreshGoogleCoords } from '../../features/map/api'
 import { recordKeys } from '../../features/record/api'
@@ -19,6 +22,9 @@ export function AppLayout() {
   const { user } = useAuth()
   // 구글 매장 좌표는 30일 안에 다시 받아야 하므로(구현 계획 M3-0), 앱을 열 때 오래된 좌표를 확인합니다
   useRefreshGoogleCoords(user?.id, () => void qc.invalidateQueries({ queryKey: recordKeys.all }))
+  // 화면 파일을 불러와 틀이 그려졌으면(실패하면 RouteError가 대신 그려짐), 다음 배포 때도
+  // 한 번 자동으로 새로 고칠 수 있게 표시를 지웁니다
+  useEffect(() => sessionStorage.removeItem(CHUNK_RELOADED), [])
   return (
     <div className={styles.shell}>
       <a className={styles.skip} href="#main">
@@ -36,6 +42,7 @@ export function AppLayout() {
       <div className={styles.mobileOnly}>
         <TabBar />
       </div>
+      <SavedToast />
     </div>
   )
 }

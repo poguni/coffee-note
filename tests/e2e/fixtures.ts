@@ -13,8 +13,9 @@ function base64url(value: object): string {
   return Buffer.from(JSON.stringify(value)).toString('base64url')
 }
 
-function fakeSession() {
-  const exp = Math.floor(Date.now() / 1000) + 3600
+/** 가짜 로그인 정보. expired면 접근 토큰이 이미 만료된 것 (오프라인에서 토큰을 새로 받지 못하는 경우) */
+export function fakeSession(expired = false) {
+  const exp = Math.floor(Date.now() / 1000) + (expired ? -3600 : 3600)
   const accessToken = [
     base64url({ alg: 'HS256', typ: 'JWT' }),
     base64url({ sub: FAKE_USER.id, email: FAKE_USER.email, role: 'authenticated', exp }),

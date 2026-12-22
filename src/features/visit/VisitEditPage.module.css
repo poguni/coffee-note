@@ -234,7 +234,7 @@
 }
 .tag button {
   width: var(--cn-touch);
-  height: 36px;
+  height: var(--cn-touch);
   border: 0;
   background: none;
   color: inherit;

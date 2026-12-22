@@ -82,6 +82,8 @@ test.describe('M1 빠른 기록', () => {
 
     await expect(page.getByRole('dialog')).toBeHidden()
     await expect(page).toHaveURL(/\/$/)
+    // 저장 완료 효과 (구현 계획 5-2)
+    await expect(page.getByRole('status').filter({ hasText: '기록을 저장했어요' })).toBeVisible()
     const card = recentList(page).getByRole(cardRole(info), { name: /모노 로스터스/ })
     await expect(card).toBeVisible()
     await expect(card).toContainText('보완 필요')

@@ -3,7 +3,8 @@
   display: inline-flex;
 }
 .chip {
-  min-height: 40px;
+  min-height: var(--cn-touch);
+  min-width: var(--cn-touch);
   padding: 0 12px;
   border-radius: var(--cn-radius-pill);
   border: 1.5px solid var(--cn-ink);
