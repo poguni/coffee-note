@@ -152,7 +152,8 @@ interface GooglePlace {
   displayName?: { text: string }
   formattedAddress?: string
   location?: { latitude: number; longitude: number }
-  addressComponents?: { longText: string; shortText?: string; types: string[] }[]
+  // types가 빠진 구성 요소도 옵니다 (실제 응답에서 확인, 2026-12-22)
+  addressComponents?: { longText?: string; shortText?: string; types?: string[] }[]
   primaryTypeDisplayName?: { text: string }
   types?: string[]
 }
@@ -173,12 +174,14 @@ async function google(url: string, fields: string, key: string, init: RequestIni
 
 function inJapan(p: GooglePlace): boolean {
   return (p.addressComponents ?? []).some(
-    (c) => c.types.includes('country') && c.shortText === 'JP',
+    (c) => (c.types ?? []).includes('country') && c.shortText === 'JP',
   )
 }
 
 function components(p: GooglePlace) {
-  return (p.addressComponents ?? []).map((c) => ({ text: c.longText, types: c.types }))
+  return (p.addressComponents ?? [])
+    .filter((c) => c.longText)
+    .map((c) => ({ text: c.longText!, types: c.types ?? [] }))
 }
 
 async function searchJapan(query: string, key: string) {
