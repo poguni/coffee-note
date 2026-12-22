@@ -6,7 +6,7 @@ import styles from './ScoreBadge.module.css'
 
 interface ScoreBadgeProps {
   stars: Stars
-  /** 킷사텐 도장 안에 넣을 날짜 (예: 12.14) */
+  /** 킷사텐 도장 안에 넣을 방문일 (예: 2026.12.14) */
   date?: string
   /** 킷사텐 도장 색: 매장 국가 */
   country?: string
@@ -27,16 +27,26 @@ export function ScoreBadge({ stars, date, country, size = 'lg', theme: forced }:
   const label = `종합 점수 ${formatStars(stars)}점${word ? `, ${word}` : ''}`
 
   if (theme === 'kissaten') {
+    // 2026.12.14 → ['2026', '12.14']
+    const stampDate = date ? date.split(/\.(.*)/, 2) : null
     return (
       <span
         className={styles.stamp}
         data-size={size}
         data-country={country === 'JP' ? 'jp' : 'kr'}
         role="img"
-        aria-label={label}
+        aria-label={date ? `${label}, 방문일 ${date}` : label}
       >
         <span className={styles.stampScore}>{formatStars(stars)}</span>
-        <span className={styles.stampSub}>{date ?? word}</span>
+        {stampDate ? (
+          // 원형 도장이 좁아 연도와 월·일을 두 줄로 찍습니다 (2026 / 12.14)
+          <span className={styles.stampSub}>
+            <span className={styles.stampYear}>{stampDate[0]}</span>
+            {stampDate[1]}
+          </span>
+        ) : (
+          <span className={styles.stampSub}>{word}</span>
+        )}
       </span>
     )
   }

@@ -85,6 +85,12 @@
 }
 .stampSub {
   font-size: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.stampYear {
+  letter-spacing: 0.04em;
 }
 .stamp[data-size='sm'] {
   width: 50px;

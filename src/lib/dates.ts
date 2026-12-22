@@ -10,14 +10,15 @@ function parts(iso: string) {
   return { y, m, d }
 }
 
-/** 카드용 짧은 날짜: 12.14 */
+/** 카드용 짧은 날짜: 2026.12.14 (여러 해의 기록을 구분하도록 연도까지, 2026-12-22 사용자 요청) */
 export function shortDate(iso: string): string {
-  const { m, d } = parts(iso)
-  return `${m}.${String(d).padStart(2, '0')}`
+  const { y, m, d } = parts(iso)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${y}.${pad(m)}.${pad(d)}`
 }
 
-/** 12월 14일 */
+/** 2026년 12월 14일 */
 export function longDate(iso: string): string {
-  const { m, d } = parts(iso)
-  return `${m}월 ${d}일`
+  const { y, m, d } = parts(iso)
+  return `${y}년 ${m}월 ${d}일`
 }

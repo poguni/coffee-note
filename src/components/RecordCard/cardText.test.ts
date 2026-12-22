@@ -44,7 +44,7 @@ describe('기록 카드 글자 (DESIGN.md 6.3)', () => {
   test('한국 매장: 장소, 날짜, 음료, 기록 번호, 노선, 향미 2개', () => {
     expect(cardText(base)).toMatchObject({
       place: '서울 성수',
-      date: '12.14',
+      date: '2026.12.14',
       drink: '에티오피아 구지 · 핸드드립',
       code: 'KR-0042',
       route: 'SEOUL · 성수 → 핸드드립',

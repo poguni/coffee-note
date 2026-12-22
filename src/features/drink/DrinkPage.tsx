@@ -6,7 +6,7 @@ import { Icon } from '../../components/icons/Icon'
 import { ScoreBadge } from '../../components/ScoreBadge/ScoreBadge'
 import ui from '../../components/ui.module.css'
 import { PHOTO_KIND_LABEL, servedLabel } from '../../content/drinks'
-import { longDate } from '../../lib/dates'
+import { longDate, shortDate } from '../../lib/dates'
 import { cafeAddress, jaLang, mapAppLink } from '../../lib/places'
 import { recordNo } from '../../lib/recordNo'
 import { useTheme } from '../../theme/ThemeContext'
@@ -28,7 +28,7 @@ function Eyebrow({ record }: { record: DrinkRecord }) {
   if (theme === 'lab')
     return (
       <p className={styles.eyebrow}>
-        SAMPLE {recordNo(record.cafe.country, record.seq)} · {record.visitedAt}
+        SAMPLE {recordNo(record.cafe.country, record.seq)} · {shortDate(record.visitedAt)}
       </p>
     )
   if (theme === 'kissaten')
@@ -143,7 +143,7 @@ export function DrinkPage() {
           <div className={styles.scoreBox}>
             <ScoreBadge
               stars={record.stars}
-              date={record.visitedAt.slice(5).replace('-', '.')}
+              date={shortDate(record.visitedAt)}
               country={record.cafe.country}
             />
             {record.note && <p className={styles.note}>{record.note}</p>}

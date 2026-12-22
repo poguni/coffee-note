@@ -287,11 +287,17 @@ test.describe('M1 세 테마 화면', () => {
       const cards = page.getByRole(cardRole(info), { name: /모노 로스터스|喫茶 ほたる/ })
       await expect(cards).toHaveCount(2)
       if (theme === 'lab')
-        await expect(page.getByText('KR-0001 · 12.14', { exact: true })).toBeVisible()
+        await expect(page.getByText('KR-0001 · 2026.12.14', { exact: true })).toBeVisible()
       await expect(page.getByText('서울 성동구 연무장길 1 모노빌딩').first()).toBeVisible()
-      if (theme === 'kissaten')
+      if (theme === 'kissaten') {
         await expect(page.getByText('KYOTO · 祇園 → ネルドリップ')).toBeVisible()
-      if (theme === 'roastery') await expect(page.getByText('12.14', { exact: true })).toBeVisible()
+        // 도장은 연도·월일 두 줄, 낭독기에는 방문일까지 읽힘
+        await expect(
+          page.getByRole('img', { name: /종합 점수 .*, 방문일 2026\.12\.14$/ }).first(),
+        ).toBeVisible()
+      }
+      if (theme === 'roastery')
+        await expect(page.getByText('2026.12.14', { exact: true })).toBeVisible()
       await page.screenshot({ path: info.outputPath(`home-${theme}.png`), fullPage: true })
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
 
