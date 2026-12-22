@@ -1,4 +1,4 @@
-import { fromStored, type Stars } from '../../lib/score'
+import { average, fromStored, type Stars } from '../../lib/score'
 import type { Country, MapTab } from '../settings/api'
 import type { Cafe } from '../record/types'
 
@@ -12,8 +12,12 @@ export interface MapPlace {
   wish: boolean
   visitCount: number
   lastVisitedAt: string | null
-  /** 가장 최근에 마신 한 잔 (기록 보기, 점수) */
+  /** 가장 최근에 마신 한 잔 (기록 보기) */
   latest: { id: string; name: string; stars: Stars } | null
+  /** 이 매장에서 마신 모든 잔의 평균 점수 (PRD M-05). 기록이 없으면 null */
+  avgStars: number | null
+  /** 대표 사진의 작은 그림 경로: 사진이 있는 가장 최근 방문의 대표 사진 (PRD P-03) */
+  coverThumb: string | null
   /** 나라별 첫 방문 순서 (브루 랩 번호 핀 01, 02…). 가 보고 싶은 곳은 따로 W1, W2… */
   no: number
 }
@@ -26,6 +30,7 @@ export type CafeRow = Cafe & {
     visited_at: string
     created_at: string
     drinks: { id: string; name: string; overall: number; created_at: string }[]
+    photos?: { thumb_path: string; is_cover: boolean; sort_order: number }[]
   }[]
 }
 
@@ -54,6 +59,8 @@ export function toMapPlaces(rows: CafeRow[]): MapPlace[] {
         visitCount: sorted.length,
         lastVisitedAt: last?.visited_at ?? null,
         latest: drink ? { id: drink.id, name: drink.name, stars: fromStored(drink.overall) } : null,
+        avgStars: average(sorted.flatMap((v) => v.drinks.map((d) => fromStored(d.overall)))),
+        coverThumb: coverThumbOf(sorted),
         no: 0,
       },
     ]
@@ -75,6 +82,17 @@ export function toMapPlaces(rows: CafeRow[]): MapPlace[] {
     p.no = counters[key] = (counters[key] ?? 0) + 1
   }
   return places
+}
+
+/** 사진이 있는 가장 최근 방문의 대표 사진 (대표 → 순서) */
+function coverThumbOf(sortedVisits: CafeRow['visits']): string | null {
+  for (const v of [...sortedVisits].reverse()) {
+    const photo = [...(v.photos ?? [])].sort(
+      (a, b) => Number(b.is_cover) - Number(a.is_cover) || a.sort_order - b.sort_order,
+    )[0]
+    if (photo) return photo.thumb_path
+  }
+  return null
 }
 
 /** 탭에 그리는 지도 서비스: 한국은 카카오맵, 일본·전체는 구글 지도 (PRD 7장) */

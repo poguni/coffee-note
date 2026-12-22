@@ -13,6 +13,8 @@ interface ScoreBadgeProps {
   size?: 'sm' | 'lg'
   /** 테마 미리보기처럼 화면 테마와 다른 모양을 그릴 때 */
   theme?: Theme
+  /** 낭독기에 읽을 점수 이름 (지도 카드의 평균 점수 등) */
+  name?: string
 }
 
 /**
@@ -20,11 +22,18 @@ interface ScoreBadgeProps {
  * - roastery: 제목 글꼴의 숫자 + 원두 5개 / lab: 고정폭 "4.5 / 5" / kissaten: 이중 테두리 원형 도장, 10도 기울임
  * 낭독기에는 테마와 관계없이 "종합 점수 4.5점, 최고예요"로 읽힙니다.
  */
-export function ScoreBadge({ stars, date, country, size = 'lg', theme: forced }: ScoreBadgeProps) {
+export function ScoreBadge({
+  stars,
+  date,
+  country,
+  size = 'lg',
+  theme: forced,
+  name = '종합 점수',
+}: ScoreBadgeProps) {
   const { theme: current } = useTheme()
   const theme = forced ?? current
   const word = scoreWord(stars)
-  const label = `종합 점수 ${formatStars(stars)}점${word ? `, ${word}` : ''}`
+  const label = `${name} ${formatStars(stars)}점${word ? `, ${word}` : ''}`
 
   if (theme === 'kissaten') {
     // 2026.12.14 → ['2026', '12.14']

@@ -12,7 +12,7 @@ import { useTheme } from '../../theme/ThemeContext'
 import type { Theme } from '../../theme/themes'
 import { DrinkDetailSections } from '../drink/DrinkDetailSections'
 import { HomeMapPanel } from '../map/HomeMapPanel'
-import { useDrink, useRecentRecords } from '../record/api'
+import { useCoverUrls, useDrink, useRecentRecords } from '../record/api'
 import type { DrinkRecord } from '../record/types'
 import styles from './HomePage.module.css'
 import { SummaryCells } from './SummaryCells'
@@ -111,6 +111,7 @@ function RecentRecords() {
   // 지도 핀으로 고른 한 잔이 최근 기록에 없으면 따로 불러옵니다
   const inList = data?.find((r) => r.id === selectedId)
   const fetched = useDrink(desktop && selectedId && data && !inList ? selectedId : undefined)
+  const photos = useCoverUrls(data ?? [])
   if (isPending) return <p role="status">기록을 불러오는 중…</p>
   if (isError)
     return (
@@ -135,11 +136,12 @@ function RecentRecords() {
             {desktop ? (
               <RecordCard
                 record={r}
+                photoUrl={r.cover ? photos[r.cover.thumb_path] : undefined}
                 selected={r.id === selected.id}
                 onSelect={() => setSelectedId(r.id)}
               />
             ) : (
-              <RecordCard record={r} />
+              <RecordCard record={r} photoUrl={r.cover ? photos[r.cover.thumb_path] : undefined} />
             )}
           </li>
         ))}

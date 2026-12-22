@@ -48,6 +48,11 @@ function choiceLabel(choice: CafeChoice): { name: string; sub: string } {
       name: choice.place.name,
       sub: `${choice.place.roadAddress ?? choice.place.address} · 카카오 장소 검색`,
     }
+  if (choice.country === 'JP')
+    return {
+      name: choice.name,
+      sub: [choice.alias, choice.district, '일본 · 직접 지정'].filter(Boolean).join(' · '),
+    }
   const address = cafeAddress({
     road_address: choice.roadAddress,
     building_name: choice.buildingName,

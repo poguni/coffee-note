@@ -103,14 +103,26 @@ export type CafeChoice =
       alias: string | null
       district: string | null
     }
+  /** 지도에서 직접 지정한 한국 매장: 카카오 좌표→주소로 찾은 주소 */
   | {
       kind: 'manual'
+      country: 'KR'
       name: string
       lat: number
       lng: number
       address: string | null
       roadAddress: string | null
       buildingName: string | null
+    }
+  /** 지도에서 직접 지정한 일본 매장: 구글 지도 위 좌표만 쓰고 이름·별칭·동네는 사용자가 적음 */
+  | {
+      kind: 'manual'
+      country: 'JP'
+      name: string
+      lat: number
+      lng: number
+      alias: string | null
+      district: string | null
     }
 
 /** 입력 중인 사진 한 장: 이미 올린 사진이거나, 줄여 둔 새 사진 */

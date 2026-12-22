@@ -15,6 +15,8 @@ interface RecordCardProps {
   /** 데스크톱 홈: 누르면 아래 상세 패널이 바뀌는 선택 카드 (L-06) */
   onSelect?: () => void
   selected?: boolean
+  /** 대표 사진(작은 그림)의 주소. 대표 사진이 있는데 아직 주소가 없으면 빈 자리만 잡아 둡니다 (PRD L-01·P-03) */
+  photoUrl?: string
 }
 
 /**
@@ -22,6 +24,7 @@ interface RecordCardProps {
  * - roastery: 원두 라벨 + 국가 색 띠 + 날짜 도장
  * - lab: 시료 카드 + 미니 레이더 + 기록 번호
  * - kissaten: 밝은 종이 기차표 + 노선 표기 + 점선 절취선 + 점수 도장
+ * 대표 사진이 있으면 작은 사진을 함께 보여 줍니다 (lab은 사진 위에 미니 레이더를 겹침)
  */
 export function RecordCard({
   record,
@@ -29,29 +32,46 @@ export function RecordCard({
   preview = false,
   onSelect,
   selected = false,
+  photoUrl,
 }: RecordCardProps) {
   const { theme: current } = useTheme()
   const theme = forced ?? current
   const t = cardText(record)
   const country = record.cafe.country === 'JP' ? 'jp' : 'kr'
   const quick = !record.isDetailed && <span className={styles.quick}>보완 필요</span>
+  // 카드 안의 글로 내용을 알 수 있어 사진은 꾸밈 그림(alt="")으로 둡니다
+  const photo = record.cover && !preview && (
+    <span className={styles.thumb} aria-hidden="true">
+      {photoUrl && <img src={photoUrl} alt="" loading="lazy" decoding="async" />}
+    </span>
+  )
 
   let body
   if (theme === 'lab') {
     const poly = radarPoints(record.intensity)
+    const radar = (
+      <svg className={styles.radar} viewBox="0 0 100 100" aria-hidden="true">
+        <polygon
+          points="50,10 84.6,30 84.6,70 50,90 15.4,70 15.4,30"
+          className={styles.radarFrame}
+        />
+        <polygon
+          points="50,30 67.3,40 67.3,60 50,70 32.7,60 32.7,40"
+          className={styles.radarFrame}
+        />
+        {poly && <polygon points={poly} className={styles.radarShape} />}
+      </svg>
+    )
     body = (
       <>
-        <svg className={styles.radar} viewBox="0 0 100 100" aria-hidden="true">
-          <polygon
-            points="50,10 84.6,30 84.6,70 50,90 15.4,70 15.4,30"
-            className={styles.radarFrame}
-          />
-          <polygon
-            points="50,30 67.3,40 67.3,60 50,70 32.7,60 32.7,40"
-            className={styles.radarFrame}
-          />
-          {poly && <polygon points={poly} className={styles.radarShape} />}
-        </svg>
+        {photo ? (
+          <span className={styles.visual}>
+            {photo}
+            {poly && radar}
+          </span>
+        ) : (
+          radar
+        )}
         <span className={styles.main}>
           <span className={styles.meta}>
             {t.code} · {t.date}
@@ -69,6 +89,7 @@ export function RecordCard({
   } else if (theme === 'kissaten') {
     body = (
       <>
+        {photo}
         <span className={styles.main}>
           <span className={styles.route}>{t.route}</span>
           <span className={styles.titleRow}>
@@ -96,6 +117,7 @@ export function RecordCard({
     body = (
       <>
         <span className={styles.band} aria-hidden="true" />
+        {photo}
         <span className={styles.main}>
           <span className={styles.metaRow}>
             <span>{t.place}</span>

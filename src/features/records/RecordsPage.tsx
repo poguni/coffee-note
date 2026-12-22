@@ -4,7 +4,7 @@ import { Icon } from '../../components/icons/Icon'
 import { RecordCard } from '../../components/RecordCard/RecordCard'
 import ui from '../../components/ui.module.css'
 import { DRINK_TYPE_LABEL, type DrinkType } from '../../content/drinks'
-import { useAllRecords } from '../record/api'
+import { useAllRecords, useCoverUrls } from '../record/api'
 import { COUNTRY_LABELS, COUNTRIES } from '../settings/api'
 import {
   activeFilterCount,
@@ -42,6 +42,8 @@ export function RecordsPage() {
   const all = records.data ?? []
   const found = filterRecords(all, filters)
   const options = filterOptions(all)
+  // 대표 사진 주소는 검색·필터와 관계없이 전체 기록에 한 번 받아 둡니다
+  const photos = useCoverUrls(all)
   const searching = count > 0 || filters.q.trim() !== ''
 
   return (
@@ -188,7 +190,10 @@ export function RecordsPage() {
                 <ul className={styles.cards}>
                   {g.records.map((r) => (
                     <li key={r.id}>
-                      <RecordCard record={r} />
+                      <RecordCard
+                        record={r}
+                        photoUrl={r.cover ? photos[r.cover.thumb_path] : undefined}
+                      />
                     </li>
                   ))}
                 </ul>

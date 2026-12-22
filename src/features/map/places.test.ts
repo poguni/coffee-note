@@ -69,6 +69,40 @@ describe('toMapPlaces', () => {
     })
   })
 
+  test('평균 점수는 모든 방문의 모든 잔, 대표 사진은 사진이 있는 가장 최근 방문의 대표 사진', () => {
+    const photo = (thumb_path: string, is_cover: boolean, sort_order: number) => ({
+      thumb_path,
+      is_cover,
+      sort_order,
+    })
+    const [p] = toMapPlaces([
+      cafe('a', {
+        visits: [
+          { ...visit('v3', '2026-12-20', [{ id: 'd4', overall: 10 }]), photos: [] },
+          {
+            ...visit('v2', '2026-12-14', [
+              { id: 'd2', overall: 6 },
+              { id: 'd3', overall: 9 },
+            ]),
+            photos: [photo('v2-b', false, 1), photo('v2-cover', true, 0)],
+          },
+          {
+            ...visit('v1', '2024-01-15', [{ id: 'd1', overall: 4 }]),
+            photos: [photo('v1', true, 0)],
+          },
+        ],
+      }),
+    ])
+    // (5 + 3 + 4.5 + 2) / 4 = 3.625 → 3.6
+    expect(p.avgStars).toBe(3.6)
+    expect(p.coverThumb).toBe('v2-cover')
+  })
+
+  test('가 보고 싶은 곳은 평균 점수와 대표 사진이 없다', () => {
+    const [p] = toMapPlaces([cafe('w', { is_wishlist: true })])
+    expect([p.avgStars, p.coverThumb]).toEqual([null, null])
+  })
+
   test('방문 없는 매장은 가 보고 싶은 곳일 때만 남는다', () => {
     const places = toMapPlaces([cafe('a'), cafe('b', { is_wishlist: true })])
     expect(places.map((p) => [p.cafe.id, p.wish, p.latest])).toEqual([['b', true, null]])

@@ -65,6 +65,16 @@ for (const theme of ['roastery', 'lab', 'kissaten']) {
     const kr = seedRecord(db, {
       visit: { is_detailed: true },
       drink: { bean_id: bean.id, flavor_tags: ['꽃 · 자스민'], intensity: { body: 3 } },
+      // 대표 사진이 있는 카드(기록 카드·지도 카드)도 함께 점검합니다
+      photos: [
+        {
+          kind: 'drink',
+          storage_path: 'u/v/a.webp',
+          thumb_path: 'u/v/a_thumb800.webp',
+          is_cover: true,
+          sort_order: 0,
+        },
+      ],
     })
     seedRecord(db, {
       cafe: {

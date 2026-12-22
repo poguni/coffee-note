@@ -318,6 +318,11 @@ export function useSignedUrls(paths: string[]) {
   })
 }
 
+/** 기록 카드의 대표 사진 주소 (작은 그림, 목록 하나에 한 번에 받음): 작은 그림 경로 → 주소 */
+export function useCoverUrls(records: DrinkRecord[]): Record<string, string> {
+  return useSignedUrls(records.flatMap((r) => (r.cover ? [r.cover.thumb_path] : []))).data ?? {}
+}
+
 // ───────── 저장 ─────────
 
 /** 구글 매장의 도시(카드 표기용). 동네는 사용자가 확인한 값을 따로 씁니다 */
@@ -383,21 +388,29 @@ export async function resolveCafe(choice: CafeChoice): Promise<{ id: string; cre
     return { id: data.id, created: true }
   }
 
-  const { data, error } = await supabase
-    .from('cn_cafes')
-    .insert({
-      name: choice.name.trim(),
-      country: 'KR',
-      address: choice.address,
-      road_address: choice.roadAddress,
-      building_name: choice.buildingName,
-      lat: choice.lat,
-      lng: choice.lng,
-      provider: 'manual',
-      ...(choice.address ? parseKoreanAddress(choice.address) : {}),
-    })
-    .select('id')
-    .single()
+  const values: TablesInsert<'cn_cafes'> =
+    choice.country === 'JP'
+      ? {
+          name: choice.name.trim(),
+          name_alias: choice.alias,
+          country: 'JP',
+          district: choice.district,
+          lat: choice.lat,
+          lng: choice.lng,
+          provider: 'manual',
+        }
+      : {
+          name: choice.name.trim(),
+          country: 'KR',
+          address: choice.address,
+          road_address: choice.roadAddress,
+          building_name: choice.buildingName,
+          lat: choice.lat,
+          lng: choice.lng,
+          provider: 'manual',
+          ...(choice.address ? parseKoreanAddress(choice.address) : {}),
+        }
+  const { data, error } = await supabase.from('cn_cafes').insert(values).select('id').single()
   if (error) throw error
   return { id: data.id, created: true }
 }

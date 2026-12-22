@@ -115,7 +115,13 @@ export function CafePicker({
         </header>
 
         {view === 'pin' ? (
-          <PinPicker onPick={onPick} onBack={() => setView('search')} />
+          <PinPicker
+            // 기본 국가 설정이 늦게 와 나라가 바뀌면 그 나라 지도로 새로 엽니다
+            key={country}
+            country={country}
+            onPick={onPick}
+            onBack={() => setView('search')}
+          />
         ) : confirming ? (
           <GoogleConfirm
             place={confirming}
@@ -256,12 +262,10 @@ export function CafePicker({
               )
             )}
 
-            {country === 'KR' && (
-              <button type="button" className={ui.btnSecondary} onClick={() => setView('pin')}>
-                <Icon name="pin" size={18} />
-                지도에서 직접 위치 지정
-              </button>
-            )}
+            <button type="button" className={ui.btnSecondary} onClick={() => setView('pin')}>
+              <Icon name="pin" size={18} />
+              지도에서 직접 위치 지정
+            </button>
           </>
         )}
       </div>

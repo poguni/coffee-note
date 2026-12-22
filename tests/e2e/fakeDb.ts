@@ -198,13 +198,17 @@ async function handleRest(route: Route, db: FakeDb) {
       }))
     }
     if (table === 'cn_cafes') found = [...found].reverse()
-    // 지도·가 보고 싶은 카페: visits:cn_visits(..., drinks:cn_drinks(...)) 임베드
+    // 지도·가 보고 싶은 카페: visits:cn_visits(..., drinks:cn_drinks(...), photos:cn_photos(...)) 임베드
     if (table === 'cn_cafes' && (params.get('select') ?? '').includes('visits:'))
       found = found.map((c) => ({
         ...c,
         visits: db.cn_visits
           .filter((v) => v.cafe_id === c.id)
-          .map((v) => ({ ...v, drinks: db.cn_drinks.filter((d) => d.visit_id === v.id) })),
+          .map((v) => ({
+            ...v,
+            drinks: db.cn_drinks.filter((d) => d.visit_id === v.id),
+            photos: db.cn_photos.filter((p) => p.visit_id === v.id),
+          })),
       }))
     const offset = Number(params.get('offset') ?? 0)
     const limit = Number(params.get('limit') ?? 0)
@@ -381,15 +385,16 @@ const GOOGLE_STUB = `
   function LatLngBounds() { this.pts = [] }
   LatLngBounds.prototype.extend = function (p) { this.pts.push(p); return this }
   LatLngBounds.prototype.getCenter = function () { return new LatLng(0, 0) }
-  function Map(el, o) { this.el = el; this.zoom = o.zoom || 5; this.mapId = o.mapId; el.setAttribute('data-fake-gmap', o.mapId || ''); window.__fakeGmap = this }
+  function Map(el, o) { this.el = el; this.c = o.center || { lat: 0, lng: 0 }; this.zoom = o.zoom || 5; this.mapId = o.mapId; el.setAttribute('data-fake-gmap', o.mapId || ''); window.__fakeGmap = this }
   Map.prototype.getZoom = function () { return this.zoom }
   Map.prototype.setZoom = function (z) { this.zoom = z }
-  Map.prototype.setCenter = function () {}
+  Map.prototype.getCenter = function () { return new LatLng(this.c.lat, this.c.lng) }
+  Map.prototype.setCenter = function (c) { this.c = c; ((this._ls || {}).idle || []).forEach(function (f) { f() }) }
   Map.prototype.panTo = function () {}
   Map.prototype.fitBounds = function () { this.zoom = 10 }
   Map.prototype.getProjection = function () { return {} }
   Map.prototype.getBounds = function () { return null }
-  Map.prototype.addListener = function (t, f) { return on(this, t, f) }
+  Map.prototype.addListener = function (t, f) { var r = on(this, t, f); if (t === 'idle') f(); return r }
   function OverlayView() {}
   OverlayView.prototype.setMap = function (map) { var prev = this.__map; this.__map = map; if (map) { if (this.onAdd) this.onAdd() } else if (prev && this.onRemove) this.onRemove() }
   OverlayView.prototype.getMap = function () { return this.__map }

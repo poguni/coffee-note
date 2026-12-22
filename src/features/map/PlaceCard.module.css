@@ -44,7 +44,39 @@
   gap: 10px;
 }
 .text {
+  flex: 1;
   min-width: 0;
+}
+/* 대표 사진 (PRD M-05·P-03): 정사각형 작은 그림 */
+.photo {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border: var(--cn-border) solid var(--cn-ink);
+  border-radius: var(--cn-radius-sm);
+  background: var(--cn-chip);
+  overflow: hidden;
+}
+:global([data-theme='kissaten']) .photo {
+  border: 0;
+}
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* 평균 점수: 작은 이름표 + 점수 */
+.score {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.scoreLabel {
+  font-size: var(--cn-text-xs);
+  color: var(--cn-ink-muted);
 }
 .meta {
   margin: 0;

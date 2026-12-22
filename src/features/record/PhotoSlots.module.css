@@ -48,7 +48,7 @@
   gap: 4px;
 }
 .kind {
-  min-height: 36px;
+  min-height: var(--cn-touch);
   border: 1px solid var(--cn-ink);
   border-radius: var(--cn-radius-sm);
   background: var(--cn-surface-2);
@@ -61,7 +61,7 @@
 }
 .small {
   flex: 1;
-  min-height: 36px;
+  min-height: var(--cn-touch);
   border: 1px solid var(--cn-ink);
   border-radius: var(--cn-radius-sm);
   background: transparent;

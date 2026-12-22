@@ -18,7 +18,8 @@ test.describe('M3 일본 매장 찾기 (구글)', () => {
     await expect(
       picker.getByText('일본 매장을 구글 지도에서 찾아요.', { exact: false }),
     ).toBeVisible()
-    await expect(picker.getByRole('button', { name: '지도에서 직접 위치 지정' })).toBeHidden()
+    // 일본도 지도에서 직접 위치를 지정할 수 있음 (PRD M-03)
+    await expect(picker.getByRole('button', { name: '지도에서 직접 위치 지정' })).toBeVisible()
 
     await picker.getByRole('searchbox', { name: '매장 이름이나 동네' }).fill('喫茶')
     await expect(picker.getByText('Google Maps')).toBeVisible()

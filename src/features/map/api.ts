@@ -11,7 +11,7 @@ export const mapKeys = {
   places: ['records', 'map-places'] as const,
 }
 
-/** 지도와 가 보고 싶은 카페 목록이 함께 쓰는 매장 목록 (방문 수·최근 한 잔 포함) */
+/** 지도와 가 보고 싶은 카페 목록이 함께 쓰는 매장 목록 (방문 수·최근 한 잔·평균 점수·대표 사진 포함) */
 export function useMapPlaces() {
   return useQuery({
     queryKey: mapKeys.places,
@@ -19,7 +19,7 @@ export function useMapPlaces() {
       const { data, error } = await supabase
         .from('cn_cafes')
         .select(
-          `${CAFE_COLUMNS}, is_wishlist, created_at, visits:cn_visits(id, visited_at, created_at, drinks:cn_drinks(id, name, overall, created_at))`,
+          `${CAFE_COLUMNS}, is_wishlist, created_at, visits:cn_visits(id, visited_at, created_at, drinks:cn_drinks(id, name, overall, created_at), photos:cn_photos(thumb_path, is_cover, sort_order))`,
         )
       if (error) throw error
       return toMapPlaces((data ?? []) as unknown as CafeRow[])

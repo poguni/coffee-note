@@ -10,7 +10,7 @@ import { longDate } from '../../lib/dates'
 import { cafeAddress, jaLang, mapAppLink } from '../../lib/places'
 import { CoffeeMap } from '../map/CoffeeMap'
 import { placeArea, type MapPlace } from '../map/places'
-import { recordKeys, useAllRecords, useGooglePlaceAddress } from '../record/api'
+import { recordKeys, useAllRecords, useCoverUrls, useGooglePlaceAddress } from '../record/api'
 import type { DrinkRecord } from '../record/types'
 import { COUNTRY_LABELS, type Country } from '../settings/api'
 import { cafeStats, type CafeDetail, saveCafeNotes, useCafeDetail } from './api'
@@ -65,6 +65,7 @@ function CafeView({
   failed: boolean
 }) {
   const stats = cafeStats(records)
+  const photos = useCoverUrls(records)
   const isGoogle = cafe.provider === 'google'
   const googleAddress = useGooglePlaceAddress(cafe)
   const address = isGoogle ? googleAddress.data : cafeAddress(cafe)
@@ -79,6 +80,8 @@ function CafeView({
           visitCount: stats.visits,
           lastVisitedAt: stats.lastVisitedAt,
           latest: latest ? { id: latest.id, name: latest.name, stars: latest.stars } : null,
+          avgStars: stats.avgStars,
+          coverThumb: null,
           no: 1,
         }
       : null
@@ -171,7 +174,10 @@ function CafeView({
           <ul className={styles.cards}>
             {records.map((r) => (
               <li key={r.id}>
-                <RecordCard record={r} />
+                <RecordCard
+                  record={r}
+                  photoUrl={r.cover ? photos[r.cover.thumb_path] : undefined}
+                />
               </li>
             ))}
           </ul>
