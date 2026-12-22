@@ -1,0 +1,59 @@
+/* 한일 지도 틀 (DESIGN.md 6.6). 지도 높이는 부모가 정합니다 */
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+.frame {
+  position: relative;
+  flex: 1;
+  min-height: 280px;
+  border: var(--cn-border) solid var(--cn-ink);
+  border-radius: var(--cn-radius-md);
+  overflow: hidden;
+  background: var(--cn-surface-2);
+}
+:global([data-theme='kissaten']) .frame {
+  border: 1px solid var(--cn-line);
+  border-radius: 8px;
+}
+.map {
+  position: absolute;
+  inset: 0;
+}
+.status {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 12px;
+  margin: 0;
+  padding: 8px 12px;
+  background: var(--cn-surface);
+  color: var(--cn-ink);
+  border-radius: var(--cn-radius-sm);
+}
+
+/* 구글 고급 마커 내용: 아래 가운데가 좌표이므로 반만큼 내려 핀 한가운데를 좌표에 둡니다 */
+.googleSlot {
+  transform: translateY(50%);
+}
+
+/* 묶음 핀 */
+.cluster {
+  min-width: 44px;
+  height: 44px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: var(--cn-border) solid var(--cn-ink);
+  background: var(--cn-accent);
+  color: var(--cn-on-accent);
+  font-weight: 700;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(50%);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cn-accent) 30%, transparent);
+}

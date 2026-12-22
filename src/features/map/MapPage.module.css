@@ -1,0 +1,79 @@
+/* 한일 지도 화면 (시안 *-mobile-map) */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.kicker {
+  margin: 0;
+  font-family: var(--cn-font-accent);
+  font-size: 20px;
+  line-height: 1.1;
+  color: var(--cn-accent-text);
+}
+:global([data-theme='lab']) .kicker,
+:global([data-theme='kissaten']) .kicker {
+  font-size: var(--cn-text-xs);
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+:global([data-theme='kissaten']) .kicker {
+  color: var(--cn-ink-muted);
+}
+.title {
+  font-size: var(--cn-text-2xl);
+}
+.wish {
+  flex-shrink: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: var(--cn-border) solid var(--cn-ink);
+  border-radius: var(--cn-radius-pill);
+  background: transparent;
+  color: var(--cn-ink);
+  font-size: var(--cn-text-sm);
+  font-weight: 700;
+}
+.wish[aria-pressed='true'] {
+  background: var(--cn-ink);
+  color: var(--cn-surface);
+}
+:global([data-theme='lab']) .wish {
+  border-radius: 0;
+}
+:global([data-theme='kissaten']) .wish {
+  border-color: var(--cn-accent);
+}
+:global([data-theme='kissaten']) .wish[aria-pressed='true'] {
+  background: var(--cn-accent);
+  color: var(--cn-on-accent);
+}
+.wishMark {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px dashed currentColor;
+}
+/* 지도 높이: 모바일은 아래 매장 카드까지 한 화면에 들어오게, 넓은 화면은 더 크게 */
+.mapArea {
+  display: flex;
+  height: clamp(280px, 42dvh, 720px);
+}
+@media (min-width: 768px) {
+  .mapArea {
+    height: clamp(320px, 56dvh, 720px);
+  }
+}
+.hint {
+  margin: 0;
+  color: var(--cn-ink-muted);
+}

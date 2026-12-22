@@ -1,0 +1,129 @@
+/* 가 보고 싶은 카페 (시안 없음: DESIGN.md 토큰과 부품 규칙으로) */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+.kicker {
+  margin: 0;
+  font-size: var(--cn-text-sm);
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--cn-accent-text);
+}
+:global([data-theme='lab']) .kicker {
+  font-family: var(--cn-font-accent);
+}
+.title {
+  font-size: var(--cn-text-3xl);
+}
+.message {
+  margin: 0;
+  color: var(--cn-ink-muted);
+}
+.message:empty {
+  display: none;
+}
+.empty {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.empty p {
+  margin: 0;
+}
+.emptyTitle {
+  font-size: var(--cn-text-lg);
+}
+.country {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.countryTitle {
+  font-size: var(--cn-text-xl);
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+.count {
+  font-size: var(--cn-text-sm);
+  font-weight: 400;
+  color: var(--cn-ink-muted);
+}
+.city {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.cityTitle {
+  font-size: var(--cn-text-md);
+  color: var(--cn-accent-text);
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 14px;
+  background: var(--cn-surface);
+  border: var(--cn-border) dashed var(--cn-ink);
+  border-radius: var(--cn-radius-md);
+}
+:global([data-theme='kissaten']) .item {
+  border: 1px dashed var(--cn-accent);
+}
+.itemText {
+  min-width: 0;
+  flex: 1 1 200px;
+}
+.itemName {
+  margin: 0;
+  font-family: var(--cn-font-display);
+  font-weight: 700;
+  font-size: var(--cn-text-md);
+  overflow-wrap: anywhere;
+}
+.itemSub {
+  margin: 0;
+  font-size: var(--cn-text-sm);
+  color: var(--cn-ink-muted);
+}
+.itemActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.itemActions > a {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: var(--cn-text-sm);
+}
+.remove {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  color: var(--cn-ink-muted);
+  border-radius: 50%;
+}

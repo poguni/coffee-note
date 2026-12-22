@@ -1,0 +1,84 @@
+/* 고른 매장 카드 (시안 *-mobile-map 아래 카드) */
+.card {
+  display: flex;
+  background: var(--cn-surface);
+  color: var(--cn-ink);
+  border: var(--cn-border) solid var(--cn-ink);
+  border-radius: var(--cn-radius-md);
+  overflow: hidden;
+}
+/* roastery: 왼쪽 국가 색 띠 */
+:global([data-theme='roastery']) .card::before {
+  content: '';
+  width: 12px;
+  flex-shrink: 0;
+  background: var(--cn-kr);
+}
+:global([data-theme='roastery']) .card[data-country='jp']::before {
+  background: var(--cn-jp);
+}
+/* kissaten: 밝은 종이 카드 */
+:global([data-theme='kissaten']) .card {
+  background: var(--cn-surface-paper);
+  color: var(--cn-paper-ink);
+  border: 0;
+  border-radius: 8px;
+  --cn-ink: var(--cn-paper-ink);
+  --cn-ink-muted: #4a392c;
+  --cn-accent: var(--cn-paper-ink);
+  --cn-on-accent: var(--cn-surface-paper);
+  --cn-kr: var(--cn-kr-paper);
+  --cn-jp: var(--cn-jp-paper);
+}
+.body {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+.text {
+  min-width: 0;
+}
+.meta {
+  margin: 0;
+  font-size: var(--cn-text-xs);
+  color: var(--cn-ink-muted);
+}
+:global([data-theme='lab']) .meta {
+  font-family: var(--cn-font-accent);
+}
+.name {
+  margin: 0;
+  font-family: var(--cn-font-display);
+  font-size: var(--cn-text-lg);
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.alias,
+.drink {
+  margin: 0;
+  font-size: var(--cn-text-sm);
+}
+.alias {
+  color: var(--cn-ink-muted);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.actions > * {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: var(--cn-text-sm);
+}
+.open {
+  flex: 1;
+}

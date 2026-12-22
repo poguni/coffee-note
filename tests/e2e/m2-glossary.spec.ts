@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright'
 import { emptyDb, seedRecord } from './fakeDb'
-import { expect, loginAsFake, setStoredTheme, test } from './fixtures'
+import { expect, loginAsFake, recentList, setStoredTheme, test } from './fixtures'
 
 const THEMES = ['roastery', 'lab', 'kissaten'] as const
 
@@ -150,11 +150,12 @@ test.describe('M2 한 잔 상세 2차', () => {
     const panel = page.getByRole('region', { name: /에티오피아 구지/ })
     await expect(panel).toBeVisible()
     await expect(panel.getByRole('img', { name: '바디 2단계, 진한 차' })).toBeVisible()
-    const first = page.getByRole('button', { name: /모노 로스터스/ })
+    const cards = recentList(page)
+    const first = cards.getByRole('button', { name: /모노 로스터스/ })
     await expect(first).toHaveAttribute('aria-pressed', 'true')
 
-    await page.getByRole('button', { name: /영도 브루바/ }).click()
-    await expect(page.getByRole('button', { name: /영도 브루바/ })).toHaveAttribute(
+    await cards.getByRole('button', { name: /영도 브루바/ }).click()
+    await expect(cards.getByRole('button', { name: /영도 브루바/ })).toHaveAttribute(
       'aria-pressed',
       'true',
     )

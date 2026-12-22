@@ -207,9 +207,10 @@ export function useDrink(id: string | undefined) {
 }
 
 /** 내가 저장한 매장 (최근에 고친 순). 매장 찾기에서 검색 전에 먼저 보여 줍니다 */
-export function useMyCafes() {
+export function useMyCafes(enabled = true) {
   return useQuery({
     queryKey: recordKeys.cafes,
+    enabled,
     queryFn: async (): Promise<Cafe[]> => {
       const { data, error } = await supabase
         .from('cn_cafes')
@@ -253,6 +254,26 @@ export async function findSavedCafe(provider: string, placeId: string): Promise<
   return data ? ({ ...data, tags: data.tags ?? [] } as Cafe) : null
 }
 
+/** 매장 하나 (새 기록을 그 매장으로 시작할 때). 없거나 id 형식이 아니면 null */
+export function useCafe(id: string | null) {
+  return useQuery({
+    queryKey: ['cafes', 'one', id],
+    enabled: Boolean(id),
+    // 매장을 빼거나 고친 뒤에 열 수 있으므로 남겨 두지 않고 열 때마다 새로 읽습니다
+    gcTime: 0,
+    queryFn: async (): Promise<Cafe | null> => {
+      if (!UUID.test(id!)) return null
+      const { data, error } = await supabase
+        .from('cn_cafes')
+        .select(CAFE_COLUMNS)
+        .eq('id', id!)
+        .maybeSingle()
+      if (error) throw error
+      return data ? ({ ...data, tags: data.tags ?? [] } as Cafe) : null
+    },
+  })
+}
+
 /** 사진 보기 주소 (비공개 버킷이라 서명된 주소, 1시간) */
 export function useSignedUrls(paths: string[]) {
   const sorted = [...new Set(paths)].sort()
@@ -280,7 +301,7 @@ function googleCity(components: AddressComponent[]) {
 }
 
 /** 고른 매장의 id. 같은 장소 ID로 저장한 매장이 있으면 다시 씁니다. created는 이번에 새로 만들었는지 */
-async function resolveCafe(choice: CafeChoice): Promise<{ id: string; created: boolean }> {
+export async function resolveCafe(choice: CafeChoice): Promise<{ id: string; created: boolean }> {
   if (choice.kind === 'existing') return { id: choice.cafe.id, created: false }
 
   if (choice.kind === 'place' || choice.kind === 'google') {

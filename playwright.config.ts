@@ -14,6 +14,11 @@ export default defineConfig({
       VITE_SUPABASE_URL: 'https://exsxsbqrjuwnvdssohae.supabase.co',
       VITE_SUPABASE_ANON_KEY: 'e2e-anon-key',
       VITE_KAKAO_JS_KEY: 'e2e-fake-key',
+      // .env.local의 실제 구글 키·지도 ID 대신 가짜 값을 씁니다 (구글 지도 요청도 가로챔)
+      VITE_GOOGLE_MAPS_KEY: 'e2e-fake-key',
+      VITE_GOOGLE_MAP_ID_ROASTERY: 'e2e-map-roastery',
+      VITE_GOOGLE_MAP_ID_LAB: 'e2e-map-lab',
+      VITE_GOOGLE_MAP_ID_KISSATEN: 'e2e-map-kissaten',
     },
   },
   projects: [

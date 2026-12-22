@@ -120,6 +120,12 @@ export function DrinkPage() {
               {record.cafe.name_alias && (
                 <span className={styles.alias}> ({record.cafe.name_alias})</span>
               )}
+              {record.cafe.lat === null && (
+                <span className={styles.alias}>
+                  {' '}
+                  · 구글 지도에서 사라진 장소라 지도에 표시하지 않아요
+                </span>
+              )}
             </dd>
             {address && (
               <>

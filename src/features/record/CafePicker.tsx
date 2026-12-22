@@ -51,9 +51,12 @@ const SEARCH_INFO: Record<Country, { service: string; note: string; placeholder:
 export function CafePicker({
   onPick,
   onClose,
+  purpose = 'record',
 }: {
   onPick: (choice: CafeChoice) => void
   onClose: () => void
+  /** 'wishlist'면 가 보고 싶은 곳을 담는 용도: 저장한 매장 목록은 숨깁니다 (구현 계획 3-6) */
+  purpose?: 'record' | 'wishlist'
 }) {
   const titleId = useId()
   const [view, setView] = useState<'search' | 'pin'>('search')
@@ -78,7 +81,7 @@ export function CafePicker({
   const [submitted, setSubmitted] = useState('')
   const debounced = useDebounced(query.trim(), DEBOUNCE_MS)
   const q = submitted === query.trim() ? submitted : debounced
-  const mine = useMyCafes()
+  const mine = useMyCafes(purpose === 'record')
   const search = useQuery({
     queryKey: ['places', country, q],
     queryFn: () => searchPlaces(country, q),
@@ -101,7 +104,13 @@ export function CafePicker({
             <Icon name="close" />
           </button>
           <h2 id={titleId} className={styles.title}>
-            {view === 'pin' ? '지도에서 위치 지정' : confirming ? '매장 확인' : '매장 찾기'}
+            {view === 'pin'
+              ? '지도에서 위치 지정'
+              : confirming
+                ? '매장 확인'
+                : purpose === 'wishlist'
+                  ? '가 보고 싶은 곳 찾기'
+                  : '매장 찾기'}
           </h2>
         </header>
 
@@ -110,6 +119,7 @@ export function CafePicker({
         ) : confirming ? (
           <GoogleConfirm
             place={confirming}
+            confirmLabel={purpose === 'wishlist' ? '이 매장 담기' : '이 매장으로 정하기'}
             onPick={onPick}
             onBack={() => {
               setConfirming(null)
@@ -215,6 +225,7 @@ export function CafePicker({
                 {country === 'JP' && search.data && search.data.length > 0 && <GoogleAttribution />}
               </section>
             ) : (
+              purpose === 'record' &&
               mine.data &&
               mine.data.length > 0 && (
                 <section aria-labelledby={`${titleId}-mine`}>
@@ -275,10 +286,12 @@ function GoogleAttribution() {
  */
 function GoogleConfirm({
   place,
+  confirmLabel,
   onPick,
   onBack,
 }: {
   place: GooglePlaceResult
+  confirmLabel: string
   onPick: (choice: CafeChoice) => void
   onBack: () => void
 }) {
@@ -375,7 +388,7 @@ function GoogleConfirm({
           검색으로
         </button>
         <button type="button" className={ui.btnPrimary} onClick={confirm}>
-          이 매장으로 정하기
+          {confirmLabel}
         </button>
       </div>
     </div>

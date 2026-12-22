@@ -103,6 +103,7 @@ function matches(row: Row, params: URLSearchParams): boolean {
     const [op, ...rest] = expr.split('.')
     const value = rest.join('.')
     if (op === 'eq' && String(row[col]) !== value) return false
+    if (op === 'lt' && !(row[col] !== null && String(row[col]) < value)) return false
     if (op === 'in') {
       const list = value
         .replace(/^\(|\)$/g, '')
@@ -126,6 +127,12 @@ function visitWithRelations(db: FakeDb, v: Row): Row {
     photos: db.cn_photos.filter((p) => p.visit_id === v.id),
     drinks: db.cn_drinks.filter((d) => d.visit_id === v.id).map((d) => drinkWithBean(db, d)),
   }
+}
+
+/** DB 트리거 흉내: 매장에 방문이 붙으면 가 보고 싶은 곳 표시를 끔 (cn_visits_clear_wishlist) */
+function clearWishlist(db: FakeDb, cafeId: unknown) {
+  const cafe = db.cn_cafes.find((c) => c.id === cafeId)
+  if (cafe) cafe.is_wishlist = false
 }
 
 async function handleRest(route: Route, db: FakeDb) {
@@ -191,6 +198,14 @@ async function handleRest(route: Route, db: FakeDb) {
       }))
     }
     if (table === 'cn_cafes') found = [...found].reverse()
+    // 지도·가 보고 싶은 카페: visits:cn_visits(..., drinks:cn_drinks(...)) 임베드
+    if (table === 'cn_cafes' && (params.get('select') ?? '').includes('visits:'))
+      found = found.map((c) => ({
+        ...c,
+        visits: db.cn_visits
+          .filter((v) => v.cafe_id === c.id)
+          .map((v) => ({ ...v, drinks: db.cn_drinks.filter((d) => d.visit_id === v.id) })),
+      }))
     const limit = Number(params.get('limit') ?? 0)
     if (limit) found = found.slice(0, limit)
     if (wantsObject && found.length === 0) return route.fulfill({ status: 200, json: null })
@@ -205,6 +220,7 @@ async function handleRest(route: Route, db: FakeDb) {
       }
     }
     const inserted = (Array.isArray(body) ? body : [body]).map((v: Row) => insertRow(db, table, v))
+    if (table === 'cn_visits') for (const v of inserted) clearWishlist(db, v.cafe_id)
     return returning ? reply(inserted, 201) : route.fulfill({ status: 201, body: '' })
   }
   if (method === 'PATCH') {
@@ -217,10 +233,14 @@ async function handleRest(route: Route, db: FakeDb) {
       }
     }
     for (const r of changed) Object.assign(r, body, { updated_at: now() })
+    if (table === 'cn_visits' && 'cafe_id' in body) clearWishlist(db, body.cafe_id)
     return returning ? reply(changed) : route.fulfill({ status: 204, body: '' })
   }
   if (method === 'DELETE') {
     const gone = rows.filter((r) => matches(r, params))
+    // 방문이 있는 매장은 지울 수 없음 (외래 키 on delete restrict)
+    if (table === 'cn_cafes' && gone.some((c) => db.cn_visits.some((v) => v.cafe_id === c.id)))
+      return route.fulfill({ status: 409, json: { code: '23503', message: 'foreign key' } })
     ;(db[table] as Row[]) = rows.filter((r) => !gone.includes(r))
     // 잔을 지우면 그 잔의 음료 사진은 연결만 풀립니다 (on delete set null)
     if (table === 'cn_drinks')
@@ -320,19 +340,71 @@ export const FAKE_GOOGLE_PLACES = [
   },
 ]
 
-/** 카카오맵 SDK 대역: 지도 가운데를 옮기면 idle 이벤트를 부릅니다 (window.__fakeMap) */
+/**
+ * 카카오맵 SDK 대역: 지도 가운데를 옮기면 idle 이벤트를 부릅니다 (window.__fakeMap).
+ * 커스텀 오버레이는 지도 엘리먼트 안에 내용을 그대로 붙입니다 (핀 버튼을 누를 수 있게).
+ */
 const KAKAO_STUB = `
 window.kakao = { maps: {
   load: function (cb) { cb() },
   LatLng: function (lat, lng) { this.getLat = function () { return lat }; this.getLng = function () { return lng } },
+  LatLngBounds: function () { this.extend = function () {} },
   Map: function (el, o) {
-    var self = this; self._idle = []; self.c = o.center; el.setAttribute('data-fake-map', '1'); window.__fakeMap = self
+    var self = this; self._idle = []; self.c = o.center; self.el = el; el.setAttribute('data-fake-map', '1'); window.__fakeMap = self
     self.getCenter = function () { return self.c }
     self.setCenter = function (c) { self.c = c; self._idle.forEach(function (f) { f() }) }
     self.relayout = function () {}
+    self.setLevel = function () {}
+    self.setBounds = function () {}
+    self.panTo = function (c) { self.c = c }
+  },
+  CustomOverlay: function (o) {
+    var self = this; self.content = o.content; self.map = null
+    self.setMap = function (m) { self.map = m; if (m) m.el.appendChild(self.content); else self.content.remove() }
+    self.setPosition = function () {}
+    if (o.map) self.setMap(o.map)
   },
   event: { addListener: function (t, type, fn) { if (type === 'idle') { t._idle.push(fn); fn() } } }
 } }`
+
+/**
+ * 구글 지도 JavaScript API 대역: 불러오기(js-api-loader의 콜백), 지도, 고급 마커, 묶음 핀이 쓰는 만큼만.
+ * 마커를 지도에 올리면 내용 엘리먼트를 지도 엘리먼트 안에 붙입니다 (window.__fakeGmap).
+ */
+const GOOGLE_STUB = `
+(function () {
+  var g = window.google = window.google || {}; var m = g.maps = g.maps || {};
+  function on(target, type, fn) { (target._ls = target._ls || {}); (target._ls[type] = target._ls[type] || []).push(fn); return { remove: function () {} } }
+  function LatLng(a, b) { this._a = a; this._b = b }
+  LatLng.prototype.lat = function () { return this._a }; LatLng.prototype.lng = function () { return this._b }
+  function LatLngBounds() { this.pts = [] }
+  LatLngBounds.prototype.extend = function (p) { this.pts.push(p); return this }
+  LatLngBounds.prototype.getCenter = function () { return new LatLng(0, 0) }
+  function Map(el, o) { this.el = el; this.zoom = o.zoom || 5; this.mapId = o.mapId; el.setAttribute('data-fake-gmap', o.mapId || ''); window.__fakeGmap = this }
+  Map.prototype.getZoom = function () { return this.zoom }
+  Map.prototype.setZoom = function (z) { this.zoom = z }
+  Map.prototype.setCenter = function () {}
+  Map.prototype.panTo = function () {}
+  Map.prototype.fitBounds = function () { this.zoom = 10 }
+  Map.prototype.getProjection = function () { return {} }
+  Map.prototype.getBounds = function () { return null }
+  Map.prototype.addListener = function (t, f) { return on(this, t, f) }
+  function OverlayView() {}
+  OverlayView.prototype.setMap = function (map) { var prev = this.__map; this.__map = map; if (map) { if (this.onAdd) this.onAdd() } else if (prev && this.onRemove) this.onRemove() }
+  OverlayView.prototype.getMap = function () { return this.__map }
+  OverlayView.prototype.getProjection = function () { return {} }
+  function AdvancedMarkerElement(o) { this.position = o.position; this.content = o.content || document.createElement('div'); this.title = o.title || ''; this._map = null; if (o.title) this.content.setAttribute('title', o.title); if (o.map) this.map = o.map }
+  Object.defineProperty(AdvancedMarkerElement.prototype, 'map', {
+    get: function () { return this._map },
+    set: function (v) { this._map = v; if (v) v.el.appendChild(this.content); else this.content.remove() }
+  })
+  AdvancedMarkerElement.prototype.addListener = function (t, f) { this.content.addEventListener('click', f); return { remove: function () {} } }
+  m.LatLng = LatLng; m.LatLngBounds = LatLngBounds; m.Map = Map; m.OverlayView = OverlayView
+  m.marker = { AdvancedMarkerElement: AdvancedMarkerElement }
+  m.event = { trigger: function () {}, addListener: function (t, type, fn) { return on(t, type, fn) }, removeListener: function () {} }
+  m.importLibrary = function (name) { return Promise.resolve(name === 'maps' ? { Map: Map } : name === 'marker' ? { AdvancedMarkerElement: AdvancedMarkerElement } : {}) }
+  if (m.__ib__) m.__ib__()
+})()`
 
 export async function installFakeBackend(page: Page, db: FakeDb) {
   await page.route('**/rest/v1/cn_*', (route) => handleRest(route, db))
@@ -373,6 +445,9 @@ export async function installFakeBackend(page: Page, db: FakeDb) {
   })
   await page.route('**/dapi.kakao.com/v2/maps/sdk.js*', (route) =>
     route.fulfill({ contentType: 'application/javascript', body: KAKAO_STUB }),
+  )
+  await page.route('**/maps.googleapis.com/maps/api/js*', (route) =>
+    route.fulfill({ contentType: 'application/javascript', body: GOOGLE_STUB }),
   )
 }
 

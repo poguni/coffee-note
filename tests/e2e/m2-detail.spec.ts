@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { emptyDb, seedRecord } from './fakeDb'
-import { cardRole, expect, loginAsFake, setStoredTheme, test } from './fixtures'
+import { cardRole, expect, recentList, loginAsFake, setStoredTheme, test } from './fixtures'
 
 const THEMES = ['roastery', 'lab', 'kissaten'] as const
 
@@ -110,9 +110,9 @@ test.describe('M2 자세한 기록', () => {
     })
 
     await page.goto('/')
-    await expect(page.getByRole(cardRole(info), { name: /모노 로스터스/ })).not.toContainText(
-      '보완 필요',
-    )
+    await expect(
+      recentList(page).getByRole(cardRole(info), { name: /모노 로스터스/ }),
+    ).not.toContainText('보완 필요')
   })
 
   test('음료 유형을 바꾸면 평가 항목이 바뀌고, 그 유형에 없는 값은 저장하지 않는다', async ({

@@ -8,12 +8,21 @@ export const COUNTRIES = ['KR', 'JP'] as const
 export type Country = (typeof COUNTRIES)[number]
 export const COUNTRY_LABELS: Record<Country, string> = { KR: '한국', JP: '일본' }
 
+/** 지도 탭: 한국(카카오맵), 일본(구글 지도), 전체(구글 지도) */
+export const MAP_TABS = ['all', 'kr', 'jp'] as const
+export type MapTab = (typeof MAP_TABS)[number]
+export function isMapTab(value: unknown): value is MapTab {
+  return typeof value === 'string' && (MAP_TABS as readonly string[]).includes(value)
+}
+
 export interface Settings {
   theme: Theme
   beginnerMode: boolean
   defaultCountry: Country
   /** 사진을 저장할 때의 화질 (기본·중간·원본) */
   photoQuality: PhotoQuality
+  /** 지도 화면에서 마지막으로 본 탭 (없으면 기본 국가의 탭) */
+  lastMapTab: MapTab | null
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -21,6 +30,7 @@ export const DEFAULT_SETTINGS: Settings = {
   beginnerMode: true,
   defaultCountry: 'KR',
   photoQuality: DEFAULT_PHOTO_QUALITY,
+  lastMapTab: null,
 }
 
 type SettingsRow = {
@@ -28,6 +38,7 @@ type SettingsRow = {
   beginner_mode: boolean
   default_country: string
   photo_quality?: string
+  last_map_tab?: string | null
 }
 
 /** DB 행 → 앱 설정. 모르는 값은 기본값으로 바꿉니다. */
@@ -40,10 +51,11 @@ export function toSettings(row: SettingsRow | null): Settings {
       ? (row.default_country as Country)
       : 'KR',
     photoQuality: isPhotoQuality(row.photo_quality) ? row.photo_quality : DEFAULT_PHOTO_QUALITY,
+    lastMapTab: isMapTab(row.last_map_tab) ? row.last_map_tab : null,
   }
 }
 
-const COLUMNS = 'theme, beginner_mode, default_country, photo_quality'
+const COLUMNS = 'theme, beginner_mode, default_country, photo_quality, last_map_tab'
 export const settingsKey = ['settings'] as const
 
 export async function fetchSettings(): Promise<Settings> {
@@ -79,6 +91,7 @@ type SettingsPatch = Partial<{
   beginner_mode: boolean
   default_country: Country
   photo_quality: PhotoQuality
+  last_map_tab: MapTab
 }>
 
 /** 설정 저장. 첫 로그인 때 행을 만들지 못했어도 저장이 사라지지 않도록 upsert로 씁니다. */
@@ -106,6 +119,7 @@ export function useSaveSettings(userId: string | undefined) {
           ...(patch.beginner_mode !== undefined && { beginnerMode: patch.beginner_mode }),
           ...(patch.default_country !== undefined && { defaultCountry: patch.default_country }),
           ...(patch.photo_quality !== undefined && { photoQuality: patch.photo_quality }),
+          ...(patch.last_map_tab !== undefined && { lastMapTab: patch.last_map_tab }),
         })
       }
       return { before }

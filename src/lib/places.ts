@@ -206,26 +206,29 @@ export function kakaoMapUrl(cafe: {
   provider: string
   provider_place_id: string | null
   name: string
-  lat: number
-  lng: number
+  lat: number | null
+  lng: number | null
 }): string {
   if (cafe.provider === 'kakao' && cafe.provider_place_id)
     return `https://place.map.kakao.com/${encodeURIComponent(cafe.provider_place_id)}`
   const name = encodeURIComponent(cafe.name.replace(/[,/]/g, ' '))
+  if (cafe.lat === null || cafe.lng === null) return `https://map.kakao.com/link/search/${name}`
   return `https://map.kakao.com/link/map/${name},${cafe.lat},${cafe.lng}`
 }
 
-/** 구글 지도에서 열기 (PRD M-07): 장소 ID가 있으면 그 장소, 없으면 좌표 */
+/** 구글 지도에서 열기 (PRD M-07): 장소 ID가 있으면 그 장소, 없으면 좌표, 좌표도 없으면 이름으로 찾기 */
 export function googleMapUrl(cafe: {
   provider: string
   provider_place_id: string | null
   name: string
-  lat: number
-  lng: number
+  lat: number | null
+  lng: number | null
 }): string {
   const base = 'https://www.google.com/maps/search/?api=1'
   if (cafe.provider === 'google' && cafe.provider_place_id)
     return `${base}&query=${encodeURIComponent(cafe.name)}&query_place_id=${encodeURIComponent(cafe.provider_place_id)}`
+  if (cafe.lat === null || cafe.lng === null)
+    return `${base}&query=${encodeURIComponent(cafe.name)}`
   return `${base}&query=${cafe.lat},${cafe.lng}`
 }
 
@@ -235,8 +238,8 @@ export function mapAppLink(cafe: {
   provider: string
   provider_place_id: string | null
   name: string
-  lat: number
-  lng: number
+  lat: number | null
+  lng: number | null
 }): { href: string; label: string } {
   if (cafe.country === 'KR' && cafe.provider !== 'google')
     return { href: kakaoMapUrl(cafe), label: '카카오맵에서 열기' }

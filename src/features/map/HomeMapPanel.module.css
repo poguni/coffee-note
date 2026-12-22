@@ -1,0 +1,35 @@
+/* 데스크톱 홈 지도 패널 (시안 A·B·C 데스크톱 "지도 + 최근 기록") */
+.panel {
+  flex: 2 1 560px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 24px;
+  background: var(--cn-surface);
+  border: var(--cn-border) solid var(--cn-ink);
+  border-radius: var(--cn-radius-lg);
+}
+:global([data-theme='kissaten']) .panel {
+  border: 0;
+  border-radius: 10px;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.title {
+  font-size: var(--cn-text-2xl);
+}
+.map {
+  display: flex;
+  aspect-ratio: 860 / 460;
+}
+.note {
+  margin: 0;
+  font-size: var(--cn-text-sm);
+  color: var(--cn-ink-muted);
+}

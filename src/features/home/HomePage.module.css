@@ -151,6 +151,18 @@
   }
 }
 
+/* 데스크톱 홈: 지도 + 최근 기록 (DESIGN.md 5.1) */
+.mapRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+}
+.mapRow > .recent {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
 /* 최근 기록: 최소 폭만 정해 넓을수록 열이 늘어남 (DESIGN.md 5.1) */
 .recent {
   display: flex;

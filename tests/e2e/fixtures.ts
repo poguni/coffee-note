@@ -43,6 +43,7 @@ export type FakeSettings = {
   beginner_mode: boolean
   default_country: string
   photo_quality?: string
+  last_map_tab?: string | null
 }
 
 export interface FakeServer {
@@ -130,4 +131,9 @@ export { expect }
 /** 홈의 기록 카드 역할: 데스크톱은 아래 상세 패널을 바꾸는 선택 버튼(L-06), 그 밖에는 상세로 가는 링크 */
 export function cardRole(info: { project: { name: string } }): 'button' | 'link' {
   return info.project.name === 'desktop' ? 'button' : 'link'
+}
+
+/** 홈의 최근 기록 목록 (데스크톱 홈에는 같은 매장 이름의 지도 핀도 있어 카드는 이 안에서 찾습니다) */
+export function recentList(page: Page) {
+  return page.locator('section[aria-labelledby="recent-title"]')
 }

@@ -75,8 +75,8 @@ export type Database = {
           district: string | null
           id: string
           is_wishlist: boolean
-          lat: number
-          lng: number
+          lat: number | null
+          lng: number | null
           memo: string | null
           name: string
           name_alias: string | null
@@ -99,8 +99,8 @@ export type Database = {
           district?: string | null
           id?: string
           is_wishlist?: boolean
-          lat: number
-          lng: number
+          lat?: number | null
+          lng?: number | null
           memo?: string | null
           name: string
           name_alias?: string | null
@@ -122,8 +122,8 @@ export type Database = {
           district?: string | null
           id?: string
           is_wishlist?: boolean
-          lat?: number
-          lng?: number
+          lat?: number | null
+          lng?: number | null
           memo?: string | null
           name?: string
           name_alias?: string | null

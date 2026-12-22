@@ -12,7 +12,7 @@ import { CafePicker } from './CafePicker'
 import { PhotoSlots } from './PhotoSlots'
 import styles from './RecordForm.module.css'
 import type { PhotoSaved } from './api'
-import type { CafeChoice, DrinkRecord, PhotoDraft, RecordInput } from './types'
+import type { Cafe, CafeChoice, DrinkRecord, PhotoDraft, RecordInput } from './types'
 
 /** 머리글 오른쪽 문구와 저장 버튼 이름 (시안 A·B·C 빠른 기록) */
 const TAGLINE: Record<Theme, string> = {
@@ -78,6 +78,7 @@ function initialFrom(record: DrinkRecord | undefined) {
  */
 export function RecordForm({
   record,
+  initialCafe,
   onSubmit,
   onClose,
   onSavingChange,
@@ -85,6 +86,8 @@ export function RecordForm({
 }: {
   /** 있으면 고치기 */
   record?: DrinkRecord
+  /** 새 기록을 이 매장으로 시작 (가 보고 싶은 카페·지도에서 "기록 남기기") */
+  initialCafe?: Cafe
   /**
    * 저장. 사진 한 장을 올릴 때마다 onPhotoSaved로 알려 주면 그 사진을 '이미 올린 사진'으로 바꿉니다.
    * mode가 'detail'이면 저장한 뒤 자세한 기록으로 이어 갑니다 (새 기록에서만).
@@ -98,7 +101,9 @@ export function RecordForm({
   const { theme } = useTheme()
   const id = useId()
   const init = initialFrom(record)
-  const [cafe, setCafe] = useState<CafeChoice | null>(init?.cafe ?? null)
+  const [cafe, setCafe] = useState<CafeChoice | null>(
+    init?.cafe ?? (initialCafe ? { kind: 'existing', cafe: initialCafe } : null),
+  )
   const [picking, setPicking] = useState(false)
   const [visitedAt, setVisitedAt] = useState(init?.visitedAt ?? todayISO())
   const [name, setName] = useState(init?.name ?? '')

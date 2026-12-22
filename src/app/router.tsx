@@ -57,7 +57,11 @@ export const routes = [
                 Component: m.SettingsPage,
               })),
           },
-          { path: '/map', element: <PlannedPage title="한일 지도" milestone="M3" /> },
+          {
+            // 한일 지도 (구현 계획 3-4): /map?tab=kr|jp|all
+            path: '/map',
+            lazy: () => import('../features/map/MapPage').then((m) => ({ Component: m.MapPage })),
+          },
           // 용어 사전 (구현 계획 2-9): 모바일은 /glossary/:id에서 상세만, 데스크톱은 목록 옆에 상세
           ...['/glossary', '/glossary/:id'].map((path) => ({
             path,
@@ -67,7 +71,14 @@ export const routes = [
               })),
           })),
           { path: '/taste', element: <PlannedPage title="내 취향" milestone="M4" /> },
-          { path: '/wishlist', element: <PlannedPage title="가 보고 싶은 카페" milestone="M3" /> },
+          {
+            // 가 보고 싶은 카페 (구현 계획 3-6)
+            path: '/wishlist',
+            lazy: () =>
+              import('../features/wishlist/WishlistPage').then((m) => ({
+                Component: m.WishlistPage,
+              })),
+          },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

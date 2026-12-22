@@ -19,8 +19,9 @@ export interface Cafe {
   provider_place_id: string | null
   /** 구글 매장의 좌표를 받은 시각 (30일 안에 다시 받음, 구현 계획 M3-0) */
   coords_fetched_at: string | null
-  lat: number
-  lng: number
+  /** 구글에서 없어진 장소는 좌표를 지워 비어 있습니다 (지도에 그리지 않음) */
+  lat: number | null
+  lng: number | null
   /** 매장 특징 태그 (PRD 5.7) */
   tags: string[]
 }

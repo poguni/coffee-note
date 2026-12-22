@@ -2,7 +2,15 @@ import AxeBuilder from '@axe-core/playwright'
 import type { Page } from '@playwright/test'
 import { SEOUL_CAFE_EXIF, withExif } from '../../src/test/exifJpeg'
 import { emptyDb, seedRecord } from './fakeDb'
-import { cardRole, expect, FAKE_USER, loginAsFake, setStoredTheme, test } from './fixtures'
+import {
+  cardRole,
+  expect,
+  recentList,
+  FAKE_USER,
+  loginAsFake,
+  setStoredTheme,
+  test,
+} from './fixtures'
 
 const THEMES = ['roastery', 'lab', 'kissaten'] as const
 
@@ -74,7 +82,7 @@ test.describe('M1 빠른 기록', () => {
 
     await expect(page.getByRole('dialog')).toBeHidden()
     await expect(page).toHaveURL(/\/$/)
-    const card = page.getByRole(cardRole(info), { name: /모노 로스터스/ })
+    const card = recentList(page).getByRole(cardRole(info), { name: /모노 로스터스/ })
     await expect(card).toBeVisible()
     await expect(card).toContainText('보완 필요')
     await expect(card).toContainText('에티오피아 구지 함벨라 · 핸드드립')
@@ -284,7 +292,9 @@ test.describe('M1 세 테마 화면', () => {
       await setStoredTheme(page, theme)
       await loginAsFake(page, { theme, beginner_mode: true, default_country: 'KR' }, { db })
       await page.goto('/')
-      const cards = page.getByRole(cardRole(info), { name: /모노 로스터스|喫茶 ほたる/ })
+      const cards = recentList(page).getByRole(cardRole(info), {
+        name: /모노 로스터스|喫茶 ほたる/,
+      })
       await expect(cards).toHaveCount(2)
       if (theme === 'lab')
         await expect(page.getByText('KR-0001 · 2026.12.14', { exact: true })).toBeVisible()

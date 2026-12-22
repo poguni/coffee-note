@@ -12,6 +12,7 @@ describe('toSettings', () => {
       beginnerMode: true,
       defaultCountry: 'KR',
       photoQuality: 'standard',
+      lastMapTab: null,
     })
   })
 
@@ -22,12 +23,14 @@ describe('toSettings', () => {
         beginner_mode: false,
         default_country: 'JP',
         photo_quality: 'original',
+        last_map_tab: 'jp',
       }),
     ).toEqual({
       theme: 'kissaten',
       beginnerMode: false,
       defaultCountry: 'JP',
       photoQuality: 'original',
+      lastMapTab: 'jp',
     })
   })
 
@@ -37,8 +40,10 @@ describe('toSettings', () => {
       beginner_mode: true,
       default_country: 'TW',
       photo_quality: 'ultra',
+      last_map_tab: 'tw',
     })
     expect(s.theme).toBe('roastery')
+    expect(s.lastMapTab).toBeNull()
     expect(s.defaultCountry).toBe('KR')
     expect(s.photoQuality).toBe('standard')
     expect(

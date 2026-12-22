@@ -11,7 +11,8 @@ import { useMediaQuery } from '../../lib/useMediaQuery'
 import { useTheme } from '../../theme/ThemeContext'
 import type { Theme } from '../../theme/themes'
 import { DrinkDetailSections } from '../drink/DrinkDetailSections'
-import { useRecentRecords } from '../record/api'
+import { HomeMapPanel } from '../map/HomeMapPanel'
+import { useDrink, useRecentRecords } from '../record/api'
 import type { DrinkRecord } from '../record/types'
 import styles from './HomePage.module.css'
 
@@ -101,9 +102,14 @@ const RECENT_TITLE: Record<Theme, string> = {
 function RecentRecords() {
   const { theme } = useTheme()
   const { data, isPending, isError } = useRecentRecords()
-  // 데스크톱에서는 카드를 누르면 아래 한 잔 상세 패널이 바뀝니다 (PRD L-06, DESIGN.md 5.3)
+  // 데스크톱에서는 카드·지도 핀을 누르면 아래 한 잔 상세 패널이 바뀝니다 (PRD L-06, DESIGN.md 5.3)
   const desktop = useMediaQuery('(min-width: 1024px)')
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  /** 지도 핀으로 고른 매장 (그 한 잔을 불러오는 동안에도 지도가 다른 매장으로 가지 않게) */
+  const [pinCafeId, setPinCafeId] = useState<string | null>(null)
+  // 지도 핀으로 고른 한 잔이 최근 기록에 없으면 따로 불러옵니다
+  const inList = data?.find((r) => r.id === selectedId)
+  const fetched = useDrink(desktop && selectedId && data && !inList ? selectedId : undefined)
   if (isPending) return <p role="status">기록을 불러오는 중…</p>
   if (isError)
     return (
@@ -112,35 +118,50 @@ function RecentRecords() {
       </p>
     )
   if (data.length === 0) return <EmptyState />
-  const selected = data.find((r) => r.id === selectedId) ?? data[0]
+  const selected = inList ?? fetched.data ?? data[0]
+  const loadingPick = Boolean(selectedId && !inList && !fetched.data && !fetched.isError)
+  const list = (
+    <section className={styles.recent} aria-labelledby="recent-title">
+      <h2 id="recent-title" className={styles.recentTitle}>
+        {RECENT_TITLE[theme]}
+      </h2>
+      <ul className={styles.cards}>
+        {data.map((r) => (
+          <li key={r.id}>
+            {desktop ? (
+              <RecordCard
+                record={r}
+                selected={r.id === selected.id}
+                onSelect={() => setSelectedId(r.id)}
+              />
+            ) : (
+              <RecordCard record={r} />
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+  if (!desktop) return list
   return (
     <>
-      <section className={styles.recent} aria-labelledby="recent-title">
-        <h2 id="recent-title" className={styles.recentTitle}>
-          {RECENT_TITLE[theme]}
-        </h2>
-        <ul className={styles.cards}>
-          {data.map((r) => (
-            <li key={r.id}>
-              {desktop ? (
-                <RecordCard
-                  record={r}
-                  selected={r.id === selected.id}
-                  onSelect={() => setSelectedId(r.id)}
-                />
-              ) : (
-                <RecordCard record={r} />
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
-      {desktop && <DetailPanel record={selected} />}
+      {/* 데스크톱: 지도(flex 2 1 560px) + 최근 기록(flex 1 1 320px) (구현 계획 3-7) */}
+      <div className={styles.mapRow}>
+        <HomeMapPanel
+          selectedCafeId={loadingPick ? pinCafeId : selected.cafe.id}
+          onPickDrink={(drinkId, cafeId) => {
+            setSelectedId(drinkId)
+            setPinCafeId(cafeId)
+          }}
+        />
+        {list}
+      </div>
+      <DetailPanel record={selected} />
     </>
   )
 }
 
-/** 홈: 인사 영역과 최근 기록. 요약 4칸·지도는 M3·M4에서 더합니다. 빠른 기록(/new)은 이 화면 위에 열립니다 */
+/** 홈: 인사 영역과 최근 기록(데스크톱은 지도 패널과 함께). 요약 4칸은 M4에서 더합니다. 빠른 기록(/new)은 이 화면 위에 열립니다 */
 export function HomePage() {
   return (
     <>

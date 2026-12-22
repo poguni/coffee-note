@@ -1,0 +1,123 @@
+/* 지도 핀 (DESIGN.md 6.6). 버튼은 44×44px, 표시(mark)가 좌표의 한가운데에 옵니다. 이름표는 오른쪽에 떠 있습니다 */
+.pin {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--cn-font-body);
+}
+/* 44×44 누름 영역 (핀 모양 위에 투명하게 겹침) */
+.hit {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+.hit:focus-visible {
+  outline: 3px solid var(--cn-accent);
+  outline-offset: 0;
+}
+.mark {
+  display: flex;
+  transition: transform 150ms;
+}
+.pin[data-selected] .mark {
+  transform: scale(1.3);
+}
+.label {
+  position: absolute;
+  left: 40px;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font-size: 12px;
+  line-height: 1.4;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--cn-ink);
+  color: var(--cn-surface);
+  pointer-events: none;
+}
+
+/* roastery: 원두 핀 + 어두운 이름표 */
+.bean {
+  fill: var(--cn-kr);
+  stroke: var(--cn-ink);
+  stroke-width: 1.6;
+}
+.pin[data-country='jp'] .bean {
+  fill: var(--cn-jp);
+}
+.pin[data-selected] .bean {
+  fill: var(--cn-ink);
+}
+.crease {
+  stroke: var(--cn-surface);
+  stroke-width: 1.6;
+}
+.pin[data-wish] .bean {
+  fill: var(--cn-surface);
+  stroke: var(--cn-accent-text);
+  stroke-dasharray: 3 2;
+}
+
+/* lab: 번호 원 */
+.num {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 4px;
+  border-radius: 999px;
+  border: 1.5px solid var(--cn-ink);
+  background: var(--cn-surface);
+  color: var(--cn-ink);
+  font-family: var(--cn-font-accent);
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pin[data-selected] .num {
+  background: var(--cn-accent);
+  color: var(--cn-on-accent);
+}
+.pin[data-wish] .num {
+  border-style: dashed;
+}
+:global([data-theme='lab']) .label {
+  font-family: var(--cn-font-accent);
+  border-radius: 0;
+}
+
+/* kissaten: 빛나는 점 (빛 번짐은 강도 불빛과 지도 핀에만, DESIGN.md 4장) */
+.light {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--cn-accent-light, #f6c47e);
+  box-shadow: 0 0 0 8px rgba(232, 164, 74, 0.25);
+}
+.pin[data-selected] .light {
+  background: var(--cn-kr);
+}
+.pin[data-wish] .light {
+  background: transparent;
+  border: 2px dashed var(--cn-accent);
+  box-shadow: none;
+}
+:global([data-theme='kissaten']) .label {
+  background: var(--cn-surface);
+  color: var(--cn-ink);
+  border: 1px solid var(--cn-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mark {
+    transition: none;
+  }
+}

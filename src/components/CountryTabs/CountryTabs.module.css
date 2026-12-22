@@ -1,0 +1,82 @@
+/* 국가 탭 (DESIGN.md 6.5). 모양은 테마마다 다르고, 터치 영역은 48px 이상 */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.tab {
+  min-height: 48px;
+  padding: 4px 8px;
+  border: var(--cn-border) solid var(--cn-ink);
+  border-radius: var(--cn-radius-sm);
+  background: transparent;
+  color: var(--cn-ink);
+  font-weight: 700;
+  font-size: var(--cn-text-sm);
+  line-height: 1.15;
+}
+.tab[aria-selected='true'] {
+  background: var(--cn-ink);
+  color: var(--cn-surface);
+}
+.sub {
+  display: block;
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* 데스크톱 홈 패널: 한 줄 */
+.compact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.compact .tab {
+  min-height: 44px;
+  padding: 2px 16px;
+}
+
+/* roastery: 살짝 기울어진 도장 */
+:global([data-theme='roastery']) .tab {
+  border-radius: 8px;
+}
+:global([data-theme='roastery']) .tab[data-tab='all'] {
+  transform: rotate(-1deg);
+}
+:global([data-theme='roastery']) .tab[data-tab='kr'] {
+  transform: rotate(1deg);
+}
+:global([data-theme='roastery']) .tab[data-tab='jp'] {
+  transform: rotate(-1.5deg);
+}
+
+/* lab: 붙어 있는 세그먼트 버튼 */
+:global([data-theme='lab']) .tabs {
+  gap: 0;
+  border: var(--cn-border) solid var(--cn-ink);
+  background: var(--cn-surface);
+}
+:global([data-theme='lab']) .tab {
+  border: 0;
+  border-radius: 0;
+  font-weight: 600;
+}
+:global([data-theme='lab']) .tab + .tab {
+  border-left: var(--cn-border) solid var(--cn-ink);
+}
+:global([data-theme='lab']) .sub {
+  font-family: var(--cn-font-accent);
+}
+
+/* kissaten: 짐 꼬리표 (한쪽만 둥근 모서리) */
+:global([data-theme='kissaten']) .tab {
+  border: 1px solid var(--cn-accent);
+  border-radius: 4px 14px 14px 4px;
+}
+:global([data-theme='kissaten']) .tab[aria-selected='true'] {
+  background: var(--cn-accent);
+  color: var(--cn-on-accent);
+}
+:global([data-theme='kissaten']) .sub {
+  letter-spacing: 1px;
+}
