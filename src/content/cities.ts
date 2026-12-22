@@ -41,3 +41,34 @@ export const CITY_EN: Record<string, string> = {
 export function cityEn(city: string | null): string | null {
   return city ? (CITY_EN[city] ?? null) : null
 }
+
+/**
+ * 일본 도시: 구글 주소 구성 요소의 시 이름(도쿄는 東京都) → [한글 표기, 영문 표기].
+ * 표에 없는 도시는 일본어 이름에서 '市'를 뺀 것을 그대로 씁니다.
+ */
+export const JP_CITIES: Record<string, readonly [string, string]> = {
+  東京都: ['도쿄', 'TOKYO'],
+  京都市: ['교토', 'KYOTO'],
+  大阪市: ['오사카', 'OSAKA'],
+  神戸市: ['고베', 'KOBE'],
+  奈良市: ['나라', 'NARA'],
+  横浜市: ['요코하마', 'YOKOHAMA'],
+  鎌倉市: ['가마쿠라', 'KAMAKURA'],
+  名古屋市: ['나고야', 'NAGOYA'],
+  金沢市: ['가나자와', 'KANAZAWA'],
+  福岡市: ['후쿠오카', 'FUKUOKA'],
+  北九州市: ['기타큐슈', 'KITAKYUSHU'],
+  札幌市: ['삿포로', 'SAPPORO'],
+  小樽市: ['오타루', 'OTARU'],
+  函館市: ['하코다테', 'HAKODATE'],
+  仙台市: ['센다이', 'SENDAI'],
+  広島市: ['히로시마', 'HIROSHIMA'],
+  岡山市: ['오카야마', 'OKAYAMA'],
+  高松市: ['다카마쓰', 'TAKAMATSU'],
+  松山市: ['마쓰야마', 'MATSUYAMA'],
+  長崎市: ['나가사키', 'NAGASAKI'],
+  熊本市: ['구마모토', 'KUMAMOTO'],
+  鹿児島市: ['가고시마', 'KAGOSHIMA'],
+  別府市: ['벳푸', 'BEPPU'],
+  那覇市: ['나하', 'NAHA'],
+}

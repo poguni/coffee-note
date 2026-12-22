@@ -52,7 +52,13 @@ const now = () => new Date(Date.now() + counter).toISOString()
 export function insertRow(db: FakeDb, table: keyof FakeDb, values: Row): Row {
   const base: Row = { id: uuid(), created_at: now(), updated_at: now() }
   if (table === 'cn_cafes')
-    Object.assign(base, { tags: [], is_wishlist: false, name_alias: null, memo: null })
+    Object.assign(base, {
+      tags: [],
+      is_wishlist: false,
+      name_alias: null,
+      memo: null,
+      coords_fetched_at: null,
+    })
   if (table === 'cn_visits')
     Object.assign(base, {
       is_detailed: false,
@@ -292,6 +298,28 @@ export const FAKE_PLACES = [
   },
 ]
 
+/** 구글 장소 검색 결과 (Places 텍스트 검색 응답을 Edge Function이 바꾼 모양) */
+export const FAKE_GOOGLE_PLACES = [
+  {
+    provider: 'google',
+    placeId: 'ChIJ-soiree',
+    name: '喫茶ソワレ',
+    address: '日本、〒600-8001 京都府京都市下京区真町95',
+    roadAddress: null,
+    lat: 35.0037,
+    lng: 135.7697,
+    category: '喫茶店',
+    isCafe: true,
+    components: [
+      { text: '日本', types: ['country', 'political'] },
+      { text: '京都府', types: ['administrative_area_level_1', 'political'] },
+      { text: '京都市', types: ['locality', 'political'] },
+      { text: '下京区', types: ['sublocality_level_1', 'political'] },
+      { text: '真町', types: ['sublocality_level_2', 'political'] },
+    ],
+  },
+]
+
 /** 카카오맵 SDK 대역: 지도 가운데를 옮기면 idle 이벤트를 부릅니다 (window.__fakeMap) */
 const KAKAO_STUB = `
 window.kakao = { maps: {
@@ -326,9 +354,21 @@ export async function installFakeBackend(page: Page, db: FakeDb) {
       return route.fulfill({
         json: { buildingName: body.query === '서울 성동구 연무장길 1' ? '모노빌딩' : null },
       })
+    if (body.action === 'details') {
+      const g = FAKE_GOOGLE_PLACES.find((p) => p.placeId === body.placeId)
+      return route.fulfill({
+        json: {
+          place: g
+            ? { lat: g.lat, lng: g.lng, address: g.address, components: g.components }
+            : null,
+        },
+      })
+    }
     const q = String(body.query ?? '')
+    const pool: { name: string; address: string }[] =
+      body.country === 'JP' ? FAKE_GOOGLE_PLACES : FAKE_PLACES
     return route.fulfill({
-      json: { results: FAKE_PLACES.filter((p) => p.name.includes(q) || p.address.includes(q)) },
+      json: { results: pool.filter((p) => p.name.includes(q) || p.address.includes(q)) },
     })
   })
   await page.route('**/dapi.kakao.com/v2/maps/sdk.js*', (route) =>

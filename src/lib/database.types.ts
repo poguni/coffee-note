@@ -69,6 +69,7 @@ export type Database = {
           building_name: string | null
           city: string | null
           city_en: string | null
+          coords_fetched_at: string | null
           country: string
           created_at: string
           district: string | null
@@ -92,6 +93,7 @@ export type Database = {
           building_name?: string | null
           city?: string | null
           city_en?: string | null
+          coords_fetched_at?: string | null
           country: string
           created_at?: string
           district?: string | null
@@ -114,6 +116,7 @@ export type Database = {
           building_name?: string | null
           city?: string | null
           city_en?: string | null
+          coords_fetched_at?: string | null
           country?: string
           created_at?: string
           district?: string | null

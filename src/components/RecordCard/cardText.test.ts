@@ -30,6 +30,7 @@ const base: DrinkRecord = {
     building_name: null,
     provider: 'kakao',
     provider_place_id: '1',
+    coords_fetched_at: null,
     lat: 37.5,
     lng: 127,
     tags: [],

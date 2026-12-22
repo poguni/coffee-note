@@ -1,6 +1,6 @@
 import type { PhotoKind } from '../../content/drinks'
 import type { CafeRatingKey } from '../../content/options'
-import type { PlaceResult } from '../../lib/places'
+import type { GooglePlaceResult, KakaoPlaceResult } from '../../lib/places'
 import type { PreparedPhoto } from '../../lib/photo'
 import type { Stars } from '../../lib/score'
 
@@ -17,6 +17,8 @@ export interface Cafe {
   building_name: string | null
   provider: string
   provider_place_id: string | null
+  /** 구글 매장의 좌표를 받은 시각 (30일 안에 다시 받음, 구현 계획 M3-0) */
+  coords_fetched_at: string | null
   lat: number
   lng: number
   /** 매장 특징 태그 (PRD 5.7) */
@@ -91,7 +93,15 @@ export interface DrinkRecord {
 /** 빠른 기록에서 고른 매장 */
 export type CafeChoice =
   | { kind: 'existing'; cafe: Cafe }
-  | { kind: 'place'; place: PlaceResult }
+  | { kind: 'place'; place: KakaoPlaceResult }
+  /** 구글에서 찾은 일본 매장: 이름·동네는 사용자가 확인·고친 값, 별칭은 한국어 이름 (구현 계획 M3-0) */
+  | {
+      kind: 'google'
+      place: GooglePlaceResult
+      name: string
+      alias: string | null
+      district: string | null
+    }
   | {
       kind: 'manual'
       name: string

@@ -73,3 +73,80 @@
   font-size: var(--cn-text-sm);
   color: var(--cn-ink-muted);
 }
+
+/* 찾을 나라: 붙어 있는 두 칸 (설정의 기본 국가와 같은 모양) */
+.countries {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.segmentItem {
+  position: relative;
+  flex: 1 1 0;
+}
+.segmentItem input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.segmentItem span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--cn-touch);
+  padding: 0 12px;
+  border: var(--cn-border) solid var(--cn-ink);
+  font-weight: 700;
+}
+.segmentItem + .segmentItem span {
+  border-left: 0;
+}
+.segmentItem:first-child span {
+  border-radius: var(--cn-radius-sm) 0 0 var(--cn-radius-sm);
+}
+.segmentItem:last-child span {
+  border-radius: 0 var(--cn-radius-sm) var(--cn-radius-sm) 0;
+}
+.segmentItem input:checked + span {
+  background: var(--cn-accent);
+  color: var(--cn-on-accent);
+}
+.segmentItem input:focus-visible + span {
+  outline: 3px solid var(--cn-accent-text);
+  outline-offset: 2px;
+}
+.service {
+  font-size: var(--cn-text-sm);
+  font-weight: 400;
+}
+
+/* 구글 결과 출처 (Places API 정책: Roboto 400, 12~16px) */
+.attribution {
+  margin: 6px 0 0;
+  font-family: Roboto, Arial, sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--cn-ink-muted);
+}
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.found {
+  padding: 12px 14px;
+  background: var(--cn-surface);
+  border: var(--cn-border) dashed var(--cn-line);
+  border-radius: var(--cn-radius-sm);
+}
+.found p {
+  margin: 0;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}

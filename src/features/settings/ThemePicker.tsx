@@ -35,6 +35,7 @@ const SAMPLE: DrinkRecord = {
     building_name: null,
     provider: 'manual',
     provider_place_id: null,
+    coords_fetched_at: null,
     lat: 37.54,
     lng: 127.05,
     tags: [],

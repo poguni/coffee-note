@@ -35,9 +35,14 @@ function choiceLabel(choice: CafeChoice): { name: string; sub: string } {
     const c = choice.cafe
     return {
       name: c.name,
-      sub: [cafeAddress(c), '저장한 매장'].filter(Boolean).join(' · '),
+      sub: [c.name_alias, cafeAddress(c), '저장한 매장'].filter(Boolean).join(' · '),
     }
   }
+  if (choice.kind === 'google')
+    return {
+      name: choice.name,
+      sub: [choice.alias, choice.place.address, 'Google Maps'].filter(Boolean).join(' · '),
+    }
   if (choice.kind === 'place')
     return {
       name: choice.place.name,

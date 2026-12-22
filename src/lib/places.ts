@@ -1,8 +1,8 @@
-import { cityEn } from '../content/cities'
+import { cityEn, JP_CITIES } from '../content/cities'
 import { supabase } from './supabase'
 
 /** 장소 검색 결과 (Edge Function cn-place-search가 돌려주는 모양) */
-export interface PlaceResult {
+export interface KakaoPlaceResult {
   provider: 'kakao'
   placeId: string
   name: string
@@ -14,6 +14,31 @@ export interface PlaceResult {
   isCafe: boolean
   url: string
 }
+
+/** 구글 주소 구성 요소 (일본어) */
+export interface AddressComponent {
+  text: string
+  types: string[]
+}
+
+/**
+ * 구글 장소 검색 결과 (일본). 이름·주소는 화면에 보여 주기만 하고 그대로 저장하지 않습니다
+ * (구현 계획 M3-0: 이름은 사용자가 확인한 값, 주소는 볼 때 조회, 좌표는 30일만 보관).
+ */
+export interface GooglePlaceResult {
+  provider: 'google'
+  placeId: string
+  name: string
+  address: string
+  roadAddress: null
+  lat: number
+  lng: number
+  category: string
+  isCafe: boolean
+  components: AddressComponent[]
+}
+
+export type PlaceResult = KakaoPlaceResult | GooglePlaceResult
 
 /** 앱에서 매장으로 저장할 위치 정보 */
 export interface CafeLocation {
@@ -61,6 +86,40 @@ export function parseKoreanAddress(address: string): CafeLocation {
   return { city, district, city_en: cityEn(city) }
 }
 
+/**
+ * 일본 주소 구성 요소에서 도시와 동네를 뽑습니다 (카드의 "교토 祇園", 노선 표기 "KYOTO").
+ * 동네는 확인 화면에 먼저 채워 두는 값이고, 저장하는 것은 사용자가 확인·고친 값입니다.
+ * - 도쿄 23구는 도시가 東京都(도쿄), 동네는 구 이름에서 '区'를 뺀 것(渋谷区 → 渋谷)
+ * - 그 밖에는 시(locality)가 도시, 동네는 가장 작은 동네 이름(sublocality)
+ */
+export function parseJapaneseComponents(components: AddressComponent[]): CafeLocation {
+  const find = (type: string) => components.find((c) => c.types.includes(type))?.text ?? null
+  const pref = find('administrative_area_level_1')
+  const locality = find('locality')
+  let cityKey: string | null
+  let district: string | null
+  if (pref === '東京都' && locality?.endsWith('区')) {
+    cityKey = pref
+    district = locality.replace(/区$/, '')
+  } else {
+    cityKey = locality ?? pref
+    district = find('sublocality_level_2') ?? find('sublocality_level_1')
+  }
+  if (!cityKey) return { city: null, district: null, city_en: null }
+  const known = JP_CITIES[cityKey]
+  const short = (name: string) => name.replace(/(市|都)$/, '') || name
+  return {
+    city: known ? known[0] : short(cityKey),
+    district: district ? district.slice(0, 50) : null,
+    city_en: known ? known[1] : null,
+  }
+}
+
+/** 가나·한자가 들어 있으면 일본어로 읽게 합니다 (사용자가 한글로 고친 이름은 그대로) */
+export function jaLang(text: string | null | undefined): 'ja' | undefined {
+  return text && /[\u3040-\u30ff\u3400-\u9fff]/.test(text) ? 'ja' : undefined
+}
+
 /** Edge Function 오류를 화면 문장으로 */
 export class PlaceSearchError extends Error {}
 
@@ -74,13 +133,29 @@ async function callPlaceSearch<T>(body: Record<string, unknown>): Promise<T> {
   return data
 }
 
-export async function searchPlaces(country: 'KR', query: string): Promise<PlaceResult[]> {
+export async function searchPlaces(country: 'KR' | 'JP', query: string): Promise<PlaceResult[]> {
   const data = await callPlaceSearch<{ results: PlaceResult[] }>({
     action: 'search',
     country,
     query,
   })
   return data.results
+}
+
+/** 구글 장소의 지금 좌표·주소 (좌표 30일 갱신, 주소 표시). 장소가 없어졌으면 null */
+export interface GooglePlaceDetails {
+  lat: number
+  lng: number
+  address: string | null
+  components: AddressComponent[]
+}
+
+export async function googlePlaceDetails(placeId: string): Promise<GooglePlaceDetails | null> {
+  const data = await callPlaceSearch<{ place: GooglePlaceDetails | null }>({
+    action: 'details',
+    placeId,
+  })
+  return data.place
 }
 
 export interface ReverseAddress {
@@ -138,4 +213,32 @@ export function kakaoMapUrl(cafe: {
     return `https://place.map.kakao.com/${encodeURIComponent(cafe.provider_place_id)}`
   const name = encodeURIComponent(cafe.name.replace(/[,/]/g, ' '))
   return `https://map.kakao.com/link/map/${name},${cafe.lat},${cafe.lng}`
+}
+
+/** 구글 지도에서 열기 (PRD M-07): 장소 ID가 있으면 그 장소, 없으면 좌표 */
+export function googleMapUrl(cafe: {
+  provider: string
+  provider_place_id: string | null
+  name: string
+  lat: number
+  lng: number
+}): string {
+  const base = 'https://www.google.com/maps/search/?api=1'
+  if (cafe.provider === 'google' && cafe.provider_place_id)
+    return `${base}&query=${encodeURIComponent(cafe.name)}&query_place_id=${encodeURIComponent(cafe.provider_place_id)}`
+  return `${base}&query=${cafe.lat},${cafe.lng}`
+}
+
+/** 지도 앱 링크: 한국 매장은 카카오맵, 일본(구글) 매장은 구글 지도 (구현 계획 4.6) */
+export function mapAppLink(cafe: {
+  country: string
+  provider: string
+  provider_place_id: string | null
+  name: string
+  lat: number
+  lng: number
+}): { href: string; label: string } {
+  if (cafe.country === 'KR' && cafe.provider !== 'google')
+    return { href: kakaoMapUrl(cafe), label: '카카오맵에서 열기' }
+  return { href: googleMapUrl(cafe), label: '구글 지도에서 열기' }
 }

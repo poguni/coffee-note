@@ -3,8 +3,10 @@
 // - { action: 'search', country: 'KR', query }  → 키워드 검색 (카페 분류를 앞에)
 // - { action: 'reverse', lat, lng }             → 좌표로 주소 찾기 (지도에서 직접 위치를 지정할 때)
 // - { action: 'building', query }               → 도로명 주소로 건물 이름 찾기 (매장을 저장할 때 한 번)
-// 일본·기타 국가(구글 Places)는 M3에서 추가합니다.
-// 비밀값: CN_KAKAO_REST_KEY (공용 프로젝트라 CN_ 접두사)
+// - { action: 'search', country: 'JP', query }  → 구글 Places 텍스트 검색 (일본 안으로 한정, 일본어 원문)
+// - { action: 'details', placeId }              → 구글 장소의 좌표·주소 (좌표 30일 갱신, 주소 표시용)
+// 구글 약관(구현 계획 M3-0): 이름·주소는 앱이 저장하지 않고, 좌표는 30일까지만 보관합니다.
+// 비밀값: CN_KAKAO_REST_KEY, CN_GOOGLE_PLACES_KEY (공용 프로젝트라 CN_ 접두사)
 
 const KAKAO = 'https://dapi.kakao.com/v2/local'
 const CORS = {
@@ -124,15 +126,116 @@ async function buildingKorea(query: string, key: string) {
   return data.documents?.[0]?.road_address?.building_name || null
 }
 
+const GOOGLE = 'https://places.googleapis.com/v1'
+/** 일본 전체를 덮는 사각형 (오키나와~홋카이도). 검색 결과를 이 안으로 한정합니다 */
+const JAPAN = {
+  rectangle: {
+    low: { latitude: 20.0, longitude: 122.0 },
+    high: { latitude: 46.0, longitude: 154.0 },
+  },
+}
+/** 필요한 필드만 요청합니다 (Field Mask, 요금은 가장 비싼 필드의 SKU로 매겨짐: Text Search Pro) */
+const SEARCH_FIELDS = [
+  'places.id',
+  'places.displayName',
+  'places.formattedAddress',
+  'places.location',
+  'places.addressComponents',
+  'places.primaryTypeDisplayName',
+  'places.types',
+].join(',')
+/** Place Details Essentials 필드만 */
+const DETAILS_FIELDS = 'id,location,formattedAddress,addressComponents'
+
+interface GooglePlace {
+  id: string
+  displayName?: { text: string }
+  formattedAddress?: string
+  location?: { latitude: number; longitude: number }
+  addressComponents?: { longText: string; shortText?: string; types: string[] }[]
+  primaryTypeDisplayName?: { text: string }
+  types?: string[]
+}
+
+async function google(url: string, fields: string, key: string, init: RequestInit = {}) {
+  const res = await fetch(url, {
+    ...init,
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Goog-Api-Key': key,
+      'X-Goog-FieldMask': fields,
+    },
+  })
+  if (res.status === 404) return null // 없어진 장소
+  if (!res.ok) throw new Error(`google ${res.status}`)
+  return await res.json()
+}
+
+function inJapan(p: GooglePlace): boolean {
+  return (p.addressComponents ?? []).some(
+    (c) => c.types.includes('country') && c.shortText === 'JP',
+  )
+}
+
+function components(p: GooglePlace) {
+  return (p.addressComponents ?? []).map((c) => ({ text: c.longText, types: c.types }))
+}
+
+async function searchJapan(query: string, key: string) {
+  const data = await google(`${GOOGLE}/places:searchText`, SEARCH_FIELDS, key, {
+    method: 'POST',
+    body: JSON.stringify({
+      textQuery: query,
+      languageCode: 'ja',
+      regionCode: 'JP',
+      pageSize: 15,
+      locationRestriction: JAPAN,
+    }),
+  })
+  return (
+    ((data?.places ?? []) as GooglePlace[])
+      // 사각형에 한국·러시아 일부도 들어가므로, 주소의 나라가 일본인 곳만 남깁니다
+      .filter((p) => p.id && p.displayName?.text && p.location && inJapan(p))
+      .map((p) => ({
+        provider: 'google',
+        placeId: p.id,
+        name: p.displayName!.text,
+        address: p.formattedAddress ?? '',
+        roadAddress: null,
+        lat: p.location!.latitude,
+        lng: p.location!.longitude,
+        category: p.primaryTypeDisplayName?.text ?? '',
+        isCafe: (p.types ?? []).some((t) => t === 'cafe' || t === 'coffee_shop'),
+        components: components(p),
+      }))
+  )
+}
+
+async function detailsJapan(placeId: string, key: string) {
+  const p = (await google(
+    `${GOOGLE}/places/${encodeURIComponent(placeId)}?languageCode=ja&regionCode=JP`,
+    DETAILS_FIELDS,
+    key,
+  )) as GooglePlace | null
+  if (!p?.location) return null
+  return {
+    lat: p.location.latitude,
+    lng: p.location.longitude,
+    address: p.formattedAddress ?? null,
+    components: components(p),
+  }
+}
+
+function secret(name: string): string {
+  return (Deno.env.get(name) ?? '').trim()
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS })
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405)
   const userId = signedInUser(req)
   if (!userId) return json({ error: 'sign_in_required' }, 401)
   if (overLimit(userId)) return json({ error: 'too_many_requests' }, 429)
-
-  const key = (Deno.env.get('CN_KAKAO_REST_KEY') ?? '').trim()
-  if (!key) return json({ error: 'not_configured' }, 500)
 
   let body: Record<string, unknown>
   try {
@@ -141,12 +244,25 @@ Deno.serve(async (req) => {
     return json({ error: 'bad_request' }, 400)
   }
 
+  const isGoogle = (body.action === 'search' && body.country === 'JP') || body.action === 'details'
+  if (body.action === 'search' && body.country !== 'KR' && body.country !== 'JP')
+    return json({ error: 'country_not_supported' }, 400)
+  const key = secret(isGoogle ? 'CN_GOOGLE_PLACES_KEY' : 'CN_KAKAO_REST_KEY')
+  if (!key) return json({ error: 'not_configured' }, 500)
+
   try {
     if (body.action === 'search') {
       const query = typeof body.query === 'string' ? body.query.trim().slice(0, 100) : ''
       if (!query) return json({ results: [] })
-      if (body.country !== 'KR') return json({ error: 'country_not_supported' }, 400)
-      return json({ results: await searchKorea(query, key) })
+      return json({
+        results:
+          body.country === 'JP' ? await searchJapan(query, key) : await searchKorea(query, key),
+      })
+    }
+    if (body.action === 'details') {
+      const placeId = typeof body.placeId === 'string' ? body.placeId.trim() : ''
+      if (!/^[A-Za-z0-9_-]{1,300}$/.test(placeId)) return json({ error: 'bad_request' }, 400)
+      return json({ place: await detailsJapan(placeId, key) })
     }
     if (body.action === 'reverse') {
       const lat = Number(body.lat)

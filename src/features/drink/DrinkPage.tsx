@@ -7,10 +7,16 @@ import { ScoreBadge } from '../../components/ScoreBadge/ScoreBadge'
 import ui from '../../components/ui.module.css'
 import { PHOTO_KIND_LABEL, servedLabel } from '../../content/drinks'
 import { longDate } from '../../lib/dates'
-import { cafeAddress, kakaoMapUrl } from '../../lib/places'
+import { cafeAddress, jaLang, mapAppLink } from '../../lib/places'
 import { recordNo } from '../../lib/recordNo'
 import { useTheme } from '../../theme/ThemeContext'
-import { deleteRecord, recordKeys, useDrink, useSignedUrls } from '../record/api'
+import {
+  deleteRecord,
+  recordKeys,
+  useDrink,
+  useGooglePlaceAddress,
+  useSignedUrls,
+} from '../record/api'
 import type { DrinkRecord } from '../record/types'
 import { DrinkDetailSections } from './DrinkDetailSections'
 import styles from './DrinkPage.module.css'
@@ -42,6 +48,9 @@ export function DrinkPage() {
   const qc = useQueryClient()
   const { data: record, isPending, isError } = useDrink(id)
   const urls = useSignedUrls(record?.photos.map((p) => p.storage_path) ?? [])
+  const googleAddress = useGooglePlaceAddress(
+    record?.cafe ?? { provider: 'none', provider_place_id: null },
+  )
   const [confirming, setConfirming] = useState(false)
 
   if (isPending) return <p role="status">기록을 불러오는 중…</p>
@@ -64,8 +73,10 @@ export function DrinkPage() {
 
   const served = servedLabel(record.drinkType, record.brewMethod)
   const sub = [served, record.temperature?.toUpperCase()].filter(Boolean).join(' · ')
-  // 도로명 주소 + 건물 이름 (층·호수는 카카오 API가 주지 않음)
-  const address = cafeAddress(record.cafe)
+  // 도로명 주소 + 건물 이름 (층·호수는 카카오 API가 주지 않음). 구글 매장은 볼 때 조회한 주소
+  const address = cafeAddress(record.cafe) ?? googleAddress.data ?? null
+  const isGoogle = record.cafe.provider === 'google'
+  const mapLink = mapAppLink(record.cafe)
 
   return (
     <>
@@ -104,11 +115,23 @@ export function DrinkPage() {
         <div className={styles.columns}>
           <dl className={styles.info}>
             <dt>매장</dt>
-            <dd>{record.cafe.name}</dd>
+            <dd>
+              <span lang={jaLang(record.cafe.name)}>{record.cafe.name}</span>
+              {record.cafe.name_alias && (
+                <span className={styles.alias}> ({record.cafe.name_alias})</span>
+              )}
+            </dd>
             {address && (
               <>
                 <dt>주소</dt>
-                <dd>{address}</dd>
+                <dd>
+                  <span lang={isGoogle ? 'ja' : undefined}>{address}</span>
+                  {isGoogle && (
+                    <span className={styles.attribution} translate="no">
+                      Google Maps
+                    </span>
+                  )}
+                </dd>
               </>
             )}
             <dt>방문일</dt>
@@ -132,12 +155,12 @@ export function DrinkPage() {
         <div className={styles.actions}>
           <a
             className={ui.btnSecondary}
-            href={kakaoMapUrl(record.cafe)}
+            href={mapLink.href}
             target="_blank"
             rel="noreferrer noopener"
           >
             <Icon name="pin" size={18} />
-            카카오맵에서 열기
+            {mapLink.label}
           </a>
           <Link
             to={`/visits/${record.visitId}/edit?drink=${record.id}`}

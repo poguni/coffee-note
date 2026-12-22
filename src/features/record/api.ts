@@ -1,6 +1,13 @@
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { scoresForType } from '../../content/evalItems'
-import { findBuildingName, parseKoreanAddress } from '../../lib/places'
+import {
+  type AddressComponent,
+  findBuildingName,
+  googlePlaceDetails,
+  parseJapaneseComponents,
+  parseKoreanAddress,
+} from '../../lib/places'
+import type { TablesInsert } from '../../lib/database.types'
 import { photoPaths } from '../../lib/photo'
 import { fromStored, toStored, type Stars } from '../../lib/score'
 import { supabase } from '../../lib/supabase'
@@ -18,7 +25,7 @@ import type {
 export const BUCKET = 'cn-photos'
 
 export const CAFE_COLUMNS =
-  'id, name, name_alias, country, city, district, city_en, address, road_address, building_name, provider, provider_place_id, lat, lng, tags'
+  'id, name, name_alias, country, city, district, city_en, address, road_address, building_name, provider, provider_place_id, coords_fetched_at, lat, lng, tags'
 export const PHOTO_COLUMNS = 'id, kind, drink_id, storage_path, thumb_path, is_cover, sort_order'
 export const BEAN_COLUMNS =
   'id, name, roaster, origin_country, origin_region, varieties, process, roast_level, roaster_notes, is_blend'
@@ -215,6 +222,37 @@ export function useMyCafes() {
   })
 }
 
+/**
+ * 구글 매장의 주소: 저장하지 않으므로(구현 계획 M3-0) 볼 때 장소 ID로 조회합니다.
+ * 이 기기 메모리에만 잠시 두고(1시간), 실패하면 주소 없이 보여 줍니다.
+ */
+export function useGooglePlaceAddress(cafe: Pick<Cafe, 'provider' | 'provider_place_id'>) {
+  const placeId = cafe.provider === 'google' ? cafe.provider_place_id : null
+  return useQuery({
+    queryKey: ['place-details', placeId],
+    enabled: Boolean(placeId),
+    staleTime: 60 * 60 * 1000,
+    gcTime: 60 * 60 * 1000,
+    retry: false,
+    queryFn: async () => (await googlePlaceDetails(placeId!))?.address ?? null,
+  })
+}
+
+/**
+ * 같은 장소 ID로 저장해 둔 매장. 매장 찾기에서 구글 결과를 누르면 먼저 찾아,
+ * 있으면 확인 화면 없이 그 매장을 고릅니다 (내가 고친 이름·별칭·동네를 덮어쓰지 않게)
+ */
+export async function findSavedCafe(provider: string, placeId: string): Promise<Cafe | null> {
+  const { data, error } = await supabase
+    .from('cn_cafes')
+    .select(CAFE_COLUMNS)
+    .eq('provider', provider)
+    .eq('provider_place_id', placeId)
+    .maybeSingle()
+  if (error) throw error
+  return data ? ({ ...data, tags: data.tags ?? [] } as Cafe) : null
+}
+
 /** 사진 보기 주소 (비공개 버킷이라 서명된 주소, 1시간) */
 export function useSignedUrls(paths: string[]) {
   const sorted = [...new Set(paths)].sort()
@@ -235,11 +273,17 @@ export function useSignedUrls(paths: string[]) {
 
 // ───────── 저장 ─────────
 
+/** 구글 매장의 도시(카드 표기용). 동네는 사용자가 확인한 값을 따로 씁니다 */
+function googleCity(components: AddressComponent[]) {
+  const { city, city_en } = parseJapaneseComponents(components)
+  return { city, city_en }
+}
+
 /** 고른 매장의 id. 같은 장소 ID로 저장한 매장이 있으면 다시 씁니다. created는 이번에 새로 만들었는지 */
 async function resolveCafe(choice: CafeChoice): Promise<{ id: string; created: boolean }> {
   if (choice.kind === 'existing') return { id: choice.cafe.id, created: false }
 
-  if (choice.kind === 'place') {
+  if (choice.kind === 'place' || choice.kind === 'google') {
     const p = choice.place
     const findSaved = async () => {
       const found = await supabase
@@ -253,22 +297,34 @@ async function resolveCafe(choice: CafeChoice): Promise<{ id: string; created: b
     }
     const saved = await findSaved()
     if (saved) return { id: saved.id, created: false }
-    const { data, error } = await supabase
-      .from('cn_cafes')
-      .insert({
-        name: p.name,
-        country: 'KR',
-        address: p.address,
-        road_address: p.roadAddress,
-        building_name: await findBuildingName(p.roadAddress),
-        lat: p.lat,
-        lng: p.lng,
-        provider: p.provider,
-        provider_place_id: p.placeId,
-        ...parseKoreanAddress(p.address),
-      })
-      .select('id')
-      .single()
+    // 구글 매장은 이름을 사용자가 확인한 값으로, 주소는 저장하지 않고, 좌표는 받은 시각과 함께 저장합니다 (M3-0)
+    const values: TablesInsert<'cn_cafes'> =
+      choice.kind === 'google'
+        ? {
+            name: choice.name.trim(),
+            name_alias: choice.alias?.trim() || null,
+            country: 'JP',
+            lat: p.lat,
+            lng: p.lng,
+            coords_fetched_at: new Date().toISOString(),
+            provider: 'google',
+            provider_place_id: p.placeId,
+            ...googleCity(choice.place.components),
+            district: choice.district,
+          }
+        : {
+            name: choice.place.name,
+            country: 'KR',
+            address: choice.place.address,
+            road_address: choice.place.roadAddress,
+            building_name: await findBuildingName(choice.place.roadAddress),
+            lat: p.lat,
+            lng: p.lng,
+            provider: 'kakao',
+            provider_place_id: p.placeId,
+            ...parseKoreanAddress(choice.place.address),
+          }
+    const { data, error } = await supabase.from('cn_cafes').insert(values).select('id').single()
     if (error) {
       // 그 사이 다른 기기에서 같은 장소를 저장했으면(유일 인덱스 23505) 그 매장을 씁니다
       if (error.code === '23505') {

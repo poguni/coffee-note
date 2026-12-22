@@ -167,3 +167,15 @@
     font-size: var(--cn-text-2xl);
   }
 }
+
+.alias {
+  color: var(--cn-ink-muted);
+}
+/* 구글에서 조회한 주소의 출처 (Places API 정책: Roboto 400, 12~16px) */
+.attribution {
+  display: block;
+  font-family: Roboto, Arial, sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+  color: var(--cn-ink-muted);
+}
