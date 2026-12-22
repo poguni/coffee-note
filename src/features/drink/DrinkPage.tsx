@@ -116,7 +116,9 @@ export function DrinkPage() {
           <dl className={styles.info}>
             <dt>매장</dt>
             <dd>
-              <span lang={jaLang(record.cafe.name)}>{record.cafe.name}</span>
+              <Link to={`/cafes/${record.cafe.id}`} lang={jaLang(record.cafe.name)}>
+                {record.cafe.name}
+              </Link>
               {record.cafe.name_alias && (
                 <span className={styles.alias}> ({record.cafe.name_alias})</span>
               )}

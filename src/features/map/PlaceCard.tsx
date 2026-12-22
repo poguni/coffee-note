@@ -34,7 +34,9 @@ export function PlaceCard({ place }: { place: MapPlace }) {
           <div className={styles.text}>
             <p className={styles.meta}>{meta}</p>
             <h2 id={`place-${cafe.id}`} className={styles.name} lang={jaLang(cafe.name)}>
-              {cafe.name}
+              <Link to={`/cafes/${cafe.id}`} className={styles.nameLink}>
+                {cafe.name}
+              </Link>
             </h2>
             {cafe.name_alias && <p className={styles.alias}>{cafe.name_alias}</p>}
             {latest && <p className={styles.drink}>최근: {latest.name}</p>}

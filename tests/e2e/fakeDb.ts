@@ -206,8 +206,9 @@ async function handleRest(route: Route, db: FakeDb) {
           .filter((v) => v.cafe_id === c.id)
           .map((v) => ({ ...v, drinks: db.cn_drinks.filter((d) => d.visit_id === v.id) })),
       }))
+    const offset = Number(params.get('offset') ?? 0)
     const limit = Number(params.get('limit') ?? 0)
-    if (limit) found = found.slice(0, limit)
+    if (offset || limit) found = found.slice(offset, limit ? offset + limit : undefined)
     if (wantsObject && found.length === 0) return route.fulfill({ status: 200, json: null })
     return reply(found)
   }

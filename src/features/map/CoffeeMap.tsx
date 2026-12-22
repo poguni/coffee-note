@@ -25,16 +25,22 @@ export function CoffeeMap({
   tab,
   panelId,
   ...props
-}: Omit<MapViewProps, 'label' | 'showLabels'> & { tab: MapTab; panelId: string }) {
+}: Omit<MapViewProps, 'label' | 'showLabels'> & {
+  tab: MapTab
+  /** 국가 탭이 바꾸는 지도면 탭 패널 id (매장 상세처럼 탭 없이 쓰면 비움) */
+  panelId?: string
+}) {
   const { theme } = useTheme()
   const provider = providerFor(tab)
   const view = { ...props, label: LABELS[tab], showLabels: tab !== 'all' }
   return (
     <div
-      id={panelId}
-      role="tabpanel"
-      aria-labelledby={`${panelId}-tab-${tab}`}
       className={styles.panel}
+      {...(panelId && {
+        id: panelId,
+        role: 'tabpanel',
+        'aria-labelledby': `${panelId}-tab-${tab}`,
+      })}
     >
       {provider === 'kakao' ? (
         <KakaoMapView key={`kakao-${theme}`} {...view} />

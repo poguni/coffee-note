@@ -8,10 +8,8 @@ import { HomePage } from '../features/home/HomePage'
 import { EditRecordDialog, NewRecordDialog } from '../features/record/RecordDialogs'
 import { AppLayout } from './layouts/AppLayout'
 import { NotFoundPage } from './NotFoundPage'
-import { PlannedPage } from './PlannedPage'
 
 // 화면 주소 (구현 계획 4.3)
-// 아직 만들지 않은 화면은 어느 단계에서 만드는지 알려 주는 안내로 둡니다 (각 단계에서 실제 화면으로 바뀜)
 export const routes = [
   // 로그인 전 화면: 로그인되면 원래 가려던 화면으로 이동
   {
@@ -70,7 +68,24 @@ export const routes = [
                 Component: m.GlossaryPage,
               })),
           })),
-          { path: '/taste', element: <PlannedPage title="내 취향" milestone="M4" /> },
+          {
+            // 전체 기록 (구현 계획 4-1·4-2): 검색·필터는 주소에 남김
+            path: '/records',
+            lazy: () =>
+              import('../features/records/RecordsPage').then((m) => ({ Component: m.RecordsPage })),
+          },
+          {
+            // 매장 상세 (구현 계획 4-3)
+            path: '/cafes/:id',
+            lazy: () =>
+              import('../features/cafe/CafePage').then((m) => ({ Component: m.CafePage })),
+          },
+          {
+            // 내 취향 1차 (구현 계획 4-5)
+            path: '/taste',
+            lazy: () =>
+              import('../features/taste/TastePage').then((m) => ({ Component: m.TastePage })),
+          },
           {
             // 가 보고 싶은 카페 (구현 계획 3-6)
             path: '/wishlist',

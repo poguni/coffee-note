@@ -36,6 +36,8 @@ export const VISIT_COLUMNS =
 export const recordKeys = {
   all: ['records'] as const,
   recent: (limit: number) => ['records', 'recent', limit] as const,
+  /** 전체 기록 (검색·필터·매장 상세·요약) */
+  every: ['records', 'all'] as const,
   drink: (id: string) => ['records', 'drink', id] as const,
   cafes: ['cafes', 'mine'] as const,
 }
@@ -154,28 +156,52 @@ export function toDrinkRecord(drink: DrinkRow, visit: VisitRow): DrinkRecord {
   }
 }
 
+/** Supabase가 한 번에 돌려주는 최대 행 수 (이보다 많으면 나눠 받음) */
+const PAGE = 1000
+
+/** 방문(최신순)과 그 잔·매장·사진을 읽어 잔마다 카드 하나로 펼칩니다. limit이 없으면 전부(1,000건씩 나눠 받음) */
+async function fetchRecords(limit?: number): Promise<DrinkRecord[]> {
+  const rows: (VisitRow & { drinks: DrinkRow[] })[] = []
+  for (let from = 0; ; from += PAGE) {
+    const page = await fetchVisitPage(from, limit ?? PAGE)
+    rows.push(...page)
+    if (limit || page.length < PAGE) break
+  }
+  return rows.flatMap((visit) =>
+    [...visit.drinks]
+      .sort((a, b) => a.created_at.localeCompare(b.created_at))
+      .map((d) => toDrinkRecord(d, visit)),
+  )
+}
+
+async function fetchVisitPage(from: number, size: number) {
+  const { data, error } = await supabase
+    .from('cn_visits')
+    .select(
+      `${VISIT_COLUMNS}, created_at, cafe:cn_cafes(${CAFE_COLUMNS}), photos:cn_photos(${PHOTO_COLUMNS}), drinks:cn_drinks(${DRINK_COLUMNS})`,
+    )
+    .order('visited_at', { ascending: false })
+    .order('created_at', { ascending: false })
+    .order('id', { ascending: false })
+    .range(from, from + size - 1)
+  if (error) throw error
+  return (data ?? []) as unknown as (VisitRow & { drinks: DrinkRow[] })[]
+}
+
 /** 최근 기록 (방문일 최신순, 한 방문의 여러 잔은 각각 카드 하나) */
 export function recentRecordsQuery(limit = 12) {
   return queryOptions({
     queryKey: recordKeys.recent(limit),
-    queryFn: async (): Promise<DrinkRecord[]> => {
-      const { data, error } = await supabase
-        .from('cn_visits')
-        .select(
-          `${VISIT_COLUMNS}, created_at, cafe:cn_cafes(${CAFE_COLUMNS}), photos:cn_photos(${PHOTO_COLUMNS}), drinks:cn_drinks(${DRINK_COLUMNS})`,
-        )
-        .order('visited_at', { ascending: false })
-        .order('created_at', { ascending: false })
-        .limit(limit)
-      if (error) throw error
-      const rows = (data ?? []) as unknown as (VisitRow & { drinks: DrinkRow[] })[]
-      return rows.flatMap((visit) =>
-        [...visit.drinks]
-          .sort((a, b) => a.created_at.localeCompare(b.created_at))
-          .map((d) => toDrinkRecord(d, visit)),
-      )
-    },
+    queryFn: () => fetchRecords(limit),
   })
+}
+
+/**
+ * 모든 기록. 혼자 쓰는 기록장이라 한 번에 받아 기기에서 찾고 거릅니다
+ * (한국어·일본어 검색, 향미·산지 필터를 서버 검색 없이 바로 쓰기 위해, 구현 계획 M4).
+ */
+export function useAllRecords() {
+  return useQuery({ queryKey: recordKeys.every, queryFn: () => fetchRecords() })
 }
 
 export function useRecentRecords(limit = 12) {

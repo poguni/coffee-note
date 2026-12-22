@@ -18,7 +18,7 @@ const QUALITY_OPTIONS: Record<PhotoQuality, { label: string; detail: string }> =
   },
 }
 
-/** 설정 (/settings): 디자인 테마, 입문 모드, 기본 국가, 사진 화질, 로그아웃 (PRD 8장) */
+/** 설정 (/settings): 디자인 테마, 입문 모드, 기본 국가, 사진 화질, 로그아웃, 앱 정보 (PRD 8장, 구현 계획 4-6) */
 export function SettingsPage() {
   const { user } = useAuth()
   const { data: settings, isPending, isError } = useSettings()
@@ -166,6 +166,22 @@ export function SettingsPage() {
             로그아웃하지 못했어요. 잠시 뒤에 다시 시도해 주세요.
           </p>
         )}
+      </section>
+
+      <section className={`${ui.panel} ${styles.section}`} aria-labelledby="about-title">
+        <h2 id="about-title" className={styles.sectionTitle}>
+          앱 정보
+        </h2>
+        <dl className={styles.about}>
+          <dt>버전</dt>
+          <dd>커피 노트 {__APP_VERSION__}</dd>
+          <dt>지도</dt>
+          <dd>한국 카카오맵, 일본·전체 구글 지도</dd>
+          <dt>매장 찾기</dt>
+          <dd>한국 카카오 장소 검색, 일본 구글 장소 검색</dd>
+          <dt>구글 장소 정보</dt>
+          <dd>약관에 따라 주소는 저장하지 않고 볼 때 불러오며, 좌표는 30일 안에 다시 받아요.</dd>
+        </dl>
       </section>
     </>
   )

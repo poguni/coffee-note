@@ -1,0 +1,124 @@
+/* 매장 상세 (시안 없음: DESIGN.md 토큰과 부품 규칙으로) */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.kicker {
+  margin: 0;
+  font-size: var(--cn-text-sm);
+  font-weight: 700;
+  color: var(--cn-accent-text);
+}
+.title {
+  font-size: var(--cn-text-3xl);
+  overflow-wrap: anywhere;
+}
+.alias,
+.address {
+  margin: 0;
+  color: var(--cn-ink-muted);
+}
+.attribution {
+  margin-left: 8px;
+  font-family: Roboto, sans-serif;
+  font-weight: 400;
+  font-size: 12px;
+}
+.stats {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 140px), 1fr));
+  gap: 10px;
+}
+.stats > div {
+  padding: 12px 14px;
+  background: var(--cn-surface);
+  border: var(--cn-border) solid var(--cn-ink);
+  border-radius: var(--cn-radius-md);
+}
+:global([data-theme='kissaten']) .stats > div {
+  border: 1px solid var(--cn-line);
+}
+.stats dt {
+  font-size: var(--cn-text-sm);
+  color: var(--cn-ink-muted);
+}
+.stats dd {
+  margin: 2px 0 0;
+  font-family: var(--cn-font-display);
+  font-size: var(--cn-text-xl);
+  font-weight: 700;
+}
+:global([data-theme='lab']) .stats dd {
+  font-family: var(--cn-font-accent);
+}
+.mapBox {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.map {
+  display: flex;
+  height: clamp(220px, 32dvh, 360px);
+}
+.actions,
+.saveRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sectionTitle {
+  font-size: var(--cn-text-xl);
+}
+.tagSet {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.memo {
+  resize: vertical;
+}
+.saveMsg {
+  margin: 0;
+  color: var(--cn-ink-muted);
+}
+.records {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 16px;
+}
+.cards > li {
+  display: flex;
+  flex-direction: column;
+}
+.cards > li > * {
+  flex: 1;
+}

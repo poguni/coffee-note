@@ -169,6 +169,17 @@
   flex-direction: column;
   gap: 14px;
 }
+.recentHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.recentHead a {
+  min-height: var(--cn-touch);
+  display: inline-flex;
+  align-items: center;
+}
 .recentTitle {
   font-size: var(--cn-text-2xl);
 }

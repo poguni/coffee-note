@@ -15,6 +15,7 @@ import { HomeMapPanel } from '../map/HomeMapPanel'
 import { useDrink, useRecentRecords } from '../record/api'
 import type { DrinkRecord } from '../record/types'
 import styles from './HomePage.module.css'
+import { SummaryCells } from './SummaryCells'
 
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토']
 
@@ -122,9 +123,12 @@ function RecentRecords() {
   const loadingPick = Boolean(selectedId && !inList && !fetched.data && !fetched.isError)
   const list = (
     <section className={styles.recent} aria-labelledby="recent-title">
-      <h2 id="recent-title" className={styles.recentTitle}>
-        {RECENT_TITLE[theme]}
-      </h2>
+      <div className={styles.recentHead}>
+        <h2 id="recent-title" className={styles.recentTitle}>
+          {RECENT_TITLE[theme]}
+        </h2>
+        <Link to="/records">전체 보기</Link>
+      </div>
       <ul className={styles.cards}>
         {data.map((r) => (
           <li key={r.id}>
@@ -145,6 +149,7 @@ function RecentRecords() {
   if (!desktop) return list
   return (
     <>
+      <SummaryCells />
       {/* 데스크톱: 지도(flex 2 1 560px) + 최근 기록(flex 1 1 320px) (구현 계획 3-7) */}
       <div className={styles.mapRow}>
         <HomeMapPanel

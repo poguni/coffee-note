@@ -40,3 +40,9 @@ export function beanState(stars: Stars, bean: number): 'full' | 'half' | 'off' {
 export function formatStars(stars: Stars): string {
   return stars.toFixed(1)
 }
+
+/** 평균 점수 (소수 첫째 자리까지). 점수가 없으면 null */
+export function average(values: Stars[]): number | null {
+  if (values.length === 0) return null
+  return Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 10) / 10
+}

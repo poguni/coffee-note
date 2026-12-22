@@ -1,7 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { Outlet } from 'react-router'
 import { useAuth } from '../../features/auth/AuthContext'
-import { mapKeys, useRefreshGoogleCoords } from '../../features/map/api'
+import { useRefreshGoogleCoords } from '../../features/map/api'
+import { recordKeys } from '../../features/record/api'
 import styles from './AppLayout.module.css'
 import { MobileHeader } from './MobileHeader'
 import { Sidebar } from './Sidebar'
@@ -17,7 +18,7 @@ export function AppLayout() {
   const qc = useQueryClient()
   const { user } = useAuth()
   // 구글 매장 좌표는 30일 안에 다시 받아야 하므로(구현 계획 M3-0), 앱을 열 때 오래된 좌표를 확인합니다
-  useRefreshGoogleCoords(user?.id, () => void qc.invalidateQueries({ queryKey: mapKeys.places }))
+  useRefreshGoogleCoords(user?.id, () => void qc.invalidateQueries({ queryKey: recordKeys.all }))
   return (
     <div className={styles.shell}>
       <a className={styles.skip} href="#main">

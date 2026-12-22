@@ -82,3 +82,10 @@
 .open {
   flex: 1;
 }
+/* 매장 이름: 매장 상세로 가는 링크 */
+.nameLink {
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cn-touch);
+}

@@ -1,0 +1,100 @@
+/* 내 취향 1차 (시안 없음: DESIGN.md 토큰과 부품 규칙으로) */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.kicker {
+  margin: 0;
+  font-size: var(--cn-text-sm);
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--cn-accent-text);
+}
+:global([data-theme='lab']) .kicker {
+  font-family: var(--cn-font-accent);
+}
+.title {
+  font-size: var(--cn-text-3xl);
+}
+.stats {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+  gap: 12px;
+}
+.stats > div {
+  padding: 14px 16px;
+  background: var(--cn-surface);
+  border: var(--cn-border) solid var(--cn-ink);
+  border-radius: var(--cn-radius-md);
+}
+:global([data-theme='kissaten']) .stats > div {
+  border: 1px solid var(--cn-line);
+}
+.stats dt {
+  font-size: var(--cn-text-sm);
+  color: var(--cn-ink-muted);
+}
+.stats dd {
+  margin: 2px 0 0;
+  font-family: var(--cn-font-display);
+  font-size: var(--cn-text-2xl);
+  font-weight: 700;
+}
+:global([data-theme='lab']) .stats dd {
+  font-family: var(--cn-font-accent);
+}
+.rank {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.rankTitle {
+  font-size: var(--cn-text-xl);
+}
+.empty {
+  margin: 0;
+  color: var(--cn-ink-muted);
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: rank;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.item {
+  counter-increment: rank;
+  display: grid;
+  grid-template-columns: minmax(80px, 160px) 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+.label::before {
+  content: counter(rank) '. ';
+  color: var(--cn-ink-muted);
+}
+.label {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--cn-surface-2);
+  border: 1px solid var(--cn-line);
+  overflow: hidden;
+}
+.bar {
+  display: block;
+  height: 100%;
+  background: var(--cn-accent);
+}
+.count {
+  font-size: var(--cn-text-sm);
+  color: var(--cn-ink-muted);
+  white-space: nowrap;
+}

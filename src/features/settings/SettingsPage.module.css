@@ -274,3 +274,18 @@
 .preview > * {
   width: 100%;
 }
+
+/* 앱 정보 */
+.about {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+}
+.about dt {
+  font-weight: 700;
+}
+.about dd {
+  margin: 0;
+  color: var(--cn-ink-muted);
+}
