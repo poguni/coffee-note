@@ -4,6 +4,8 @@ import { glossaryTerm, type GlossaryTerm, type JpPhrase } from '../../content/gl
 /** 도움말 시트에 보이는 내용 (DESIGN.md 6.4 공통 내용) */
 export interface HelpContent {
   id: string
+  /** 용어 사전 id (본 횟수·내 기록에서는). 용어 사전에 없는 평가 항목이면 없음 */
+  termId?: string
   title: string
   /** 영어 · 일본어 */
   alt: string
@@ -26,6 +28,7 @@ function relatedOf(term: GlossaryTerm | undefined) {
 export function helpForTerm(term: GlossaryTerm): HelpContent {
   return {
     id: term.id,
+    termId: term.id,
     title: term.ko,
     alt: `${term.en} · ${term.ja}`,
     summary: term.summary,
@@ -42,6 +45,7 @@ export function helpForItem(item: EvalItem): HelpContent {
   const term = item.glossaryId ? glossaryTerm(item.glossaryId) : undefined
   return {
     id: item.id,
+    termId: item.glossaryId,
     title: item.label,
     alt: item.alt,
     summary: item.summary,

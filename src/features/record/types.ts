@@ -68,6 +68,8 @@ export interface DrinkRecord {
   stars: Stars
   note: string | null
   flavorTags: string[]
+  /** 컵 노트를 보기 전에 고른 향미 (블라인드 기록, E-07). 하지 않았으면 빈 배열 */
+  blindTags: string[]
   intensity: Record<string, number>
   /** 음료 유형별 항목 (우유·크림·시그니처·디카페인) */
   typeScores: Record<string, number>

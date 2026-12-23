@@ -16,7 +16,7 @@ export const PROCESSES: Choice[] = [
   { id: 'natural', label: '내추럴', glossary: 'natural' },
   { id: 'honey', label: '허니', glossary: 'honey' },
   { id: 'anaerobic', label: '무산소 발효', glossary: 'anaerobic' },
-  { id: 'infused', label: '인퓨즈드' },
+  { id: 'infused', label: '인퓨즈드', glossary: 'infused' },
   { id: 'other', label: '기타' },
 ]
 

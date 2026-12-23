@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { glossaryTerm } from '../../content/glossary'
+import { useCountHelp } from '../../features/glossary/helpCounts'
+import { MyNote } from '../../features/glossary/MyNote'
 import { useTheme } from '../../theme/ThemeContext'
 import type { Theme } from '../../theme/themes'
 import { helpForTerm, type HelpContent } from './help'
@@ -120,6 +122,7 @@ export function HelpSheet({
   const closeRef = useRef(onClose)
   const [shown, setShown] = useState(content)
   const heading = HEADINGS[theme]
+  useCountHelp(shown.termId)
   const isOriginal = shown.id === content.id
   const level = isOriginal ? current : null
 
@@ -220,6 +223,17 @@ export function HelpSheet({
           <h3 className={styles.label}>헷갈리기 쉬운 점</h3>
           <p>{shown.tip}</p>
         </section>
+
+        {shown.termId && (
+          <MyNote termId={shown.termId}>
+            {(text) => (
+              <section className={styles.block}>
+                <h3 className={styles.label}>내 기록에서는</h3>
+                <p>{text}</p>
+              </section>
+            )}
+          </MyNote>
+        )}
 
         {shown.related.length > 0 && (
           <section className={styles.block}>

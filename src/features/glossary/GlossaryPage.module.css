@@ -326,3 +326,16 @@
   font-size: var(--cn-text-sm);
   opacity: 0.85;
 }
+
+/* 자주 열어 본 용어 (H-06) */
+.frequent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.frequentLabel {
+  font-size: var(--cn-text-sm);
+  font-weight: 700;
+  color: var(--cn-ink-muted);
+}

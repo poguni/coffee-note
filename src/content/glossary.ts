@@ -1,8 +1,11 @@
 /**
- * 용어 사전 29개 (PRD 4.3 H-04, 6.6, 부록 A). 디자인 시안(design/*-glossary-*.html)의 용어 데이터를 그대로 옮겼습니다.
+ * 용어 사전 52개 (PRD 4.3 H-04, 6.6, 부록 A). 디자인 시안(design/*-glossary-*.html)의 29개를 그대로 옮기고,
+ * 부록 A의 나머지는 glossaryMore.ts에 더했습니다.
  * 강도 평가 행의 단계 설명 글자도 이 levels를 씁니다 (평가 화면과 용어 사전의 표현을 같게).
  * "내 기록에서는"(H-08, P1)은 정적 데이터가 아니라 기록에서 계산하므로 여기 두지 않습니다.
  */
+
+import { MORE_TERMS } from './glossaryMore'
 
 export type GlossaryCategory = 'taste' | 'bean' | 'brew' | 'shop'
 
@@ -40,7 +43,7 @@ export interface GlossaryTerm {
   jpPhrase: JpPhrase | null
 }
 
-export const GLOSSARY: GlossaryTerm[] = [
+const BASE_TERMS: GlossaryTerm[] = [
   {
     id: 'aroma',
     ko: '향',
@@ -96,7 +99,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     howTo: '혀 안쪽에서 느껴지고, 삼킨 뒤에도 남는지 보세요.',
     levels: ['거의 없음', '살짝', '적당함', '진함', '탄 맛 가까이'],
     pitfalls: '적당한 쓴맛은 커피의 뼈대예요. 떫음과 함께 오래 남으면 과추출일 수 있어요.',
-    related: ['roast_level', 'astringency'],
+    related: ['roast_level', 'astringency', 'extraction'],
     jpPhrase: {
       ja: '苦めのコーヒーをお願いします',
       read: '니가메노 코-히-오 오네가이시마스',
@@ -199,7 +202,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     howTo: '삼킨 뒤 혀가 까끌하거나 입안이 마르는지 보세요.',
     levels: null,
     pitfalls: '맛보다 촉감에 가까워요. 과추출의 신호일 수 있어요.',
-    related: ['bitterness', 'finish'],
+    related: ['bitterness', 'finish', 'extraction'],
     jpPhrase: null,
   },
   {
@@ -226,7 +229,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     howTo: '같은 매장에서 산지가 다른 두 잔을 비교해 보면 차이를 배우기 좋아요.',
     levels: null,
     pitfalls: '블렌드보다 무조건 좋다는 뜻은 아니에요.',
-    related: ['blend', 'bean_selection'],
+    related: ['blend', 'bean_selection', 'origin'],
     jpPhrase: null,
   },
   {
@@ -256,7 +259,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     howTo: '깔끔하고 산미가 선명한 편이에요. 클린컵을 눈여겨보세요.',
     levels: null,
     pitfalls: '가공 방식은 맛에 큰 영향을 줘요. 좋아하는 가공 방식을 찾으면 취향이 보여요.',
-    related: ['natural', 'honey', 'clean_cup'],
+    related: ['natural', 'honey', 'clean_cup', 'processing'],
     jpPhrase: null,
   },
   {
@@ -308,7 +311,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     howTo: '자스민 같은 꽃향, 맑은 산미, 홍차 같은 여운을 느껴 보세요.',
     levels: null,
     pitfalls: '일본의 게이샤와는 관계없고, 에티오피아의 지명에서 온 이름이에요.',
-    related: ['specialty', 'aroma'],
+    related: ['specialty', 'aroma', 'variety'],
     jpPhrase: null,
   },
   {
@@ -339,7 +342,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     howTo: '원두 본연의 향미를 맛보기 좋아요. 식어 가며 변하는 맛을 따라가 보세요.',
     levels: null,
     pitfalls: '같은 원두도 드리퍼와 바리스타에 따라 맛이 달라져요.',
-    related: ['v60', 'flannel_drip'],
+    related: ['v60', 'flannel_drip', 'kalita_wave'],
     jpPhrase: null,
   },
   {
@@ -378,7 +381,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     howTo: '양이 적으니 한 모금씩 나눠 마시며 단맛, 산미, 쓴맛의 균형을 보세요.',
     levels: null,
     pitfalls: '위에 뜬 거품층(크레마)이 두껍다고 무조건 맛있는 건 아니에요.',
-    related: ['flat_white', 'blend'],
+    related: ['flat_white', 'blend', 'crema'],
     jpPhrase: null,
   },
   {
@@ -391,7 +394,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     howTo: '입에 닿는 거품이 큰 기포 없이 벨벳처럼 부드러운지 보세요.',
     levels: ['큰 기포', '성김', '보통', '곱고 부드러움', '벨벳 같음'],
     pitfalls: '우유 음료 평가의 "거품 질감" 항목이 바로 이것이에요.',
-    related: ['flat_white'],
+    related: ['flat_white', 'latte'],
     jpPhrase: null,
   },
   {
@@ -418,7 +421,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     howTo: '하우스 블렌드를 먼저 주문해 그 집의 기준 맛을 알아보세요.',
     levels: null,
     pitfalls: '현금만 받거나 흡연석이 있는 곳도 있어요.',
-    related: ['flannel_drip', 'blend'],
+    related: ['flannel_drip', 'blend', 'siphon'],
     jpPhrase: {
       ja: 'ブレンドをひとつお願いします',
       read: '브렌도오 히토츠 오네가이시마스',
@@ -435,7 +438,7 @@ export const GLOSSARY: GlossaryTerm[] = [
     howTo: '원두를 사 갈 수 있는지, 로스팅 날짜가 적혀 있는지 확인해 보세요.',
     levels: null,
     pitfalls: '한국에서는 "로스터리 카페"라고 많이 불러요.',
-    related: ['roast_level'],
+    related: ['roast_level', 'roast_date'],
     jpPhrase: null,
   },
   {
@@ -456,6 +459,11 @@ export const GLOSSARY: GlossaryTerm[] = [
     },
   },
 ]
+
+/** 분류 순서대로 (같은 분류 안에서는 시안의 용어 먼저) */
+export const GLOSSARY: GlossaryTerm[] = (
+  Object.keys(GLOSSARY_CATEGORIES) as GlossaryCategory[]
+).flatMap((c) => [...BASE_TERMS, ...MORE_TERMS].filter((t) => t.category === c))
 
 const BY_ID = new Map(GLOSSARY.map((t) => [t.id, t]))
 

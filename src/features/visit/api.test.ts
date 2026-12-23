@@ -5,7 +5,9 @@ import type { Photo } from '../record/types'
 import {
   beanChanges,
   draftSignature,
+  drinkValues,
   newDrinkDraft,
+  notesHidden,
   patchDrink,
   restoreVisitDraft,
   visitDraftFrom,
@@ -44,7 +46,47 @@ function saved(v: VisitDetail, change: Partial<SavedVisitDraft['draft']> = {}): 
 }
 const newPhoto = (key: string) => ({ key, kind: 'cafe' as const })
 
+describe('블라인드 기록 저장 (E-07)', () => {
+  it('공개하지 않고 저장하면 지금까지 고른 향미를, 공개했으면 그때 고른 향미를 남긴다', () => {
+    const d = { ...newDrinkDraft(), flavorTags: ['꽃 · 장미'], blindTags: ['꽃 · 자스민'] }
+    expect(drinkValues({ ...d, blindFrom: [] }, 'KR').blind_tags).toEqual(['꽃 · 장미'])
+    // 가리기 전에 골라 둔 향미는 뺍니다
+    expect(drinkValues({ ...d, blindFrom: ['꽃 · 장미'] }, 'KR').blind_tags).toEqual([])
+    expect(drinkValues(d, 'KR').blind_tags).toEqual(['꽃 · 자스민'])
+  })
+})
+
+it('같은 원두를 쓰는 다른 잔이 고르는 중이면 컵 노트를 함께 가린다 (E-07)', () => {
+  const cup = (beanId: string | null, blindFrom: string[] | null = null) => ({
+    ...newDrinkDraft(),
+    beanId,
+    blindFrom,
+  })
+  const drinks = [cup('b1', []), cup('b1'), cup('b2'), cup(null)]
+  expect(drinks.map((d) => notesHidden(d, drinks))).toEqual([true, true, false, false])
+
+  // 연결을 끊어도 같은 컵 노트가 남아 있으면 가립니다
+  const noted = (beanId: string | null, blindFrom: string[] | null = null) => {
+    const d = cup(beanId, blindFrom)
+    return { ...d, bean: { ...d.bean, roasterNotes: ['자스민'] } }
+  }
+  const split = [noted(null, []), noted('b1'), cup('b2')]
+  expect(split.map((d) => notesHidden(d, split))).toEqual([true, true, false])
+})
+
 describe('임시 저장 되살리기', () => {
+  it('앱이 새로워지기 전의 임시 저장에 없는 칸은 빈 값으로 채운다', () => {
+    const s = saved(visit(['a']))
+    const { blindTags: _b, blindFrom: _i, ...old } = s.draft.drinks[0]
+    void [_b, _i]
+    s.draft.drinks = [{ ...old, name: '쓰던 이름' } as (typeof s.draft.drinks)[number]]
+    expect(restoreVisitDraft(s, visit(['a'])).drinks[0]).toMatchObject({
+      name: '쓰던 이름',
+      blindTags: [],
+      blindFrom: null,
+    })
+  })
+
   it('그 사이 바뀐 것이 없으면 쓰던 값 그대로', () => {
     const s = saved(visit(['a', 'b']), { memo: '쓰던 메모' })
     expect(restoreVisitDraft(s, visit(['a', 'b']))).toEqual(s.draft)

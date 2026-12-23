@@ -3,13 +3,14 @@ import { DRINK_TYPE_LABEL, type DrinkType } from './drinks'
 import { EVAL_FORMS, INTENSITY_KEYS, evalItem, scoresForType } from './evalItems'
 import { FLAVOR_GROUPS, flavorColor, flavorGroupOf, flavorTag } from './flavors'
 import { GLOSSARY, GLOSSARY_CATEGORIES, glossaryTerm, searchGlossary } from './glossary'
+import { FIRST_QUESTION, TASTE_QUESTIONS } from './tasteQuestions'
 import { PROCESSES, QUALITY_GROUPS, qualityLabel } from './options'
 
 describe('용어 사전 데이터', () => {
-  test('29개: 맛 평가 11, 원두 9, 추출·음료 6, 매장·일본 3 (PRD 6.6)', () => {
-    expect(GLOSSARY).toHaveLength(29)
+  test('52개: 맛 평가 12, 원두 16, 추출·음료 20, 매장·일본 4 (시안 29개 + 부록 A)', () => {
+    expect(GLOSSARY).toHaveLength(52)
     const count = (c: string) => GLOSSARY.filter((t) => t.category === c).length
-    expect([count('taste'), count('bean'), count('brew'), count('shop')]).toEqual([11, 9, 6, 3])
+    expect([count('taste'), count('bean'), count('brew'), count('shop')]).toEqual([12, 16, 20, 4])
     expect(Object.keys(GLOSSARY_CATEGORIES)).toEqual(['taste', 'bean', 'brew', 'shop'])
   })
 
@@ -34,7 +35,7 @@ describe('용어 사전 데이터', () => {
   })
 
   test('분류와 검색어를 함께 거른다', () => {
-    expect(searchGlossary('', 'shop')).toHaveLength(3)
+    expect(searchGlossary('', 'shop')).toHaveLength(4)
     expect(searchGlossary('바디', 'bean')).toEqual([])
   })
 })
@@ -89,6 +90,21 @@ describe('평가 항목', () => {
     expect(
       scoresForType('black', { body: 0, aroma: 6, finish: 2.5, acidity: 5 }, {}, []).intensity,
     ).toEqual({ acidity: 5 })
+  })
+})
+
+describe('질문형 맛 표현 도우미 (E-08)', () => {
+  test('모든 답은 있는 질문이나 추천 태그로 이어지고, 닿지 않는 질문이 없다', () => {
+    const seen = new Set<string>()
+    const visit = (id: string) => {
+      expect(TASTE_QUESTIONS[id], id).toBeDefined()
+      seen.add(id)
+      for (const a of TASTE_QUESTIONS[id].answers)
+        if ('next' in a) visit(a.next)
+        else expect(a.tags.length, a.label).toBeGreaterThan(0)
+    }
+    visit(FIRST_QUESTION)
+    expect([...seen].sort()).toEqual(Object.keys(TASTE_QUESTIONS).sort())
   })
 })
 

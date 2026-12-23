@@ -106,6 +106,10 @@ export interface DrinkDraft {
   typeScores: Record<string, number>
   qualities: string[]
   flavorTags: string[]
+  /** 컵 노트를 보기 전에 고른 향미 (E-07) */
+  blindTags: string[]
+  /** 컵 노트를 가리고 고르는 중이면, 가리기 전에 이미 골라 둔 향미 (비교에서 뺌). 아니면 null */
+  blindFrom: string[] | null
   note: string
   bean: BeanDraft
   /** 원두를 불러왔을 때의 값. 이와 달라진 칸만 저장합니다 (함께 쓰는 원두를 옛 값으로 덮어쓰지 않게) */
@@ -169,6 +173,8 @@ export function drinkDraftFrom(d: DrinkRecord): DrinkDraft {
     typeScores: { ...d.typeScores },
     qualities: [...d.qualities],
     flavorTags: [...d.flavorTags],
+    blindTags: [...d.blindTags],
+    blindFrom: null,
     note: d.note ?? '',
     bean: b ? beanDraftFrom(b) : EMPTY_BEAN,
     beanBase: b ? beanDraftFrom(b) : EMPTY_BEAN,
@@ -193,6 +199,8 @@ export function newDrinkDraft(): DrinkDraft {
     typeScores: {},
     qualities: [],
     flavorTags: [],
+    blindTags: [],
+    blindFrom: null,
     note: '',
     bean: EMPTY_BEAN,
     beanBase: EMPTY_BEAN,
@@ -288,7 +296,9 @@ export function restoreVisitDraft(saved: SavedVisitDraft, visit: VisitDetail): V
     ...saved.draft,
     drinks: (drinks.length ? drinks : server.drinks).map((d) => {
       const from = d.beanId ? beanSource(d.beanId) : undefined
-      return from ? { ...d, bean: from.bean, beanBase: from.beanBase } : d
+      // 앱이 새로워지기 전에 남긴 임시 저장에는 새로 생긴 칸이 없으므로 서버의 값, 그다음 빈 값으로 채웁니다
+      const drink = { ...newDrinkDraft(), ...server.drinks.find((s) => s.id === d.id), ...d }
+      return from ? { ...drink, bean: from.bean, beanBase: from.beanBase } : drink
     }),
     photos: photos.filter((p) => p.existing || room-- > 0),
   }
@@ -328,6 +338,24 @@ function beanEdited(d: DrinkDraft): boolean {
   return JSON.stringify(d.bean) !== JSON.stringify(d.beanBase)
 }
 
+/** 컵 노트를 가린 뒤에 새로 고른 향미 */
+export function feltBlind(d: Pick<DrinkDraft, 'flavorTags' | 'blindFrom'>): string[] {
+  return d.flavorTags.filter((t) => !d.blindFrom?.includes(t))
+}
+
+/** 이 잔의 컵 노트를 가려야 하는지: 이 잔이나 같은 원두를 쓰는 다른 잔이 가리고 고르는 중 */
+export function notesHidden(d: DrinkDraft, drinks: DrinkDraft[]): boolean {
+  // '이 잔만 따로 적기'로 원두 연결을 끊어도 컵 노트는 복사되어 남으므로 적힌 내용도 견줍니다
+  const notes = (x: DrinkDraft) => x.bean.roasterNotes.join('\n')
+  return drinks.some(
+    (x) =>
+      x.blindFrom &&
+      (x.key === d.key ||
+        (x.beanId && x.beanId === d.beanId) ||
+        (notes(x) && notes(x) === notes(d))),
+  )
+}
+
 /** 잔 행 값. 유형에 없는 평가 값은 버립니다 */
 export function drinkValues(d: DrinkDraft, country: string) {
   const price = d.price.trim() === '' ? null : Math.max(0, Math.round(Number(d.price)))
@@ -343,6 +371,8 @@ export function drinkValues(d: DrinkDraft, country: string) {
     reorder: d.reorder,
     note: text(d.note),
     flavor_tags: d.flavorTags,
+    // 공개하지 않고 저장하면 지금까지 고른 향미를 '보기 전에 고른 것'으로 남깁니다
+    blind_tags: d.blindFrom ? feltBlind(d) : d.blindTags,
     ...scoresForType(d.drinkType, d.intensity, d.typeScores, d.qualities),
   }
 }

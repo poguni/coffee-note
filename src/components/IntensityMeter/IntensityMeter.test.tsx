@@ -1,3 +1,5 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { AuthContext } from '../../features/auth/AuthContext'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
@@ -81,10 +83,17 @@ describe('IntensityInput', () => {
 function WithHelp() {
   const [open, setOpen] = useState(false)
   return (
-    <ThemeProvider>
-      <HelpButton label="바디" open={open} onClick={() => setOpen(true)} />
-      {open && <HelpSheet content={helpForItem(body)} current={2} onClose={() => setOpen(false)} />}
-    </ThemeProvider>
+    // 로그인하지 않은 상태: 본 횟수와 내 기록 없이 용어 설명만 보입니다
+    <QueryClientProvider client={new QueryClient()}>
+      <AuthContext value={{ loading: false, session: null, user: null }}>
+        <ThemeProvider>
+          <HelpButton label="바디" open={open} onClick={() => setOpen(true)} />
+          {open && (
+            <HelpSheet content={helpForItem(body)} current={2} onClose={() => setOpen(false)} />
+          )}
+        </ThemeProvider>
+      </AuthContext>
+    </QueryClientProvider>
   )
 }
 

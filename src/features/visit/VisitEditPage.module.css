@@ -272,3 +272,20 @@
 .save {
   flex: 1;
 }
+
+/* 질문형 맛 표현 도우미·블라인드 기록 (E-08·E-07) */
+.question {
+  font-size: var(--cn-text-xl);
+}
+.blind {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+.blind p {
+  margin: 0;
+}
+.helperBtn {
+  align-self: flex-start;
+}

@@ -61,10 +61,16 @@ for (const theme of ['roastery', 'lab', 'kissaten']) {
       name: '구지 함벨라',
       process: 'washed',
       origin_country: '에티오피아',
+      roaster_notes: ['자스민', '레몬', '홍차', '땅콩'],
     })
     const kr = seedRecord(db, {
       visit: { is_detailed: true },
-      drink: { bean_id: bean.id, flavor_tags: ['꽃 · 자스민'], intensity: { body: 3 } },
+      drink: {
+        bean_id: bean.id,
+        flavor_tags: ['꽃 · 자스민'],
+        blind_tags: ['꽃 · 자스민'],
+        intensity: { body: 3 },
+      },
       // 대표 사진이 있는 카드(기록 카드·지도 카드)도 함께 점검합니다
       photos: [
         {
@@ -107,7 +113,11 @@ for (const theme of ['roastery', 'lab', 'kissaten']) {
       is_wishlist: true,
     })
     await setStoredTheme(page, theme)
-    await loginAsFake(page, { theme, beginner_mode: true, default_country: 'KR' }, { db })
+    await loginAsFake(
+      page,
+      { theme, beginner_mode: true, default_country: 'KR', help_counts: { body: 3, washed: 2 } },
+      { db },
+    )
 
     const screens: [string, string][] = [
       ['/', 'main'],

@@ -10,12 +10,12 @@ test.describe('M2 용어 사전', () => {
     await page.goto('/glossary')
     await expect(page.getByRole('heading', { name: '용어 사전', level: 1 })).toBeVisible()
     const tabs = page.getByRole('tablist', { name: '분류' })
-    await expect(tabs.getByRole('tab', { name: '전체 29' })).toHaveAttribute(
+    await expect(tabs.getByRole('tab', { name: '전체 52' })).toHaveAttribute(
       'aria-selected',
       'true',
     )
-    await expect(tabs.getByRole('tab', { name: '맛 평가 11' })).toBeVisible()
-    await expect(tabs.getByRole('tab', { name: '매장 · 일본 3' })).toBeVisible()
+    await expect(tabs.getByRole('tab', { name: '맛 평가 12' })).toBeVisible()
+    await expect(tabs.getByRole('tab', { name: '매장 · 일본 4' })).toBeVisible()
 
     const search = page.getByRole('searchbox', { name: /용어 검색/ })
     const list = page.getByRole('tabpanel')
@@ -32,14 +32,14 @@ test.describe('M2 용어 사전', () => {
 
     // 탭은 방향키로 옮겨 다닌다
     await search.fill('')
-    await tabs.getByRole('tab', { name: '전체 29' }).focus()
+    await tabs.getByRole('tab', { name: '전체 52' }).focus()
     await page.keyboard.press('ArrowRight')
-    await expect(tabs.getByRole('tab', { name: '맛 평가 11' })).toBeFocused()
-    await expect(tabs.getByRole('tab', { name: '맛 평가 11' })).toHaveAttribute(
+    await expect(tabs.getByRole('tab', { name: '맛 평가 12' })).toBeFocused()
+    await expect(tabs.getByRole('tab', { name: '맛 평가 12' })).toHaveAttribute(
       'aria-selected',
       'true',
     )
-    await expect(list.getByRole('link')).toHaveCount(11)
+    await expect(list.getByRole('link')).toHaveCount(12)
   })
 
   test('용어를 누르면 상세(단계 기준·헷갈리기 쉬운 점·관련 용어)를 보여 주고, 관련 용어로 옮겨 간다', async ({

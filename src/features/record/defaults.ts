@@ -11,6 +11,7 @@ export const NO_VISIT_RATING: VisitRating = {
 export const NO_DETAIL: Pick<
   DrinkRecord,
   | 'typeScores'
+  | 'blindTags'
   | 'qualities'
   | 'reorder'
   | 'size'
@@ -21,6 +22,7 @@ export const NO_DETAIL: Pick<
   | 'visitDrinkCount'
 > = {
   typeScores: {},
+  blindTags: [],
   qualities: [],
   reorder: null,
   size: null,

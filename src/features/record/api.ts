@@ -29,7 +29,7 @@ export const CAFE_COLUMNS =
 export const PHOTO_COLUMNS = 'id, kind, drink_id, storage_path, thumb_path, is_cover, sort_order'
 export const BEAN_COLUMNS =
   'id, name, roaster, origin_country, origin_region, varieties, process, roast_level, roaster_notes, is_blend'
-export const DRINK_COLUMNS = `id, seq, name, drink_type, brew_method, temperature, size, price, currency, overall, reorder, note, flavor_tags, intensity, type_scores, qualities, created_at, bean:cn_beans(${BEAN_COLUMNS})`
+export const DRINK_COLUMNS = `id, seq, name, drink_type, brew_method, temperature, size, price, currency, overall, reorder, note, flavor_tags, blind_tags, intensity, type_scores, qualities, created_at, bean:cn_beans(${BEAN_COLUMNS})`
 export const VISIT_COLUMNS =
   'id, visited_at, is_detailed, rating_mood, rating_seat, rating_service, rating_value, revisit, memo'
 
@@ -56,6 +56,7 @@ export type DrinkRow = {
   reorder: string | null
   note: string | null
   flavor_tags: string[]
+  blind_tags: string[] | null
   intensity: unknown
   type_scores: unknown
   qualities: string[] | null
@@ -137,6 +138,7 @@ export function toDrinkRecord(drink: DrinkRow, visit: VisitRow): DrinkRecord {
     stars: fromStored(drink.overall),
     note: drink.note,
     flavorTags: drink.flavor_tags ?? [],
+    blindTags: drink.blind_tags ?? [],
     intensity: scoresOf(drink.intensity),
     typeScores: scoresOf(drink.type_scores),
     qualities: drink.qualities ?? [],

@@ -6,6 +6,7 @@ import { PHOTO_QUALITIES, type PhotoQuality } from '../../lib/photo'
 import { supabase } from '../../lib/supabase'
 import { COUNTRIES, COUNTRY_LABELS, useSaveSettings, useSettings } from './api'
 import styles from './SettingsPage.module.css'
+import { TastingGuide } from '../guide/TastingGuide'
 import { ThemePicker } from './ThemePicker'
 
 /** 사진 화질 선택지 (lib/photo.ts PHOTO_QUALITY_SPECS와 같은 값). 크기는 4000×3000 사진 기준 */
@@ -24,6 +25,7 @@ export function SettingsPage() {
   const { user } = useAuth()
   const { data: settings, isPending, isError } = useSettings()
   const save = useSaveSettings(user?.id)
+  const [guide, setGuide] = useState(false)
   const [logoutError, setLogoutError] = useState(false)
 
   // 이 기기의 커피 노트에서만 로그아웃합니다 (scope: 'local'). 다른 기기와 여행 수첩은 그대로 둡니다.
@@ -112,6 +114,21 @@ export function SettingsPage() {
             )}
           </>
         )}
+        <div className={styles.row}>
+          <div>
+            <span className={styles.rowTitle}>처음 시음 가이드</span>
+            <p className={styles.help}>커피를 맛보는 5단계를 카드로 보여 줘요.</p>
+          </div>
+          <button
+            type="button"
+            className={ui.btnSecondary}
+            aria-haspopup="dialog"
+            onClick={() => setGuide(true)}
+          >
+            가이드 보기
+          </button>
+        </div>
+        {guide && <TastingGuide onClose={() => setGuide(false)} />}
       </section>
 
       {settings && (

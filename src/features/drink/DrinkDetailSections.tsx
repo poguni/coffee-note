@@ -10,6 +10,7 @@ import { CAFE_RATINGS, qualityLabel, yesMaybeNoLabel } from '../../content/optio
 import { formatStars } from '../../lib/score'
 import type { DrinkRecord } from '../record/types'
 import { BeanFacts, Row, type OpenHelp } from './BeanFacts'
+import { BlindResult } from './BlindResult'
 import styles from './DrinkDetailSections.module.css'
 
 /**
@@ -120,6 +121,15 @@ export function DrinkDetailSections({ record }: { record: DrinkRecord }) {
               ))}
             </dl>
           )}
+        </section>
+      )}
+
+      {record.blindTags.length > 0 && (
+        <section aria-labelledby={`blind-${record.id}`} className={styles.section}>
+          <h2 id={`blind-${record.id}`} className={styles.title}>
+            블라인드 비교
+          </h2>
+          <BlindResult blindTags={record.blindTags} notes={bean?.roaster_notes ?? []} />
         </section>
       )}
 

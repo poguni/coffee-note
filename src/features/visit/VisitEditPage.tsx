@@ -21,6 +21,7 @@ import {
   baselineFrom,
   draftSignature,
   newDrinkDraft,
+  notesHidden,
   patchDrink,
   restoreVisitDraft,
   saveVisitDetail,
@@ -279,6 +280,7 @@ function VisitEditor({
             beginner={beginner}
             beans={beans}
             beansFailed={records.isError}
+            hideNotes={notesHidden(d, draft.drinks)}
             errors={errors[d.key] ?? {}}
             helpKey={help?.key ?? null}
             onHelp={setHelp}

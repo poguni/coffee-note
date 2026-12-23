@@ -10,8 +10,11 @@ import {
   type GlossaryCategory,
   type GlossaryTerm,
 } from '../../content/glossary'
+import { useAuth } from '../auth/AuthContext'
 import { useMediaQuery } from '../../lib/useMediaQuery'
 import { useTheme } from '../../theme/ThemeContext'
+import { frequentTerms, useCountHelp, useHelpCounts } from './helpCounts'
+import { MyNote } from './MyNote'
 import styles from './GlossaryPage.module.css'
 
 type Tab = GlossaryCategory | 'all'
@@ -33,6 +36,9 @@ export function GlossaryPage() {
   const searchId = useId()
   const listId = useId()
   const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({})
+
+  const { user } = useAuth()
+  const frequent = frequentTerms(useHelpCounts(user?.id).data ?? {})
 
   const list = searchGlossary(query, tab)
   const counts = Object.fromEntries(TABS.map((t) => [t, searchGlossary(query, t).length]))
@@ -103,6 +109,19 @@ export function GlossaryPage() {
           </span>
         </div>
       </header>
+
+      {frequent.length > 0 && !query.trim() && (
+        <nav className={styles.frequent} aria-label="자주 열어 본 용어">
+          <span className={styles.frequentLabel} aria-hidden="true">
+            자주 열어 본 용어
+          </span>
+          {frequent.map((t) => (
+            <Link key={t.id} to={`/glossary/${t.id}`} className={styles.relatedBtn}>
+              {t.ko}
+            </Link>
+          ))}
+        </nav>
+      )}
 
       <div className={styles.tabs} role="tablist" aria-label="분류">
         {TABS.map((t) => (
@@ -192,6 +211,7 @@ function NotFound({ title }: { title: string }) {
 function TermDetail({ term, headingLevel }: { term: GlossaryTerm; headingLevel: 1 | 2 }) {
   const Heading = headingLevel === 1 ? 'h1' : 'h2'
   const Sub = headingLevel === 1 ? 'h2' : 'h3'
+  useCountHelp(term.id)
   return (
     <article
       className={styles.detail}
@@ -228,6 +248,15 @@ function TermDetail({ term, headingLevel }: { term: GlossaryTerm; headingLevel: 
 
       <Sub className={styles.detailLabel}>헷갈리기 쉬운 점</Sub>
       <p>{term.pitfalls}</p>
+
+      <MyNote termId={term.id}>
+        {(text) => (
+          <>
+            <Sub className={styles.detailLabel}>내 기록에서는</Sub>
+            <p>{text}</p>
+          </>
+        )}
+      </MyNote>
 
       {term.related.length > 0 && (
         <>

@@ -1,0 +1,59 @@
+.guide {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px;
+}
+.kicker,
+.text {
+  margin: 0;
+}
+.kicker {
+  font-size: var(--cn-text-sm);
+  font-weight: 700;
+  color: var(--cn-accent-text);
+}
+.number {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border: var(--cn-border) solid var(--cn-ink);
+  border-radius: var(--cn-radius-pill);
+  background: var(--cn-surface);
+  font-family: var(--cn-font-display);
+  font-size: var(--cn-text-3xl);
+  font-weight: 700;
+}
+:global([data-theme='lab']) .number {
+  border-radius: 0;
+}
+:global([data-theme='kissaten']) .number {
+  border-color: var(--cn-accent);
+}
+.title {
+  font-size: var(--cn-text-2xl, var(--cn-text-xl));
+}
+/* 카드마다 글 길이가 달라도 버튼 자리가 많이 움직이지 않게 */
+.text {
+  min-height: 6em;
+}
+.dots {
+  display: flex;
+  gap: 8px;
+}
+.dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cn-line);
+}
+.dots span[data-on] {
+  background: var(--cn-accent);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link, Outlet } from 'react-router'
+import { Link, Outlet, useLocation } from 'react-router'
 import { RecordCard } from '../../components/RecordCard/RecordCard'
 import { HeroIllustration } from '../../components/Illustration/HeroIllustration'
 import { Icon } from '../../components/icons/Icon'
@@ -11,6 +11,8 @@ import { useMediaQuery } from '../../lib/useMediaQuery'
 import { useTheme } from '../../theme/ThemeContext'
 import type { Theme } from '../../theme/themes'
 import { DrinkDetailSections } from '../drink/DrinkDetailSections'
+import { guideSeen } from '../guide/guideSeen'
+import { TastingGuide } from '../guide/TastingGuide'
 import { HomeMapPanel } from '../map/HomeMapPanel'
 import { useCoverUrls, useDrink, useRecentRecords } from '../record/api'
 import type { DrinkRecord } from '../record/types'
@@ -223,8 +225,12 @@ function DetailPanel({ record }: { record: DrinkRecord }) {
 }
 
 function EmptyState() {
+  // 처음 쓰는 사람(기록이 없고 이 기기에서 본 적 없음)에게 시음 가이드를 한 번 보여 줍니다 (H-05)
+  const [guide, setGuide] = useState(() => !guideSeen())
+  const { pathname } = useLocation()
   return (
     <>
+      {guide && pathname === '/' && <TastingGuide onClose={() => setGuide(false)} />}
       <section className={`${ui.panel} ${styles.empty}`} aria-labelledby="empty-title">
         <h2 id="empty-title" className={styles.emptyTitle}>
           아직 기록한 커피가 없어요

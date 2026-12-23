@@ -21,6 +21,7 @@ import { BeanPicker } from '../bean/BeanPicker'
 import type { BeanUse } from '../bean/beans'
 import { beanDraftFrom, EMPTY_BEAN, type BeanDraft, type DrinkDraft } from './api'
 import { EvalRow } from './EvalRow'
+import { BlindPanel } from './BlindPanel'
 import { FlavorPicker } from './FlavorPicker'
 import { TagInput, TagList } from './TagInput'
 import styles from './VisitEditPage.module.css'
@@ -54,6 +55,7 @@ export function DrinkEditor({
   beginner,
   beans,
   beansFailed,
+  hideNotes,
   errors,
   helpKey,
   onChange,
@@ -68,6 +70,8 @@ export function DrinkEditor({
   beans: BeanUse[]
   /** 원두 목록을 불러오지 못함 (다른 기록도 쓰는지 알 수 없음) */
   beansFailed: boolean
+  /** 컵 노트를 가림 (이 잔이나 같은 원두의 다른 잔이 블라인드로 고르는 중, E-07) */
+  hideNotes: boolean
   errors: DrinkErrors
   /** 지금 열린 도움말의 열쇠 (ⓘ 반전 표시) */
   helpKey: string | null
@@ -213,15 +217,8 @@ export function DrinkEditor({
             <Chip
               key={m}
               pressed={drink.brewMethod === m}
-              tip={tipOf(
-                m === 'pour_over'
-                  ? 'hand_drip'
-                  : m === 'flannel'
-                    ? 'flannel_drip'
-                    : m === 'espresso'
-                      ? 'espresso'
-                      : undefined,
-              )}
+              // 핸드드립·넬드립 말고는 추출 방식 id와 용어 id가 같습니다
+              tip={tipOf({ pour_over: 'hand_drip', flannel: 'flannel_drip' }[m] ?? m)}
               onToggle={() => onChange({ brewMethod: drink.brewMethod === m ? null : m })}
             >
               {name.ko}
@@ -461,26 +458,37 @@ export function DrinkEditor({
           <span className={`${ui.label} ${styles.legendRow}`}>
             로스터 컵 노트 {termHelp('cup_notes')}
           </span>
-          <TagInput
-            label="로스터 컵 노트"
-            placeholder="예: 자스민, 레몬, 홍차"
-            max={40}
-            onAdd={(added) =>
-              setBean({
-                roasterNotes: [
-                  ...drink.bean.roasterNotes,
-                  ...added.filter((a) => !drink.bean.roasterNotes.includes(a)),
-                ].slice(0, 20),
-              })
-            }
-          />
-          <TagList
-            tags={drink.bean.roasterNotes}
-            label="로스터 컵 노트"
-            onRemove={(t) =>
-              setBean({ roasterNotes: drink.bean.roasterNotes.filter((v) => v !== t) })
-            }
-          />
+          {hideNotes ? (
+            <p className={ui.notice}>
+              향미를 먼저 고르는 중이라 컵 노트를 가렸어요.{' '}
+              {drink.blindFrom
+                ? '아래 향미 태그에서 공개할 수 있어요.'
+                : '같은 원두를 쓰는 다른 잔에서 공개할 수 있어요.'}
+            </p>
+          ) : (
+            <>
+              <TagInput
+                label="로스터 컵 노트"
+                placeholder="예: 자스민, 레몬, 홍차"
+                max={40}
+                onAdd={(added) =>
+                  setBean({
+                    roasterNotes: [
+                      ...drink.bean.roasterNotes,
+                      ...added.filter((a) => !drink.bean.roasterNotes.includes(a)),
+                    ].slice(0, 20),
+                  })
+                }
+              />
+              <TagList
+                tags={drink.bean.roasterNotes}
+                label="로스터 컵 노트"
+                onRemove={(t) =>
+                  setBean({ roasterNotes: drink.bean.roasterNotes.filter((v) => v !== t) })
+                }
+              />
+            </>
+          )}
         </div>
       </details>
 
@@ -530,6 +538,7 @@ export function DrinkEditor({
         <h3 id={`${id}-flavor`} className={`${ui.label} ${styles.legendRow}`}>
           향미 태그 {termHelp('flavor')}
         </h3>
+        <BlindPanel drink={drink} hideNotes={hideNotes} onChange={onChange} />
         <FlavorPicker tags={drink.flavorTags} onChange={(flavorTags) => onChange({ flavorTags })} />
       </section>
 

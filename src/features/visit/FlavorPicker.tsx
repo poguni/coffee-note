@@ -7,7 +7,9 @@ import {
   flavorTag,
   type FlavorGroup,
 } from '../../content/flavors'
+import { TasteHelper } from './TasteHelper'
 import { TagInput, TagList } from './TagInput'
+import ui from '../../components/ui.module.css'
 import styles from './VisitEditPage.module.css'
 
 /**
@@ -22,6 +24,7 @@ export function FlavorPicker({
   onChange: (tags: string[]) => void
 }) {
   const [open, setOpen] = useState<FlavorGroup | null>(null)
+  const [asking, setAsking] = useState(false)
   const toggle = (tag: string) =>
     onChange(
       tags.includes(tag)
@@ -32,8 +35,19 @@ export function FlavorPicker({
     )
   const countIn = (g: FlavorGroup) => tags.filter((t) => t.startsWith(`${g.label} · `)).length
 
+  const add = (added: string[]) =>
+    onChange([...tags, ...added.filter((t) => !tags.includes(t))].slice(0, MAX_FLAVOR_TAGS))
+
   return (
     <div className={styles.flavor}>
+      <button
+        type="button"
+        className={`${ui.btnSecondary} ${styles.helperBtn}`}
+        aria-haspopup="dialog"
+        onClick={() => setAsking(true)}
+      >
+        표현이 어려우면 질문으로 찾기
+      </button>
       <div className={styles.chips} role="group" aria-label="향미 큰 범주">
         {FLAVOR_GROUPS.map((g) => {
           const n = countIn(g)
@@ -67,9 +81,7 @@ export function FlavorPicker({
       <TagInput
         label="직접 적는 향미"
         placeholder="목록에 없는 향미 (예: 복숭아 아이스티)"
-        onAdd={(added) =>
-          onChange([...tags, ...added.filter((t) => !tags.includes(t))].slice(0, MAX_FLAVOR_TAGS))
-        }
+        onAdd={add}
       />
       {tags.length >= MAX_FLAVOR_TAGS && (
         <p className={styles.chipHint} role="status">
@@ -82,6 +94,16 @@ export function FlavorPicker({
         colorOf={flavorColor}
         onRemove={(t) => onChange(tags.filter((x) => x !== t))}
       />
+      {asking && (
+        <TasteHelper
+          picked={tags}
+          onClose={() => setAsking(false)}
+          onAdd={(added) => {
+            add(added)
+            setAsking(false)
+          }}
+        />
+      )}
     </div>
   )
 }

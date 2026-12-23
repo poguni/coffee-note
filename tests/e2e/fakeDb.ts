@@ -79,6 +79,7 @@ export function insertRow(db: FakeDb, table: keyof FakeDb, values: Row): Row {
       temperature: null,
       note: null,
       flavor_tags: [],
+      blind_tags: [],
       intensity: {},
       bean_id: null,
       size: null,

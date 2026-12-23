@@ -45,6 +45,7 @@ export type FakeSettings = {
   default_country: string
   photo_quality?: string
   last_map_tab?: string | null
+  help_counts?: Record<string, number>
 }
 
 export interface FakeServer {
@@ -63,6 +64,8 @@ export interface FakeOptions {
   settingsDelay?: number
   /** 미리 채워 둔 메모리 DB */
   db?: FakeDb
+  /** 처음 시음 가이드를 아직 보지 않은 기기 (기본은 본 것으로 해 다른 테스트를 가리지 않게) */
+  firstRun?: boolean
 }
 
 /** 페이지를 열기 전에 테마(기기 저장값)를 정합니다 */
@@ -83,6 +86,7 @@ export async function loginAsFake(
   }
   // 기록 표·사진·장소 검색·지도 SDK (cn_settings는 아래에서 따로 다룸: 나중에 등록한 경로가 먼저 처리됨)
   await installFakeBackend(page, server.db)
+  if (!options.firstRun) await page.addInitScript(() => localStorage.setItem('cn-guide-seen', '1'))
   await page.addInitScript(([key, session]) => localStorage.setItem(key, JSON.stringify(session)), [
     `sb-${PROJECT_REF}-auth-token`,
     fakeSession(),
@@ -107,6 +111,10 @@ export async function loginAsFake(
         Object.assign(server.settings, values)
       }
       return route.fulfill({ status: 201, json: [] })
+    }
+    if (req.method() === 'PATCH') {
+      if (server.settings) Object.assign(server.settings, req.postDataJSON())
+      return route.fulfill({ status: 204, body: '' })
     }
     if (options.settingsDelay) await new Promise((r) => setTimeout(r, options.settingsDelay))
     // maybeSingle()은 한 행을 객체로 받으려 할 수 있으므로 Accept 헤더에 맞춰 돌려줍니다

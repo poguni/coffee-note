@@ -40,6 +40,7 @@ describe('DB 행 → 한 잔', () => {
         overall: 7,
         note: null,
         flavor_tags: [],
+        blind_tags: null,
         intensity: null,
         size: null,
         price: null,
