@@ -1,4 +1,5 @@
 import { useId, useMemo, useRef, useState, type FormEvent } from 'react'
+import { Link } from 'react-router'
 import { Icon } from '../../components/icons/Icon'
 import { ScoreInput } from '../../components/ScoreBadge/ScoreInput'
 import ui from '../../components/ui.module.css'
@@ -151,6 +152,9 @@ export function RecordForm({
     () => toSavedQuick({ cafe, visitedAt, name, quickTypeId, temperature, stars, note, photos }),
     [cafe, visitedAt, name, quickTypeId, temperature, stars, note, photos],
   )
+  // 고치기는 임시 저장이 없어, 매장 상세로 떠나기 전에 고친 내용이 있는지 봅니다
+  const [firstValue] = useState(draftValue)
+  const edited = draftValue !== firstValue
   const cafeChosen =
     cafe !== null && !(cafe.kind === 'existing' && cafe.cafe.id === initialCafe?.id)
   const dirty =
@@ -286,6 +290,24 @@ export function RecordForm({
               {cafe ? '바꾸기' : '매장 찾기'}
             </button>
           </section>
+          {record && (
+            <p className={ui.hint}>
+              ‘바꾸기’는 다른 매장으로 옮길 때 써요. 매장 이름은{' '}
+              <Link
+                to={`/cafes/${record.cafe.id}`}
+                onClick={(e) => {
+                  if (
+                    saving ||
+                    (edited &&
+                      !window.confirm('고친 내용을 아직 저장하지 않았어요. 버리고 이동할까요?'))
+                  )
+                    e.preventDefault()
+                }}
+              >
+                매장 상세에서 고치기
+              </Link>
+            </p>
+          )}
           {errors.cafe && (
             <p id={`${id}-cafe-err`} className={ui.alert} role="alert">
               {errors.cafe}

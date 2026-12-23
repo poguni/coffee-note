@@ -1,4 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
+import type { Route } from '@playwright/test'
 import { todayISO } from '../../src/lib/dates'
 import { emptyDb, insertRow, seedRecord, type FakeDb } from './fakeDb'
 import { expect, loginAsFake, test } from './fixtures'
@@ -113,6 +114,103 @@ test.describe('M4 전체 기록, 매장 상세, 요약', () => {
       tags: ['노트북 가능'],
       memo: '2층 창가가 조용해요',
     })
+  })
+
+  test('매장 이름 고치기: 기록 고치기에서 찾아가 이름·별칭·동네를 고치면 기록에도 바뀐다', async ({
+    page,
+  }) => {
+    const { db, mono } = twoRecords()
+    const before = { ...db.cn_cafes.find((c) => c.id === mono.cafeId)! }
+    await loginAsFake(page, undefined, { db })
+    await page.goto(`/drinks/${mono.drinkId}/edit`)
+    const dialog = page.getByRole('dialog', { name: '기록 고치기' })
+    const link = dialog.getByRole('link', { name: '매장 상세에서 고치기' })
+
+    // 고친 내용이 있으면 버릴지 먼저 묻습니다
+    await dialog.getByRole('textbox', { name: '무엇을 마셨나요?' }).fill('고치던 이름')
+    page.once('dialog', (d) => void d.dismiss())
+    await link.click()
+    await expect(dialog).toBeVisible()
+    page.once('dialog', (d) => void d.accept())
+    await link.click()
+    await expect(page).toHaveURL(`/cafes/${mono.cafeId}`)
+
+    const open = page.getByRole('button', { name: '매장 이름 고치기' })
+    await open.click()
+    const form = page.getByRole('form', { name: '매장 이름 고치기' })
+    const name = form.getByRole('textbox', { name: '매장 이름' })
+    await expect(name).toBeFocused()
+    await expect(name).toHaveValue('모노 로스터스')
+    await name.fill(' ')
+    await form.getByRole('button', { name: '이름 저장' }).click()
+    await expect(form.getByRole('alert')).toHaveText('매장 이름을 적어 주세요.')
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+
+    // 저장하지 못하면 적은 내용이 그대로 남아 다시 저장할 수 있습니다
+    await name.fill('모노 성수점')
+    await expect(form.getByRole('alert')).toHaveCount(0)
+    await page.getByRole('textbox', { name: '매장 메모' }).fill('쓰던 메모')
+    const failPatch = (route: Route) =>
+      route.request().method() === 'PATCH' ? route.abort() : route.fallback()
+    await page.route('**/rest/v1/cn_cafes**', failPatch)
+    await form.getByRole('button', { name: '이름 저장' }).click()
+    await expect(form.getByRole('alert')).toContainText('저장하지 못했어요')
+    await expect(name).toHaveValue('모노 성수점')
+    await page.unroute('**/rest/v1/cn_cafes**', failPatch)
+
+    await form.getByRole('textbox', { name: '별칭' }).fill('모노')
+    await form.getByRole('textbox', { name: '동네' }).fill('')
+    await form.getByRole('button', { name: '이름 저장' }).click()
+    await expect(page.getByText('매장 이름을 고쳤어요.')).toBeVisible()
+    await expect(open).toBeFocused()
+    await expect(page.getByRole('heading', { level: 1, name: '모노 성수점' })).toBeVisible()
+    await expect(page.getByRole('link', { name: /모노 성수점/ })).toBeVisible()
+    expect(db.cn_cafes.find((c) => c.id === mono.cafeId)).toMatchObject({
+      name: '모노 성수점',
+      name_alias: '모노',
+      district: null,
+      provider: 'kakao',
+      provider_place_id: '1001',
+      lat: before.lat,
+      lng: before.lng,
+    })
+    await expect(page.getByRole('textbox', { name: '매장 메모' })).toHaveValue('쓰던 메모')
+
+    // 뒤로 가도 기록 고치기에 새 이름이 보입니다
+    await page.goBack()
+    await expect(dialog.getByText('모노 성수점')).toBeVisible()
+  })
+
+  test('매장 이름을 저장한 뒤 다시 불러오지 못해도 쓰던 메모가 남는다', async ({ page }) => {
+    const { db, mono } = twoRecords()
+    await loginAsFake(page, undefined, { db })
+    await page.goto(`/cafes/${mono.cafeId}`)
+    await page.getByRole('textbox', { name: '매장 메모' }).fill('쓰던 메모')
+    await page.getByRole('button', { name: '매장 이름 고치기' }).click()
+    await page.route('**/rest/v1/cn_cafes**', (route) =>
+      route.request().method() === 'GET'
+        ? route.fulfill({ status: 400, json: { message: 'fail' } })
+        : route.fallback(),
+    )
+    await page.getByRole('textbox', { name: '매장 이름' }).fill('모노 성수점')
+    await page.getByRole('button', { name: '이름 저장' }).click()
+    await expect(page.getByText('매장 이름을 고쳤어요.')).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByRole('heading', { level: 1, name: '모노 성수점' })).toBeVisible()
+    await expect(page.getByRole('textbox', { name: '매장 메모' })).toHaveValue('쓰던 메모')
+  })
+
+  test('고친 것이 없으면 기록 고치기에서 묻지 않고 매장 상세로 간다', async ({ page }) => {
+    const { db, mono } = twoRecords()
+    await loginAsFake(page, undefined, { db })
+    let asked = false
+    page.on('dialog', (d) => {
+      asked = true
+      void d.dismiss()
+    })
+    await page.goto(`/drinks/${mono.drinkId}/edit`)
+    await page.getByRole('link', { name: '매장 상세에서 고치기' }).click()
+    await expect(page).toHaveURL(`/cafes/${mono.cafeId}`)
+    expect(asked).toBe(false)
   })
 
   test('데스크톱 홈 요약 4칸과 내 취향 순위', async ({ page }, info) => {

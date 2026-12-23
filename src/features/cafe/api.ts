@@ -33,6 +33,22 @@ export async function saveCafeNotes(id: string, memo: string, tags: string[]): P
   if (error) throw error
 }
 
+/** 매장 이름·별칭·동네 고치기. 빈 별칭·동네는 지웁니다 (위치와 지도 서비스 연결은 그대로) */
+export async function saveCafeName(
+  id: string,
+  { name, alias, district }: { name: string; alias: string; district: string },
+): Promise<void> {
+  const { error } = await supabase
+    .from('cn_cafes')
+    .update({
+      name: name.trim(),
+      name_alias: alias.trim() || null,
+      district: district.trim() || null,
+    })
+    .eq('id', id)
+  if (error) throw error
+}
+
 /** 매장 상세 요약: 방문 수(방문 단위), 잔 수, 평균 점수, 최근 방문일 */
 export function cafeStats(records: DrinkRecord[]) {
   const visits = new Set(records.map((r) => r.visitId))

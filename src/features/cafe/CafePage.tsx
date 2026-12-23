@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router'
 import { Chip } from '../../components/Chip/Chip'
 import { Icon } from '../../components/icons/Icon'
@@ -13,12 +13,12 @@ import { placeArea, type MapPlace } from '../map/places'
 import { recordKeys, useAllRecords, useCoverUrls, useGooglePlaceAddress } from '../record/api'
 import type { DrinkRecord } from '../record/types'
 import { COUNTRY_LABELS, type Country } from '../settings/api'
-import { cafeStats, type CafeDetail, saveCafeNotes, useCafeDetail } from './api'
+import { cafeStats, type CafeDetail, saveCafeName, saveCafeNotes, useCafeDetail } from './api'
 import styles from './CafePage.module.css'
 
 /**
  * 매장 상세 (/cafes/:id, PRD L-04, 구현 계획 4-3):
- * 방문 기록 모음, 평균 점수, 작은 지도, 지도 앱에서 열기, 매장 메모·특징 태그 고치기.
+ * 방문 기록 모음, 평균 점수, 작은 지도, 지도 앱에서 열기, 매장 이름·메모·특징 태그 고치기.
  */
 export function CafePage() {
   const { id } = useParams()
@@ -26,7 +26,8 @@ export function CafePage() {
   const records = useAllRecords()
 
   if (cafe.isPending) return <p role="status">매장을 불러오는 중…</p>
-  if (cafe.isError)
+  // 이미 보여 주던 매장은 다시 불러오지 못해도 그대로 둡니다 (쓰던 메모가 사라지지 않게)
+  if (cafe.isError && !cafe.data)
     return (
       <p className={ui.alert} role="alert">
         매장을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.
@@ -107,6 +108,7 @@ function CafeView({
             )}
           </p>
         )}
+        <CafeNameEditor key={cafe.id} cafe={cafe} />
       </header>
 
       {failed ? (
@@ -184,6 +186,181 @@ function CafeView({
         )}
       </section>
     </div>
+  )
+}
+
+/** 매장 이름·별칭·동네 고치기. 매장 정보라 이 매장의 모든 기록·지도·검색에 함께 바뀝니다 */
+function CafeNameEditor({ cafe }: { cafe: CafeDetail }) {
+  const [editing, setEditing] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const openButton = useRef<HTMLButtonElement>(null)
+
+  const opened = useRef(false)
+
+  // 양식이 사라져 초점을 잃었으면 버튼으로 돌려줍니다 (그 사이 다른 칸을 쓰고 있으면 그대로 둠)
+  useEffect(() => {
+    if (!editing && opened.current && document.activeElement === document.body)
+      openButton.current?.focus()
+    opened.current = editing
+  }, [editing])
+
+  return (
+    <>
+      {editing && (
+        <CafeNameForm
+          cafe={cafe}
+          onClose={(didSave) => {
+            setEditing(false)
+            setSaved(didSave)
+          }}
+        />
+      )}
+      <div className={styles.saveRow}>
+        {!editing && (
+          <button
+            ref={openButton}
+            type="button"
+            className={ui.btnSecondary}
+            onClick={() => {
+              setSaved(false)
+              setEditing(true)
+            }}
+          >
+            매장 이름 고치기
+          </button>
+        )}
+        <p role="status" className={styles.saveMsg}>
+          {saved && '매장 이름을 고쳤어요.'}
+        </p>
+      </div>
+    </>
+  )
+}
+
+function CafeNameForm({ cafe, onClose }: { cafe: CafeDetail; onClose: (saved: boolean) => void }) {
+  const id = useId()
+  const qc = useQueryClient()
+  const nameRef = useRef<HTMLInputElement>(null)
+  const [name, setName] = useState(cafe.name)
+  const [alias, setAlias] = useState(cafe.name_alias ?? '')
+  const [district, setDistrict] = useState(cafe.district ?? '')
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState<'name' | 'save' | null>(null)
+  const isJp = cafe.country === 'JP'
+
+  useEffect(() => nameRef.current?.focus(), [])
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    if (saving) return
+    if (!name.trim()) {
+      setError('name')
+      nameRef.current?.focus()
+      return
+    }
+    setSaving(true)
+    setError(null)
+    try {
+      await saveCafeName(cafe.id, { name, alias, district })
+    } catch (err) {
+      console.error(err)
+      setError('save')
+      setSaving(false)
+      return
+    }
+    // 다시 불러오지 못해도 새 이름이 보이게 화면 값을 먼저 바꿉니다
+    qc.setQueryData<CafeDetail>(
+      [...recordKeys.all, 'cafe', cafe.id],
+      (prev) =>
+        prev && {
+          ...prev,
+          name: name.trim(),
+          name_alias: alias.trim() || null,
+          district: district.trim() || null,
+        },
+    )
+    // 닫혀 있던 한 잔은 옛 이름을 버려, 뒤로 가서 기록 고치기를 열어도 새 이름이 보이게 합니다
+    qc.removeQueries({ queryKey: ['records', 'drink'], type: 'inactive' })
+    await qc.invalidateQueries({ queryKey: recordKeys.all })
+    void qc.invalidateQueries({ queryKey: recordKeys.cafes })
+    onClose(true)
+  }
+
+  return (
+    <form
+      className={`${ui.panel} ${styles.notes}`}
+      aria-label="매장 이름 고치기"
+      aria-busy={saving}
+      noValidate
+      onSubmit={(e) => void submit(e)}
+    >
+      <div className={ui.field}>
+        <label className={ui.label} htmlFor={`${id}-name`}>
+          매장 이름
+        </label>
+        <input
+          ref={nameRef}
+          id={`${id}-name`}
+          className={ui.input}
+          value={name}
+          maxLength={100}
+          aria-invalid={error === 'name' || undefined}
+          aria-describedby={error === 'name' ? `${id}-error` : undefined}
+          onChange={(e) => {
+            setError(null)
+            setName(e.target.value)
+          }}
+        />
+      </div>
+      <div className={ui.field}>
+        <label className={ui.label} htmlFor={`${id}-alias`}>
+          {isJp ? '한국어 별칭 (선택)' : '별칭 (선택)'}
+        </label>
+        <input
+          id={`${id}-alias`}
+          className={ui.input}
+          value={alias}
+          maxLength={100}
+          onChange={(e) => setAlias(e.target.value)}
+        />
+      </div>
+      <div className={ui.field}>
+        <label className={ui.label} htmlFor={`${id}-district`}>
+          동네 (선택)
+        </label>
+        <input
+          id={`${id}-district`}
+          className={ui.input}
+          value={district}
+          maxLength={50}
+          placeholder={isJp ? '예: 祇園, 中崎町' : '예: 성수'}
+          onChange={(e) => setDistrict(e.target.value)}
+        />
+      </div>
+      <p className={ui.hint}>
+        이 매장의 모든 기록과 지도에 함께 바뀌어요. 지도에는 별칭이 있으면 별칭이 먼저 보여요.
+      </p>
+      {error && (
+        <p id={`${id}-error`} className={ui.alert} role="alert">
+          {error === 'name'
+            ? '매장 이름을 적어 주세요.'
+            : '저장하지 못했어요. 잠시 뒤에 다시 시도해 주세요.'}
+        </p>
+      )}
+      <div className={styles.saveRow}>
+        <button type="submit" className={ui.btnPrimary} disabled={saving}>
+          {saving ? '저장하는 중…' : '이름 저장'}
+        </button>
+        <button
+          type="button"
+          className={ui.btnSecondary}
+          disabled={saving}
+          onClick={() => onClose(false)}
+        >
+          취소
+        </button>
+      </div>
+    </form>
   )
 }
 
