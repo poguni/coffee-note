@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
 import ui from '../../components/ui.module.css'
+import { clearDrafts } from '../../lib/drafts'
 import { PHOTO_QUALITIES, type PhotoQuality } from '../../lib/photo'
 import { supabase } from '../../lib/supabase'
 import { COUNTRIES, COUNTRY_LABELS, useSaveSettings, useSettings } from './api'
@@ -30,7 +31,8 @@ export function SettingsPage() {
     setLogoutError(false)
     const { error } = await supabase.auth.signOut({ scope: 'local' })
     if (error) return setLogoutError(true)
-    // 이 기기에 저장해 둔 사진도 지웁니다 (같이 쓰는 기기에서 다음 사람이 보지 않게)
+    // 이 기기에 저장해 둔 사진과 쓰던 기록도 지웁니다 (같이 쓰는 기기에서 다음 사람이 보지 않게)
+    await clearDrafts()
     await window.caches?.delete('cn-photos').catch(() => false)
   }
 

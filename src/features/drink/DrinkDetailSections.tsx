@@ -1,59 +1,25 @@
-import { useState, type ReactNode } from 'react'
-import { helpForItem, helpForTerm, type HelpContent } from '../../components/HelpSheet/help'
-import { HelpButton, HelpSheet, TermButton } from '../../components/HelpSheet/HelpSheet'
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { helpForItem } from '../../components/HelpSheet/help'
+import { HelpButton, HelpSheet } from '../../components/HelpSheet/HelpSheet'
 import { IntensityMeter } from '../../components/IntensityMeter/IntensityMeter'
 import { DRINK_TYPE_LABEL, type DrinkType } from '../../content/drinks'
 import { INTENSITY_KEYS, evalFormFor, evalItem, levelText } from '../../content/evalItems'
 import { flavorColor } from '../../content/flavors'
-import { glossaryTerm } from '../../content/glossary'
-import {
-  CAFE_RATINGS,
-  PROCESSES,
-  ROAST_LEVELS,
-  qualityLabel,
-  yesMaybeNoLabel,
-} from '../../content/options'
+import { CAFE_RATINGS, qualityLabel, yesMaybeNoLabel } from '../../content/options'
 import { formatStars } from '../../lib/score'
 import type { DrinkRecord } from '../record/types'
+import { BeanFacts, Row, type OpenHelp } from './BeanFacts'
 import styles from './DrinkDetailSections.module.css'
-
-interface Open {
-  key: string
-  content: HelpContent
-  current: number | null
-}
-
-function Term({ id, label, onOpen }: { id?: string; label: string; onOpen: (o: Open) => void }) {
-  const term = id ? glossaryTerm(id) : undefined
-  if (!term) return <>{label}</>
-  return (
-    <TermButton
-      onClick={() => onOpen({ key: `term:${term.id}`, content: helpForTerm(term), current: null })}
-    >
-      {label}
-    </TermButton>
-  )
-}
-
-function Row({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <>
-      <dt>{label}</dt>
-      <dd>{children}</dd>
-    </>
-  )
-}
 
 /**
  * 한 잔 상세의 자세한 내용 (구현 계획 2-8): 원두 정보 · 평가(강도 또는 유형별 항목) · 질 체크 · 향미 · 매장 평가.
  * 용어에는 점선 밑줄을, 평가 항목에는 ⓘ를 달아 도움말 시트를 엽니다. 한 잔 상세 화면과 데스크톱 홈 패널이 함께 씁니다.
  */
 export function DrinkDetailSections({ record }: { record: DrinkRecord }) {
-  const [open, setOpen] = useState<Open | null>(null)
+  const [open, setOpen] = useState<OpenHelp | null>(null)
   const form = evalFormFor(record.drinkType)
   const bean = record.bean
-  const process = PROCESSES.find((p) => p.id === bean?.process)
-  const roast = ROAST_LEVELS.find((r) => r.id === bean?.roast_level)
 
   const rated = [
     ...(form.intensity ? INTENSITY_KEYS.map((k) => ({ id: k, value: record.intensity[k] })) : []),
@@ -80,40 +46,10 @@ export function DrinkDetailSections({ record }: { record: DrinkRecord }) {
           <h2 id={`bean-${record.id}`} className={styles.title}>
             원두 정보
           </h2>
-          <dl className={styles.list}>
-            {bean.name && <Row label="원두">{bean.name}</Row>}
-            {bean.roaster && <Row label="로스터리">{bean.roaster}</Row>}
-            {(bean.origin_country || bean.origin_region) && (
-              <Row label="산지">
-                {[bean.origin_country, bean.origin_region].filter(Boolean).join(' · ')}
-              </Row>
-            )}
-            {bean.is_blend !== null && (
-              <Row label="구성">
-                <Term
-                  id={bean.is_blend ? 'blend' : 'single_origin'}
-                  label={bean.is_blend ? '블렌드' : '싱글 오리진'}
-                  onOpen={setOpen}
-                />
-              </Row>
-            )}
-            {bean.varieties.length > 0 && <Row label="품종">{bean.varieties.join(', ')}</Row>}
-            {process && (
-              <Row label="가공 방식">
-                <Term id={process.glossary} label={process.label} onOpen={setOpen} />
-              </Row>
-            )}
-            {roast && (
-              <Row label="로스팅">
-                <Term id="roast_level" label={roast.label} onOpen={setOpen} />
-              </Row>
-            )}
-            {bean.roaster_notes.length > 0 && (
-              <Row label="컵 노트">
-                <Term id="cup_notes" label={bean.roaster_notes.join(', ')} onOpen={setOpen} />
-              </Row>
-            )}
-          </dl>
+          <BeanFacts bean={bean} onOpen={setOpen} />
+          <Link to={`/beans/${bean.id}`} className={styles.more}>
+            이 원두로 마신 기록 모아 보기
+          </Link>
         </section>
       )}
 

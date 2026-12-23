@@ -17,7 +17,9 @@ import {
   YES_MAYBE_NO,
   currencyFor,
 } from '../../content/options'
-import type { BeanDraft, DrinkDraft } from './api'
+import { BeanPicker } from '../bean/BeanPicker'
+import type { BeanUse } from '../bean/beans'
+import { beanDraftFrom, EMPTY_BEAN, type BeanDraft, type DrinkDraft } from './api'
 import { EvalRow } from './EvalRow'
 import { FlavorPicker } from './FlavorPicker'
 import { TagInput, TagList } from './TagInput'
@@ -34,6 +36,10 @@ export interface HelpTarget {
 
 const tipOf = (glossary?: string) => (glossary ? glossaryTerm(glossary)?.summary : undefined)
 
+/** 누르면 사라지는 원두 버튼들: 초점을 원두 이름 칸으로 옮깁니다 */
+const focusBeanName = (button: HTMLElement) =>
+  button.closest('details')?.querySelector('input')?.focus()
+
 const toggleIn = (list: string[], v: string) =>
   list.includes(v) ? list.filter((x) => x !== v) : [...list, v]
 
@@ -46,6 +52,8 @@ export function DrinkEditor({
   drink,
   country,
   beginner,
+  beans,
+  beansFailed,
   errors,
   helpKey,
   onChange,
@@ -56,6 +64,10 @@ export function DrinkEditor({
   drink: DrinkDraft
   country: string
   beginner: boolean
+  /** 마셨던 원두 (R-07) */
+  beans: BeanUse[]
+  /** 원두 목록을 불러오지 못함 (다른 기록도 쓰는지 알 수 없음) */
+  beansFailed: boolean
   errors: DrinkErrors
   /** 지금 열린 도움말의 열쇠 (ⓘ 반전 표시) */
   helpKey: string | null
@@ -67,6 +79,11 @@ export function DrinkEditor({
   const id = useId()
   // 원두 칸은 처음에 원두가 있을 때만 펼쳐 둡니다 (그 뒤에는 사용자가 연 그대로)
   const [beanOpenAtStart] = useState(Boolean(drink.beanId))
+  const [pickingBean, setPickingBean] = useState(false)
+  // 이 원두를 함께 쓰는 다른 기록 수
+  const sharedWith =
+    beans.find((b) => b.bean.id === drink.beanId)?.records.filter((r) => r.id !== drink.id)
+      .length ?? 0
   const form = evalFormFor(drink.drinkType)
   const setBean = (patch: Partial<BeanDraft>) => onChange({ bean: { ...drink.bean, ...patch } })
   const headingId = `${id}-h`
@@ -268,6 +285,50 @@ export function DrinkEditor({
       {/* 원두 정보 (PRD 5.2, 모두 선택 입력) */}
       <details className={styles.details} open={beanOpenAtStart || undefined}>
         <summary className={styles.summary}>원두 정보</summary>
+        {(beans.length > 0 || drink.beanId) && (
+          <div className={styles.beanActions}>
+            {beans.length > 0 && (
+              <button
+                type="button"
+                className={ui.btnSecondary}
+                onClick={() => setPickingBean(true)}
+              >
+                마셨던 원두에서 고르기
+              </button>
+            )}
+            {drink.beanId && (
+              <button
+                type="button"
+                className={ui.btnSecondary}
+                onClick={(e) => {
+                  focusBeanName(e.currentTarget)
+                  onChange({ beanId: null, bean: EMPTY_BEAN })
+                }}
+              >
+                원두 빼기
+              </button>
+            )}
+          </div>
+        )}
+        {(sharedWith > 0 || (drink.beanId && beansFailed)) && (
+          <div className={`${ui.notice} ${styles.shared}`}>
+            <p>
+              {sharedWith > 0
+                ? `다른 기록 ${sharedWith}잔과 함께 쓰는 원두예요. 여기서 고치면 그 기록에도 함께 바뀌어요.`
+                : '다른 기록도 이 원두를 쓰는지 확인하지 못했어요. 함께 쓰고 있으면 고친 내용이 그 기록에도 바뀌어요.'}
+            </p>
+            <button
+              type="button"
+              className={styles.clear}
+              onClick={(e) => {
+                focusBeanName(e.currentTarget)
+                onChange({ beanId: null })
+              }}
+            >
+              이 잔만 따로 적기
+            </button>
+          </div>
+        )}
         <div className={styles.fieldGrid}>
           <TextInput
             label="원두 이름"
@@ -485,6 +546,18 @@ export function DrinkEditor({
           onChange={(e) => onChange({ note: e.target.value })}
         />
       </div>
+
+      {pickingBean && (
+        <BeanPicker
+          beans={beans}
+          onClose={() => setPickingBean(false)}
+          onPick={(bean) => {
+            const loaded = beanDraftFrom(bean)
+            onChange({ beanId: bean.id, bean: loaded, beanBase: loaded })
+            setPickingBean(false)
+          }}
+        />
+      )}
     </section>
   )
 }

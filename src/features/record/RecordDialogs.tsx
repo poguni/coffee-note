@@ -1,10 +1,12 @@
-import { useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { Dialog } from '../../components/Dialog/Dialog'
 import ui from '../../components/ui.module.css'
+import { removeDraft } from '../../lib/drafts'
 import { useAuth } from '../auth/AuthContext'
 import { createRecord, recordKeys, updateRecord, useCafe, useDrink } from './api'
+import { loadQuickDraft, quickDraftKey } from './quickDraft'
 import { RecordForm } from './RecordForm'
 import type { DrinkRecord } from './types'
 
@@ -19,6 +21,20 @@ export function NewRecordDialog() {
   // 가 보고 싶은 카페·지도의 "기록 남기기": /new?cafe=매장id 로 그 매장을 골라 둔 채 엽니다
   const cafeId = useSearchParams()[0].get('cafe')
   const startCafe = useCafe(cafeId)
+  // 쓰다 만 기록이 있으면 이어서 보여 줍니다 (PRD R-06)
+  const draftKey = quickDraftKey(user!.id, cafeId)
+  const [restarted, setRestarted] = useState(false)
+  const draft = useQuery({
+    queryKey: ['draft', draftKey],
+    queryFn: () => loadQuickDraft(draftKey),
+    // 기기에서 읽으므로 인터넷이 없어도 시도하고, 열 때마다 새로 읽습니다
+    networkMode: 'always',
+    staleTime: Infinity,
+    gcTime: 0,
+    retry: false,
+    // 버리고 새로 쓰는 동안 다시 읽으면 양식이 새로 열려 쓴 내용이 사라집니다
+    enabled: !restarted,
+  })
 
   return (
     // 저장하는 동안에는 닫지 않습니다 (저장 결과를 꼭 보여 주기 위해)
@@ -27,14 +43,45 @@ export function NewRecordDialog() {
         <p id={titleId} role="status" style={{ padding: 24 }}>
           매장을 불러오는 중…
         </p>
+      ) : draft.isPending && !restarted ? (
+        <p id={titleId} role="status" style={{ padding: 24 }}>
+          기록 양식을 준비하는 중…
+        </p>
+      ) : draft.isError && !restarted ? (
+        // 빈 양식을 열면 쓰던 기록을 덮어쓰므로, 불러올 때까지 열지 않습니다
+        <div style={{ padding: 24, display: 'grid', gap: 14 }}>
+          <h1 id={titleId}>쓰던 기록을 불러오지 못했어요</h1>
+          <p role="alert">쓰던 기록은 이 기기에 그대로 있어요. 인터넷 연결을 확인해 주세요.</p>
+          <button type="button" className={ui.btnPrimary} onClick={() => void draft.refetch()}>
+            다시 시도
+          </button>
+          <button
+            type="button"
+            className={ui.btnSecondary}
+            onClick={() => {
+              void removeDraft(draftKey)
+              setRestarted(true)
+            }}
+          >
+            버리고 새로 쓰기
+          </button>
+          <button type="button" className={ui.btnSecondary} onClick={close}>
+            닫기
+          </button>
+        </div>
       ) : (
         <RecordForm
+          key={String(restarted)}
           titleId={titleId}
+          draftKey={draftKey}
+          restored={restarted ? undefined : (draft.data ?? undefined)}
+          onRestart={() => setRestarted(true)}
           initialCafe={startCafe.data ?? undefined}
           onClose={close}
           onSavingChange={setSaving}
-          onSubmit={async (input, onPhotoSaved, mode) => {
-            const saved = await createRecord(user!.id, input, onPhotoSaved)
+          onSubmit={async (input, _onPhotoSaved, mode, onSaved) => {
+            const saved = await createRecord(user!.id, input)
+            onSaved()
             await qc.invalidateQueries({ queryKey: recordKeys.all })
             void qc.invalidateQueries({ queryKey: recordKeys.cafes })
             // "자세히 쓰기": 저장한 방문의 자세한 기록으로 이어 갑니다 (R-02)

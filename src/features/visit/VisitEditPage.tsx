@@ -1,24 +1,33 @@
-import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from 'react'
+import { Link, useBlocker, useNavigate, useParams, useSearchParams } from 'react-router'
 import { Chip } from '../../components/Chip/Chip'
 import { HelpSheet } from '../../components/HelpSheet/HelpSheet'
 import { ScoreInput } from '../../components/ScoreBadge/ScoreInput'
 import ui from '../../components/ui.module.css'
 import { CAFE_RATINGS, CAFE_TAGS, YES_MAYBE_NO } from '../../content/options'
 import { longDate } from '../../lib/dates'
+import { readDraft } from '../../lib/drafts'
 import { useAuth } from '../auth/AuthContext'
-import { recordKeys, useSignedUrls } from '../record/api'
+import { groupBeans } from '../bean/beans'
+import { DraftNotice } from '../draft/DraftNotice'
+import { useAutosave } from '../draft/useAutosave'
+import { recordKeys, useAllRecords, useSignedUrls } from '../record/api'
 import { PhotoSlots } from '../record/PhotoSlots'
 import type { PhotoDraft } from '../record/types'
+import { photosForDraft, usePhotoPreviews } from '../record/usePhotoPreviews'
 import { useSettings } from '../settings/api'
 import {
   baselineFrom,
+  draftSignature,
   newDrinkDraft,
+  patchDrink,
+  restoreVisitDraft,
   saveVisitDetail,
   useVisit,
   visitDraftFrom,
   type DrinkDraft,
+  type SavedVisitDraft,
   type VisitDetail,
   type VisitDraft,
 } from './api'
@@ -28,9 +37,20 @@ import styles from './VisitEditPage.module.css'
 /** 자세한 기록 (/visits/:id/edit, PRD R-02·R-03, 구현 계획 2-4~2-7) */
 export function VisitEditPage() {
   const { id } = useParams()
+  const { user } = useAuth()
   const { data: visit, isPending, isError } = useVisit(id)
+  const [restarted, setRestarted] = useState(false)
+  // 쓰다 만 내용이 있으면 이어서 보여 줍니다 (PRD R-06). 기기에서만 읽어 인터넷과 상관없습니다
+  const draftKey = `${user!.id}:visit:${id}`
+  const saved = useQuery({
+    queryKey: ['draft', draftKey],
+    queryFn: () => readDraft<SavedVisitDraft>(draftKey),
+    networkMode: 'always',
+    staleTime: Infinity,
+    gcTime: 0,
+  })
 
-  if (isPending) return <p role="status">기록을 불러오는 중…</p>
+  if (isPending || saved.isPending) return <p role="status">기록을 불러오는 중…</p>
   if (isError)
     return (
       <p className={ui.alert} role="alert">
@@ -47,10 +67,30 @@ export function VisitEditPage() {
       </section>
     )
   // 불러온 방문을 기준으로 고정해, 뒤에서 다시 불러와도 입력 중인 값이 바뀌지 않게 합니다
-  return <VisitEditor key={visit.id} visit={visit} />
+  return (
+    <VisitEditor
+      key={`${visit.id}:${restarted}`}
+      visit={visit}
+      draftKey={draftKey}
+      saved={restarted ? null : (saved.data ?? null)}
+      onRestart={() => setRestarted(true)}
+    />
+  )
 }
 
-function VisitEditor({ visit: loaded }: { visit: VisitDetail }) {
+function VisitEditor({
+  visit: loaded,
+  draftKey,
+  saved,
+  onRestart,
+}: {
+  visit: VisitDetail
+  draftKey: string
+  /** 이 기기에 남은 임시 저장 */
+  saved: SavedVisitDraft | null
+  /** 임시 저장을 버리고 저장된 기록으로 다시 열기 */
+  onRestart: () => void
+}) {
   const [original] = useState(loaded)
   const id = useId()
   const navigate = useNavigate()
@@ -59,7 +99,9 @@ function VisitEditor({ visit: loaded }: { visit: VisitDetail }) {
   const { user } = useAuth()
   const { data: settings } = useSettings()
   const beginner = settings?.beginnerMode ?? true
-  const [draft, setDraft] = useState<VisitDraft>(() => visitDraftFrom(original))
+  const [draft, setDraft] = useState<VisitDraft>(() =>
+    saved ? restoreVisitDraft(saved, original) : visitDraftFrom(original),
+  )
   // 서버에 지금 저장된 잔·사진 (저장 단계마다 saveVisitDetail이 고침)
   const [baseline] = useState(() => baselineFrom(original))
   const [errors, setErrors] = useState<Record<string, DrinkErrors>>({})
@@ -68,30 +110,43 @@ function VisitEditor({ visit: loaded }: { visit: VisitDetail }) {
   const [help, setHelp] = useState<HelpTarget | null>(null)
   const urls = useSignedUrls(original.photos.map((p) => p.thumb_path))
 
-  // 화면을 떠날 때 새 사진 미리보기 주소를 돌려줍니다
-  const photosRef = useRef(draft.photos)
-  useEffect(() => {
-    photosRef.current = draft.photos
-  }, [draft.photos])
-  useEffect(
-    () => () => photosRef.current.forEach((p) => p.previewUrl && URL.revokeObjectURL(p.previewUrl)),
-    [],
+  const records = useAllRecords()
+  const beans = useMemo(() => groupBeans(records.data ?? []), [records.data])
+
+  // 임시 저장 (R-06): 저장된 기록과 달라졌을 때만 남깁니다
+  const [base] = useState(() => draftSignature(visitDraftFrom(original)))
+  const draftValue = useMemo<SavedVisitDraft>(
+    () => ({
+      draft: { ...draft, photos: photosForDraft(draft.photos) },
+      known: { drinks: [...baseline.drinkIds], photos: baseline.photos.map((p) => p.id) },
+      // 이어 쓰는 동안에는 처음 쓰기 시작한 때를 지켜, 다시 열어도 "그 사이 바뀌었다"고 알립니다
+      base: saved?.base ?? base,
+    }),
+    [draft, baseline, saved, base],
   )
+  const dirty = useMemo(() => draftSignature(draft) !== base, [draft, base])
+  const discardDraft = useAutosave(draftKey, draftValue, dirty)
 
   // 돌아갈 곳: 이 화면을 연 한 잔 (없으면 첫 잔)
   const from = params.get('drink')
-  const backTo = `/drinks/${from && baseline.drinks.some((d) => d.id === from) ? from : baseline.drinks[0]?.id}`
+  const backTo = `/drinks/${from && baseline.drinkIds.includes(from) ? from : baseline.drinkIds[0]}`
+
+  // 저장하는 동안에는 화면을 떠나지 않습니다. 떠난 뒤 저장이 실패하면 어디까지 저장됐는지 몰라
+  // 이어 쓸 때 잔·사진이 두 번 생길 수 있습니다
+  const savingRef = useRef(false)
+  const blocker = useBlocker(() => savingRef.current)
+  useEffect(() => {
+    if (blocker.state === 'blocked') blocker.reset()
+  }, [blocker])
 
   const updateDrink = (key: string, patch: Partial<DrinkDraft>) =>
-    setDraft((prev) => ({
-      ...prev,
-      drinks: prev.drinks.map((d) => (d.key === key ? { ...d, ...patch } : d)),
-    }))
+    setDraft((prev) => ({ ...prev, drinks: patchDrink(prev.drinks, key, patch) }))
   const setPhotos = (next: PhotoDraft[] | ((prev: PhotoDraft[]) => PhotoDraft[])) =>
     setDraft((prev) => ({
       ...prev,
       photos: typeof next === 'function' ? next(prev.photos) : next,
     }))
+  usePhotoPreviews(draft.photos, setPhotos)
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -119,12 +174,19 @@ function VisitEditor({ visit: loaded }: { visit: VisitDetail }) {
     }
 
     setSaving(true)
+    savingRef.current = true
     setSubmitError(null)
     try {
       const ids = await saveVisitDetail(original, baseline, draft, user!.id, {
         // 저장에 성공한 잔·원두·사진은 '저장된 것'으로 바꿔, 실패 뒤 다시 저장해도 중복으로 만들지 않습니다
         onDrinkSaved: (key, drinkId) => updateDrink(key, { id: drinkId }),
-        onBeanSaved: (key, beanId) => updateDrink(key, { beanId }),
+        onBeanSaved: (key, oldId, beanId, bean) =>
+          setDraft((prev) => ({
+            ...prev,
+            drinks: prev.drinks.map((d) =>
+              d.key === key || (oldId && d.beanId === oldId) ? { ...d, beanId, beanBase: bean } : d,
+            ),
+          })),
         onPhotoSaved: (key, photo) =>
           setPhotos((prev) =>
             prev.map((p) =>
@@ -140,11 +202,13 @@ function VisitEditor({ visit: loaded }: { visit: VisitDetail }) {
             ),
           ),
       })
+      discardDraft()
       await qc.invalidateQueries({ queryKey: recordKeys.all })
       void qc.invalidateQueries({ queryKey: recordKeys.cafes })
       // 연 잔으로 돌아갑니다. 그 잔을 뺐으면 남은 첫 잔으로
       const kept = [...ids.values()]
       const target = from && kept.includes(from) ? from : ids.get(draft.drinks[0].key)
+      savingRef.current = false
       navigate(`/drinks/${target}`, { replace: true })
     } catch (err) {
       console.error(err)
@@ -153,6 +217,7 @@ function VisitEditor({ visit: loaded }: { visit: VisitDetail }) {
       )
       // 일부만 저장됐을 수 있으니 다른 화면이 실제 상태를 보여 주도록 새로 불러옵니다
       void qc.invalidateQueries({ queryKey: recordKeys.all })
+      savingRef.current = false
       setSaving(false)
     }
   }
@@ -189,6 +254,22 @@ function VisitEditor({ visit: loaded }: { visit: VisitDetail }) {
           </p>
         </header>
 
+        {saved && (
+          <DraftNotice
+            message={
+              saved.base === base
+                ? '쓰던 내용을 이어서 보여 드려요. 아직 저장하지 않았어요.'
+                : '쓰던 내용을 이어서 보여 드려요. 그 사이 이 기록이 바뀌었으니, 저장하기 전에 한 번 확인해 주세요.'
+            }
+            discardLabel="쓰던 내용 버리기"
+            disabled={saving}
+            onDiscard={() => {
+              discardDraft()
+              onRestart()
+            }}
+          />
+        )}
+
         {draft.drinks.map((d, i) => (
           <DrinkEditor
             key={d.key}
@@ -196,6 +277,8 @@ function VisitEditor({ visit: loaded }: { visit: VisitDetail }) {
             drink={d}
             country={original.cafe.country}
             beginner={beginner}
+            beans={beans}
+            beansFailed={records.isError}
             errors={errors[d.key] ?? {}}
             helpKey={help?.key ?? null}
             onHelp={setHelp}
@@ -327,9 +410,18 @@ function VisitEditor({ visit: loaded }: { visit: VisitDetail }) {
           </p>
         )}
         <footer className={styles.footer}>
-          <Link to={backTo} className={ui.btnSecondary} aria-disabled={saving || undefined}>
+          <button
+            type="button"
+            className={ui.btnSecondary}
+            disabled={saving}
+            // 취소는 쓰던 내용을 버립니다 (위의 "돌아가기"로 나가면 임시 저장이 남음)
+            onClick={() => {
+              discardDraft()
+              navigate(backTo)
+            }}
+          >
             취소
-          </Link>
+          </button>
           <button type="submit" className={`${ui.btnPrimary} ${styles.save}`} disabled={saving}>
             {saving ? '저장하는 중…' : '자세한 기록 저장'}
           </button>

@@ -92,6 +92,12 @@ export const routes = [
               import('../features/cafe/CafePage').then((m) => ({ Component: m.CafePage })),
           },
           {
+            // 원두 상세 (구현 계획 6-2)
+            path: '/beans/:id',
+            lazy: () =>
+              import('../features/bean/BeanPage').then((m) => ({ Component: m.BeanPage })),
+          },
+          {
             // 내 취향 1차 (구현 계획 4-5)
             path: '/taste',
             lazy: () =>

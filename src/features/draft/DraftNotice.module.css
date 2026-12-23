@@ -1,0 +1,21 @@
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 14px;
+}
+.message {
+  margin: 0;
+  flex: 1 1 200px;
+}
+.discard {
+  min-height: var(--cn-touch);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cn-ink);
+  font-weight: 700;
+  font-size: var(--cn-text-sm);
+  text-decoration: underline;
+}

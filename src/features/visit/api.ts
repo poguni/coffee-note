@@ -10,6 +10,7 @@ import {
   PHOTO_COLUMNS,
   UUID,
   VISIT_COLUMNS,
+  deleteUnusedBeans,
   sortPhotos,
   syncPhotos,
   toDrinkRecord,
@@ -19,7 +20,9 @@ import {
   type PhotoSaved,
   type VisitRow,
 } from '../record/api'
-import type { Cafe, DrinkRecord, Photo, PhotoDraft, VisitRating } from '../record/types'
+import { MAX_PHOTOS } from '../record/PhotoSlots'
+import type { Bean, Cafe, DrinkRecord, Photo, PhotoDraft, VisitRating } from '../record/types'
+import { photosForDraft } from '../record/usePhotoPreviews'
 
 /** 자세한 기록 화면의 방문 하나 (여러 잔 포함) */
 export interface VisitDetail {
@@ -105,6 +108,8 @@ export interface DrinkDraft {
   flavorTags: string[]
   note: string
   bean: BeanDraft
+  /** 원두를 불러왔을 때의 값. 이와 달라진 칸만 저장합니다 (함께 쓰는 원두를 옛 값으로 덮어쓰지 않게) */
+  beanBase: BeanDraft
 }
 
 export interface VisitDraft {
@@ -130,6 +135,20 @@ export const EMPTY_BEAN: BeanDraft = {
 
 const DRINK_TYPES: DrinkType[] = ['black', 'milk', 'cream', 'signature', 'decaf']
 
+export function beanDraftFrom(b: Bean): BeanDraft {
+  return {
+    name: b.name ?? '',
+    roaster: b.roaster ?? '',
+    originCountry: b.origin_country ?? '',
+    originRegion: b.origin_region ?? '',
+    varieties: [...b.varieties],
+    process: b.process,
+    roastLevel: b.roast_level,
+    roasterNotes: [...b.roaster_notes],
+    isBlend: b.is_blend,
+  }
+}
+
 export function drinkDraftFrom(d: DrinkRecord): DrinkDraft {
   const b = d.bean
   return {
@@ -151,19 +170,8 @@ export function drinkDraftFrom(d: DrinkRecord): DrinkDraft {
     qualities: [...d.qualities],
     flavorTags: [...d.flavorTags],
     note: d.note ?? '',
-    bean: b
-      ? {
-          name: b.name ?? '',
-          roaster: b.roaster ?? '',
-          originCountry: b.origin_country ?? '',
-          originRegion: b.origin_region ?? '',
-          varieties: [...b.varieties],
-          process: b.process,
-          roastLevel: b.roast_level,
-          roasterNotes: [...b.roaster_notes],
-          isBlend: b.is_blend,
-        }
-      : EMPTY_BEAN,
+    bean: b ? beanDraftFrom(b) : EMPTY_BEAN,
+    beanBase: b ? beanDraftFrom(b) : EMPTY_BEAN,
   }
 }
 
@@ -187,6 +195,7 @@ export function newDrinkDraft(): DrinkDraft {
     flavorTags: [],
     note: '',
     bean: EMPTY_BEAN,
+    beanBase: EMPTY_BEAN,
   }
 }
 
@@ -203,6 +212,85 @@ export function visitDraftFrom(v: VisitDetail): VisitDraft {
     revisit: v.rating.revisit,
     memo: v.rating.memo ?? '',
     cafeTags: [...v.cafe.tags],
+  }
+}
+
+/**
+ * 한 잔의 값 바꾸기. 같은 방문의 잔들이 같은 원두를 함께 쓰면 원두 값도 늘 같게 맞춥니다
+ * (한 잔에서 고친 원두를 다른 잔의 옛 값이 저장할 때 덮어쓰지 않게, R-07).
+ */
+export function patchDrink(
+  drinks: DrinkDraft[],
+  key: string,
+  patch: Partial<DrinkDraft>,
+): DrinkDraft[] {
+  const target = drinks.find((d) => d.key === key)
+  // 원두를 골랐는데 다른 잔이 이미 쓰고 있으면, 그 잔에서 고친 값을 따릅니다
+  const sibling = patch.beanId && drinks.find((d) => d.key !== key && d.beanId === patch.beanId)
+  const edited = patch.bean && patch.beanId === undefined ? target?.beanId : null
+  return drinks.map((d) => {
+    if (d.key === key)
+      return {
+        ...d,
+        ...patch,
+        ...(sibling ? { bean: sibling.bean, beanBase: sibling.beanBase } : {}),
+      }
+    return edited && d.beanId === edited ? { ...d, bean: patch.bean! } : d
+  })
+}
+
+// ───────── 임시 저장 (R-06) ─────────
+
+export interface SavedVisitDraft {
+  draft: VisitDraft
+  /** 쓰는 동안 서버에 있던 잔·사진. 그 뒤 다른 곳에서 더한 것과 내가 뺀 것을 가립니다 */
+  known: { drinks: string[]; photos: string[] }
+  /** 쓰기 시작할 때의 기록 (그 사이 바뀌었는지 비교) */
+  base: string
+}
+
+/** 저장된 기록의 지금 모습을 글자로 (임시 저장과 비교할 때) */
+export function draftSignature(draft: VisitDraft): string {
+  return JSON.stringify({ ...draft, photos: photosForDraft(draft.photos) })
+}
+
+/**
+ * 임시 저장을 지금 서버의 기록에 맞춰 되살립니다.
+ * - 그 사이 다른 곳에서 더한 잔·사진은 함께 넣고(넣지 않으면 저장할 때 지워짐), 지워진 것은 뺍니다.
+ * - 원두는 내가 고치던 것이면 쓰던 값, 고치지 않았으면 서버의 지금 값으로 맞춥니다 (같은 원두를 쓰는 잔은 늘 같은 값).
+ * - 나머지 값은 쓰던 내용을 따릅니다.
+ */
+export function restoreVisitDraft(saved: SavedVisitDraft, visit: VisitDetail): VisitDraft {
+  const server = visitDraftFrom(visit)
+  const drinks = [
+    ...saved.draft.drinks.filter((d) => !d.id || visit.drinks.some((s) => s.id === d.id)),
+    ...server.drinks.filter(
+      (s) => !saved.known.drinks.includes(s.id!) && !saved.draft.drinks.some((d) => d.id === s.id),
+    ),
+  ]
+  const photos = [
+    ...saved.draft.photos.filter(
+      (p) => !p.existing || visit.photos.some((s) => s.id === p.existing!.id),
+    ),
+    ...server.photos.filter(
+      (s) =>
+        !saved.known.photos.includes(s.existing!.id) &&
+        !saved.draft.photos.some((p) => p.existing?.id === s.existing!.id),
+    ),
+  ]
+  // 같은 원두의 기준이 될 잔: 내가 원두를 고치던 잔 → 서버의 잔
+  const beanSource = (beanId: string) =>
+    saved.draft.drinks.find((d) => d.beanId === beanId && beanEdited(d)) ??
+    server.drinks.find((d) => d.beanId === beanId)
+  // 3장이 넘으면 아직 올리지 않은 사진부터 뺍니다
+  let room = MAX_PHOTOS - photos.filter((p) => p.existing).length
+  return {
+    ...saved.draft,
+    drinks: (drinks.length ? drinks : server.drinks).map((d) => {
+      const from = d.beanId ? beanSource(d.beanId) : undefined
+      return from ? { ...d, bean: from.bean, beanBase: from.beanBase } : d
+    }),
+    photos: photos.filter((p) => p.existing || room-- > 0),
   }
 }
 
@@ -227,6 +315,19 @@ export function beanValues(b: BeanDraft) {
   return empty ? null : values
 }
 
+/** 불러온 원두에서 고친 칸만. 고치지 않았으면 빈 객체 */
+export function beanChanges(d: Pick<DrinkDraft, 'bean' | 'beanBase'>) {
+  const now = beanValues(d.bean) ?? {}
+  const before: Record<string, unknown> = beanValues(d.beanBase) ?? {}
+  return Object.fromEntries(
+    Object.entries(now).filter(([k, v]) => JSON.stringify(v) !== JSON.stringify(before[k])),
+  ) as Partial<NonNullable<ReturnType<typeof beanValues>>>
+}
+
+function beanEdited(d: DrinkDraft): boolean {
+  return JSON.stringify(d.bean) !== JSON.stringify(d.beanBase)
+}
+
 /** 잔 행 값. 유형에 없는 평가 값은 버립니다 */
 export function drinkValues(d: DrinkDraft, country: string) {
   const price = d.price.trim() === '' ? null : Math.max(0, Math.round(Number(d.price)))
@@ -249,7 +350,8 @@ export function drinkValues(d: DrinkDraft, country: string) {
 export interface SaveCallbacks {
   /** 새 잔을 만들었을 때 (다시 저장할 때 같은 잔을 또 만들지 않도록 폼이 id를 기억) */
   onDrinkSaved: (key: string, id: string) => void
-  onBeanSaved: (key: string, beanId: string | null) => void
+  /** 원두를 저장했을 때. 저장한 값을 새 기준으로 삼고, 같은 원두(oldId)를 쓰는 잔은 모두 새 id로 */
+  onBeanSaved: (key: string, oldId: string | null, beanId: string, bean: BeanDraft) => void
   onPhotoSaved: PhotoSaved
 }
 
@@ -258,21 +360,24 @@ export interface SaveCallbacks {
  * 그래서 저장이 중간에 실패한 뒤 사용자가 새로 만든 잔·사진을 빼고 다시 저장해도, 그 행을 지울 수 있습니다.
  */
 export interface Baseline {
-  drinks: { id: string; beanId: string | null }[]
+  drinkIds: string[]
+  /** 이 방문의 잔들이 쓰던 원두 (저장한 뒤 아무도 쓰지 않으면 지움) */
+  beanIds: string[]
   photos: Photo[]
   cafeTags: string[]
 }
 
 export function baselineFrom(v: VisitDetail): Baseline {
   return {
-    drinks: v.drinks.map((d) => ({ id: d.id, beanId: d.bean?.id ?? null })),
+    drinkIds: v.drinks.map((d) => d.id),
+    beanIds: v.drinks.flatMap((d) => (d.bean ? [d.bean.id] : [])),
     photos: [...v.photos],
     cafeTags: [...v.cafe.tags],
   }
 }
 
 /**
- * 자세한 기록 저장 (PRD R-02·R-03, E-02~E-06): 매장 특징 태그 → 잔마다 원두·잔 → 뺀 잔 → 사진 → 매장 평가.
+ * 자세한 기록 저장 (PRD R-02·R-03, E-02~E-06): 매장 특징 태그 → 잔마다 원두·잔 → 뺀 잔 → 쓰지 않게 된 원두 → 사진 → 매장 평가.
  * 매장 평가와 함께 is_detailed를 마지막에 켜므로, 처음 자세히 쓰다 중간에 실패하면 "보완 필요" 배지가 남습니다.
  * 저장한 뒤 남은 잔들의 id를 (폼의 잔 key → id) 돌려줍니다.
  */
@@ -296,24 +401,36 @@ export async function saveVisitDetail(
   }
 
   const idOfKey = new Map<string, string>()
+  const usedBeans = new Set<string>()
+  /** 이번에 저장한 원두 (여러 잔이 함께 쓰면 한 번만). 지워진 원두면 새로 만든 id */
+  const savedBeans = new Map<string, string>()
   for (const d of draft.drinks) {
-    let beanId = d.beanId
     const bean = beanValues(d.bean)
-    const emptied = !bean && beanId ? beanId : null
-    if (bean && beanId) {
-      const { error } = await supabase.from('cn_beans').update(bean).eq('id', beanId)
+    let beanId = bean ? d.beanId : null
+    if (bean && beanId && !savedBeans.has(beanId)) {
+      const changes = beanChanges(d)
+      const beans = supabase.from('cn_beans')
+      const { data, error } = await (Object.keys(changes).length
+        ? beans.update(changes).eq('id', beanId).select('id')
+        : beans.select('id').eq('id', beanId))
       if (error) throw error
-    } else if (bean) {
+      // 그 사이 지워진 원두(임시 저장에서 되살린 경우)는 아래에서 새로 만듭니다
+      if (data.length) {
+        savedBeans.set(beanId, beanId)
+        cb.onBeanSaved(d.key, beanId, beanId, d.bean)
+      }
+    }
+    beanId = (beanId && savedBeans.get(beanId)) ?? null
+    if (bean && !beanId) {
       const { data, error } = await supabase.from('cn_beans').insert(bean).select('id').single()
       if (error) throw error
       beanId = data.id
-      cb.onBeanSaved(d.key, beanId)
       // 원두 행만 생기고 잔 저장이 실패해도 다음에 지울 수 있게 기억합니다
-      const known = d.id && baseline.drinks.find((x) => x.id === d.id)
-      if (known) known.beanId = beanId
-    } else if (beanId) {
-      beanId = null
+      baseline.beanIds.push(beanId)
+      if (d.beanId) savedBeans.set(d.beanId, beanId)
+      cb.onBeanSaved(d.key, d.beanId, beanId, d.bean)
     }
+    if (beanId) usedBeans.add(beanId)
 
     const values = { ...drinkValues(d, visit.cafe.country), bean_id: beanId }
     if (d.id) {
@@ -328,39 +445,23 @@ export async function saveVisitDetail(
         .single()
       if (error) throw error
       idOfKey.set(d.key, data.id)
+      baseline.drinkIds.push(data.id)
       cb.onDrinkSaved(d.key, data.id)
-      baseline.drinks.push({ id: data.id, beanId })
-    }
-    const known = baseline.drinks.find((x) => x.id === idOfKey.get(d.key))
-    if (known) known.beanId = beanId
-
-    // 비운 원두: 잔에서 연결을 끊은 뒤 지웁니다 (원두 재사용은 P1이라 잔마다 원두가 하나)
-    if (emptied) {
-      const { error } = await supabase.from('cn_beans').delete().eq('id', emptied)
-      if (error) throw error
-      cb.onBeanSaved(d.key, null)
     }
   }
 
-  // 뺀 잔과 그 잔의 원두를 지웁니다
-  const removed = baseline.drinks.filter((b) => ![...idOfKey.values()].includes(b.id))
+  // 뺀 잔을 지웁니다
+  const kept = [...idOfKey.values()]
+  const removed = baseline.drinkIds.filter((id) => !kept.includes(id))
   if (removed.length) {
-    const { error } = await supabase
-      .from('cn_drinks')
-      .delete()
-      .in(
-        'id',
-        removed.map((d) => d.id),
-      )
+    const { error } = await supabase.from('cn_drinks').delete().in('id', removed)
     if (error) throw error
-    // 원두까지 지운 뒤에 기준값에서 뺍니다 (원두 삭제가 실패하면 다시 저장할 때 또 지움)
-    const beans = removed.flatMap((d) => (d.beanId ? [d.beanId] : []))
-    if (beans.length) {
-      const del = await supabase.from('cn_beans').delete().in('id', beans)
-      if (del.error) throw del.error
-    }
-    baseline.drinks = baseline.drinks.filter((b) => !removed.includes(b))
+    baseline.drinkIds = kept
   }
+
+  // 비우거나 바꾸거나 잔을 빼서 쓰지 않게 된 원두: 다른 방문의 잔도 쓰지 않으면 지웁니다
+  await deleteUnusedBeans(baseline.beanIds.filter((id) => !usedBeans.has(id)))
+  baseline.beanIds = [...usedBeans]
 
   // 음료 사진은 고른 잔에, 고르지 않았거나 그 잔을 뺐으면 첫 잔에 연결합니다
   const firstId = idOfKey.get(draft.drinks[0].key)!

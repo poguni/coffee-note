@@ -107,6 +107,16 @@
   font-size: var(--cn-text-sm);
 }
 
+/* 마셨던 원두 불러오기 (R-07) */
+.beanActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.shared p {
+  margin: 0;
+}
+
 /* 원두 정보 (접었다 펴기) */
 .details {
   display: flex;

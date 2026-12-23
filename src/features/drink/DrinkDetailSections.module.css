@@ -87,3 +87,12 @@
 :global([data-theme='lab']) .chip {
   border-radius: 0;
 }
+/* 원두 상세로 */
+.more {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cn-touch);
+  color: var(--cn-ink);
+  font-weight: 700;
+}

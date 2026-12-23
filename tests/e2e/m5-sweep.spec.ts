@@ -94,7 +94,7 @@ for (const theme of ['roastery', 'lab', 'kissaten']) {
         coords_fetched_at: new Date().toISOString(),
       },
       visit: { visited_at: '2024-01-15' },
-      drink: { name: '젤리 소다', drink_type: 'signature', brew_method: null },
+      drink: { name: '젤리 소다', drink_type: 'signature', brew_method: null, bean_id: bean.id },
     })
     insertRow(db, 'cn_cafes', {
       name: '전주 카페',
@@ -116,6 +116,7 @@ for (const theme of ['roastery', 'lab', 'kissaten']) {
       ['/records', 'main'],
       [`/cafes/${kr.cafeId}`, 'main'],
       [`/drinks/${kr.drinkId}`, 'main'],
+      [`/beans/${bean.id}`, 'main'],
       [`/visits/${kr.visitId}/edit?drink=${kr.drinkId}`, 'main'],
       ['/wishlist', 'main'],
       ['/glossary', 'main'],

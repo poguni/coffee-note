@@ -1,0 +1,39 @@
+/* 원두 비교표 (시안 없음: DESIGN.md 토큰으로) */
+.scroll {
+  overflow-x: auto;
+  background: var(--cn-surface);
+  border: var(--cn-border) solid var(--cn-ink);
+  border-radius: var(--cn-radius-md);
+}
+:global([data-theme='kissaten']) .scroll {
+  border: 1px solid var(--cn-line);
+}
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.table th,
+.table td {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+  min-width: 112px;
+}
+.table tr + tr > *,
+.table tbody tr > * {
+  border-top: 1px dashed var(--cn-line);
+}
+/* 옆으로 넘겨도 항목 이름은 남습니다 */
+.table tr > :first-child {
+  position: sticky;
+  left: 0;
+  min-width: 64px;
+  background: var(--cn-surface);
+  white-space: nowrap;
+}
+.date {
+  display: block;
+  font-size: var(--cn-text-sm);
+  font-weight: 400;
+  color: var(--cn-ink-muted);
+}

@@ -280,23 +280,26 @@ export async function findSavedCafe(provider: string, placeId: string): Promise<
   return data ? ({ ...data, tags: data.tags ?? [] } as Cafe) : null
 }
 
-/** 매장 하나 (새 기록을 그 매장으로 시작할 때). 없거나 id 형식이 아니면 null */
+/** 매장 하나. 없거나 id 형식이 아니면 null */
+export async function fetchCafe(id: string): Promise<Cafe | null> {
+  if (!UUID.test(id)) return null
+  const { data, error } = await supabase
+    .from('cn_cafes')
+    .select(CAFE_COLUMNS)
+    .eq('id', id)
+    .maybeSingle()
+  if (error) throw error
+  return data ? ({ ...data, tags: data.tags ?? [] } as Cafe) : null
+}
+
+/** 매장 하나 (새 기록을 그 매장으로 시작할 때) */
 export function useCafe(id: string | null) {
   return useQuery({
     queryKey: ['cafes', 'one', id],
     enabled: Boolean(id),
     // 매장을 빼거나 고친 뒤에 열 수 있으므로 남겨 두지 않고 열 때마다 새로 읽습니다
     gcTime: 0,
-    queryFn: async (): Promise<Cafe | null> => {
-      if (!UUID.test(id!)) return null
-      const { data, error } = await supabase
-        .from('cn_cafes')
-        .select(CAFE_COLUMNS)
-        .eq('id', id!)
-        .maybeSingle()
-      if (error) throw error
-      return data ? ({ ...data, tags: data.tags ?? [] } as Cafe) : null
-    },
+    queryFn: () => fetchCafe(id!),
   })
 }
 
@@ -492,11 +495,11 @@ function drinkValues(input: RecordInput) {
 /**
  * 빠른 기록 저장 (구현 계획 4.5): 매장 → 방문 → 음료 → 사진.
  * 중간에 실패하면 올린 파일과 만든 행을 지워 반쯤 저장된 기록이 남지 않게 하고, 오류를 그대로 던집니다.
+ * 앞에서 올린 사진도 되돌리므로 폼에는 '올린 사진'으로 알리지 않습니다 (다시 저장할 때 모두 새로 올림).
  */
 export async function createRecord(
   userId: string,
   input: RecordInput,
-  onPhotoSaved?: PhotoSaved,
 ): Promise<{ drinkId: string; visitId: string }> {
   const saved: Photo[] = []
   let cafe: { id: string; created: boolean } | null = null
@@ -522,10 +525,7 @@ export async function createRecord(
       visitId,
       input.photos,
       (d) => (d.kind === 'drink' ? drinkId : null),
-      (key, photo) => {
-        saved.push(photo)
-        onPhotoSaved?.(key, photo)
-      },
+      (_key, photo) => saved.push(photo),
     )
     return { drinkId: drink.data.id, visitId }
   } catch (e) {
@@ -632,14 +632,28 @@ export async function syncPhotos(
   await uploadNewPhotos(userId, visitId, drafts, drinkIdOf, onPhotoSaved)
 }
 
-/** 원두 행 지우기 (잔마다 원두가 하나라, 잔을 지우면 그 원두도 지움). 실패해도 화면에는 보이지 않으므로 기록만 남깁니다 */
-async function deleteBeans(ids: string[]) {
+/** 이제 어느 잔도 쓰지 않는 원두만 지웁니다 (한 원두를 여러 잔이 함께 쓸 수 있음, PRD R-07) */
+export async function deleteUnusedBeans(ids: string[]): Promise<void> {
   if (!ids.length) return
-  const { error } = await supabase.from('cn_beans').delete().in('id', ids)
-  if (error) console.warn('원두 정보를 지우지 못했어요', error)
+  const { data, error } = await supabase.from('cn_drinks').select('bean_id').in('bean_id', ids)
+  if (error) throw error
+  const used = new Set(data.map((d) => d.bean_id))
+  const unused = ids.filter((id) => !used.has(id))
+  if (!unused.length) return
+  const del = await supabase.from('cn_beans').delete().in('id', unused)
+  if (del.error) throw del.error
 }
 
-/** 기록 지우기: 방문의 마지막 잔이면 방문째 지우고 사진 파일을 지웁니다. 원두는 지우고 매장은 남깁니다 */
+/** 기록을 지운 뒤의 원두 정리. 실패해도 화면에는 보이지 않으므로 기록만 남깁니다 */
+async function cleanUpBeans(ids: string[]) {
+  try {
+    await deleteUnusedBeans(ids)
+  } catch (e) {
+    console.warn('원두 정보를 지우지 못했어요', e)
+  }
+}
+
+/** 기록 지우기: 방문의 마지막 잔이면 방문째 지우고 사진 파일을 지웁니다. 다른 잔이 쓰지 않는 원두는 지우고 매장은 남깁니다 */
 export async function deleteRecord(record: DrinkRecord): Promise<void> {
   const { data: drinks, error } = await supabase
     .from('cn_drinks')
@@ -649,14 +663,14 @@ export async function deleteRecord(record: DrinkRecord): Promise<void> {
   if ((drinks ?? []).length > 1) {
     const del = await supabase.from('cn_drinks').delete().eq('id', record.id)
     if (del.error) throw del.error
-    await deleteBeans(record.bean ? [record.bean.id] : [])
+    await cleanUpBeans(record.bean ? [record.bean.id] : [])
     return
   }
   const beans = (drinks ?? []).flatMap((d) => (d.bean_id ? [d.bean_id] : []))
   // 행을 먼저 지웁니다. 파일 삭제가 실패해도 화면에는 깨진 기록이 남지 않고, 보이지 않는 파일만 남습니다
   const del = await supabase.from('cn_visits').delete().eq('id', record.visitId)
   if (del.error) throw del.error
-  await deleteBeans(beans)
+  await cleanUpBeans(beans)
   const files = record.photos.flatMap((p) => [p.storage_path, p.thumb_path])
   if (files.length) {
     const rm = await supabase.storage.from(BUCKET).remove(files)

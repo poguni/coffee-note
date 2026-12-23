@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useId, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Icon } from '../../components/icons/Icon'
 import { ScoreInput } from '../../components/ScoreBadge/ScoreInput'
 import ui from '../../components/ui.module.css'
@@ -7,12 +7,16 @@ import { todayISO } from '../../lib/dates'
 import { cafeAddress } from '../../lib/places'
 import { useTheme } from '../../theme/ThemeContext'
 import type { Theme } from '../../theme/themes'
+import { DraftNotice } from '../draft/DraftNotice'
+import { useAutosave } from '../draft/useAutosave'
 import { useSignedUrls } from './api'
 import { CafePicker } from './CafePicker'
 import { PhotoSlots } from './PhotoSlots'
+import { toSavedQuick, type QuickValues, type RestoredQuick } from './quickDraft'
 import styles from './RecordForm.module.css'
 import type { PhotoSaved } from './api'
 import type { Cafe, CafeChoice, DrinkRecord, PhotoDraft, RecordInput } from './types'
+import { usePhotoPreviews } from './usePhotoPreviews'
 
 /** 머리글 오른쪽 문구와 저장 버튼 이름 (시안 A·B·C 빠른 기록) */
 const TAGLINE: Record<Theme, string> = {
@@ -62,10 +66,10 @@ function choiceLabel(choice: CafeChoice): { name: string; sub: string } {
 }
 
 /** 고치기: 저장된 한 잔에서 처음 값 */
-function initialFrom(record: DrinkRecord | undefined) {
+function initialFrom(record: DrinkRecord | undefined): QuickValues | null {
   if (!record) return null
   return {
-    cafe: { kind: 'existing', cafe: record.cafe } as CafeChoice,
+    cafe: { kind: 'existing', cafe: record.cafe },
     visitedAt: record.visitedAt,
     name: record.name,
     quickTypeId: quickTypeOf(record.drinkType, record.brewMethod)?.id ?? null,
@@ -84,6 +88,9 @@ function initialFrom(record: DrinkRecord | undefined) {
 export function RecordForm({
   record,
   initialCafe,
+  draftKey = null,
+  restored,
+  onRestart,
   onSubmit,
   onClose,
   onSavingChange,
@@ -93,11 +100,23 @@ export function RecordForm({
   record?: DrinkRecord
   /** 새 기록을 이 매장으로 시작 (가 보고 싶은 카페·지도에서 "기록 남기기") */
   initialCafe?: Cafe
+  /** 새 기록: 쓰는 동안 기기에 임시 저장할 자리 (R-06) */
+  draftKey?: string | null
+  /** 임시 저장에서 되살린 값 */
+  restored?: RestoredQuick
+  /** 임시 저장을 버리고 빈 양식으로 다시 열기 */
+  onRestart?: () => void
   /**
    * 저장. 사진 한 장을 올릴 때마다 onPhotoSaved로 알려 주면 그 사진을 '이미 올린 사진'으로 바꿉니다.
+   * 서버에 저장되면 바로 onSaved를 불러 임시 저장을 지웁니다 (목록을 새로 받는 동안 앱을 닫아도 두 번 저장하지 않게).
    * mode가 'detail'이면 저장한 뒤 자세한 기록으로 이어 갑니다 (새 기록에서만).
    */
-  onSubmit: (input: RecordInput, onPhotoSaved: PhotoSaved, mode: SubmitMode) => Promise<void>
+  onSubmit: (
+    input: RecordInput,
+    onPhotoSaved: PhotoSaved,
+    mode: SubmitMode,
+    onSaved: () => void,
+  ) => Promise<void>
   onClose: () => void
   /** 저장 중에는 대화상자를 닫지 못하게 바깥에 알립니다 */
   onSavingChange?: (saving: boolean) => void
@@ -105,9 +124,9 @@ export function RecordForm({
 }) {
   const { theme } = useTheme()
   const id = useId()
-  const init = initialFrom(record)
+  const init = initialFrom(record) ?? restored?.values
   const [cafe, setCafe] = useState<CafeChoice | null>(
-    init?.cafe ?? (initialCafe ? { kind: 'existing', cafe: initialCafe } : null),
+    init ? init.cafe : initialCafe ? { kind: 'existing', cafe: initialCafe } : null,
   )
   const [picking, setPicking] = useState(false)
   const [visitedAt, setVisitedAt] = useState(init?.visitedAt ?? todayISO())
@@ -124,15 +143,21 @@ export function RecordForm({
   const modeRef = useRef<SubmitMode>('save')
   const urls = useSignedUrls(record?.photos.map((p) => p.thumb_path) ?? [])
 
-  // 화면을 떠날 때 미리보기용 주소를 돌려줍니다
-  const photosRef = useRef(photos)
-  useEffect(() => {
-    photosRef.current = photos
-  }, [photos])
-  useEffect(
-    () => () => photosRef.current.forEach((p) => p.previewUrl && URL.revokeObjectURL(p.previewUrl)),
-    [],
+  usePhotoPreviews(photos, setPhotos)
+
+  // 임시 저장 (R-06): 무엇이든 적었을 때만 남깁니다
+  const [today] = useState(todayISO)
+  const draftValue = useMemo(
+    () => toSavedQuick({ cafe, visitedAt, name, quickTypeId, temperature, stars, note, photos }),
+    [cafe, visitedAt, name, quickTypeId, temperature, stars, note, photos],
   )
+  const cafeChosen =
+    cafe !== null && !(cafe.kind === 'existing' && cafe.cafe.id === initialCafe?.id)
+  const dirty =
+    cafeChosen ||
+    visitedAt !== today ||
+    Boolean(name.trim() || quickTypeId || temperature || stars || note.trim() || photos.length)
+  const discardDraft = useAutosave(draftKey, draftValue, dirty)
 
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -181,6 +206,7 @@ export function RecordForm({
         },
         markSaved,
         mode,
+        discardDraft,
       )
     } catch (err) {
       console.error(err)
@@ -221,6 +247,21 @@ export function RecordForm({
         </header>
 
         <div className={styles.body}>
+          {restored && onRestart && (
+            <DraftNotice
+              message={
+                restored.cafeLost
+                  ? '쓰던 기록을 이어서 보여 드려요. 골라 둔 매장은 찾을 수 없어 다시 골라 주세요.'
+                  : '쓰던 기록을 이어서 보여 드려요.'
+              }
+              discardLabel="버리고 새로 쓰기"
+              disabled={saving}
+              onDiscard={() => {
+                discardDraft()
+                onRestart()
+              }}
+            />
+          )}
           <section className={styles.card} aria-label="매장">
             <span className={styles.pin}>
               <Icon name="pin" size={26} strokeWidth={2} />
