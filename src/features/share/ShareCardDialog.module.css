@@ -1,0 +1,47 @@
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 24px;
+}
+.title {
+  font-size: var(--cn-text-xl);
+}
+.preview {
+  display: grid;
+  place-items: center;
+  width: min(100%, 360px);
+  aspect-ratio: 4 / 5;
+  margin: 0 auto;
+}
+.image,
+.status {
+  grid-area: 1 / 1;
+}
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.status {
+  margin: 0;
+}
+.option {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 8px;
+  min-height: var(--cn-touch);
+  font-weight: 700;
+}
+.option input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--cn-accent);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}

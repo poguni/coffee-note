@@ -1,20 +1,9 @@
 import { useState } from 'react'
 import ui from '../../components/ui.module.css'
 import { todayISO } from '../../lib/dates'
+import { download } from '../../lib/download'
 import styles from '../settings/SettingsPage.module.css'
 import { backupRecords, fetchBackup, toCsv } from './backup'
-
-function download(name: string, type: string, text: string) {
-  const url = URL.createObjectURL(new Blob([text], { type }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = name
-  document.body.append(a)
-  a.click()
-  a.remove()
-  // 브라우저가 파일을 읽기 시작한 뒤에 놓아 줍니다
-  setTimeout(() => URL.revokeObjectURL(url), 60_000)
-}
 
 /** 설정 › 데이터 내보내기 (PRD B-04): 표 계산 프로그램용 CSV, 전체 백업용 JSON */
 export function ExportSection({ userId }: { userId: string }) {
@@ -31,8 +20,9 @@ export function ExportSection({ userId }: { userId: string }) {
       if (format === 'csv') {
         const records = backupRecords(backup)
         count = records.length
-        download(name, 'text/csv;charset=utf-8', toCsv(records))
-      } else download(name, 'application/json', JSON.stringify(backup, null, 2))
+        download(name, new Blob([toCsv(records)], { type: 'text/csv;charset=utf-8' }))
+      } else
+        download(name, new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' }))
       setMessage({ text: `${count}잔의 기록을 ${name} 파일로 만들었어요.` })
     } catch (e) {
       console.warn('데이터를 내보내지 못했어요', e)

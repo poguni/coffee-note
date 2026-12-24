@@ -18,6 +18,7 @@ import {
   useSignedUrls,
 } from '../record/api'
 import type { DrinkRecord } from '../record/types'
+import { ShareCardDialog } from '../share/ShareCardDialog'
 import { DrinkDetailSections } from './DrinkDetailSections'
 import styles from './DrinkPage.module.css'
 
@@ -52,6 +53,7 @@ export function DrinkPage() {
     record?.cafe ?? { provider: 'none', provider_place_id: null },
   )
   const [confirming, setConfirming] = useState(false)
+  const [sharing, setSharing] = useState(false)
 
   if (isPending) return <p role="status">기록을 불러오는 중…</p>
   if (isError)
@@ -179,12 +181,18 @@ export function DrinkPage() {
           <Link to="edit" className={ui.btnSecondary}>
             고치기
           </Link>
+          <button type="button" className={ui.btnSecondary} onClick={() => setSharing(true)}>
+            공유 카드
+          </button>
           <button type="button" className={ui.btnSecondary} onClick={() => setConfirming(true)}>
             지우기
           </button>
         </div>
       </article>
 
+      {sharing && (
+        <ShareCardDialog content={{ kind: 'drink', record }} onClose={() => setSharing(false)} />
+      )}
       {confirming && (
         <ConfirmDialog
           title="이 기록을 지울까요?"

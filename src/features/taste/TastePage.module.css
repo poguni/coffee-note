@@ -277,3 +277,30 @@
   gap: 0 4px;
   font-weight: 700;
 }
+
+/* 연말 결산 (A-05) */
+.back,
+.recapLink {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cn-touch);
+  font-weight: 700;
+}
+.back {
+  text-decoration: none;
+}
+.recapBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.yearPick {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.recapSub {
+  font-size: var(--cn-text-lg);
+}

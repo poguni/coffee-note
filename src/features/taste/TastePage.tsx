@@ -3,6 +3,7 @@ import ui from '../../components/ui.module.css'
 import { useAllRecords } from '../record/api'
 import { FlavorCloud } from './FlavorCloud'
 import { ProfileSection } from './ProfileSection'
+import { recapYears } from './recap'
 import { StatsSection } from './StatsSection'
 import { type RankItem, tasteSummary } from './taste'
 import styles from './TastePage.module.css'
@@ -52,6 +53,9 @@ export function TastePage() {
               <dd>{t.detailed}잔</dd>
             </div>
           </dl>
+          <Link to="/taste/recap" className={`${ui.btnSecondary} ${styles.recapLink}`}>
+            {recapYears(records.data)[0]}년 커피 결산 보기
+          </Link>
           <ProfileSection records={records.data} />
           <FlavorCloud records={records.data} />
           <Ranking

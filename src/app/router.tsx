@@ -104,6 +104,12 @@ export const routes = [
               import('../features/taste/TastePage').then((m) => ({ Component: m.TastePage })),
           },
           {
+            // 연말 결산 (구현 계획 8-1): /taste/recap?year=2026
+            path: '/taste/recap',
+            lazy: () =>
+              import('../features/taste/RecapPage').then((m) => ({ Component: m.RecapPage })),
+          },
+          {
             // 가 보고 싶은 카페 (구현 계획 3-6)
             path: '/wishlist',
             lazy: () =>

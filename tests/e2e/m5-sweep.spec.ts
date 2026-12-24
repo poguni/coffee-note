@@ -131,6 +131,7 @@ for (const theme of ['roastery', 'lab', 'kissaten']) {
       ['/wishlist', 'main'],
       ['/glossary', 'main'],
       ['/taste', 'main'],
+      ['/taste/recap', 'main'],
       ['/settings', 'main'],
       ['/new', 'dialog[open]'],
       [`/drinks/${kr.drinkId}/edit`, 'dialog[open]'],
