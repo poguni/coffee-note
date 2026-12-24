@@ -44,13 +44,21 @@ export function emptyDb(): FakeDb {
   }
 }
 
+/** 로그인한 가짜 사용자. DB의 기본값(auth.uid())처럼 새 행에 붙습니다. 행 id(8000-)와 겹치지 않게 합니다 */
+export const FAKE_USER_ID = '00000000-0000-4000-9000-000000000001'
+
 let counter = 0
 const uuid = () => `00000000-0000-4000-8000-${String(++counter).padStart(12, '0')}`
 const now = () => new Date(Date.now() + counter).toISOString()
 
 /** 기본값을 채워 한 행을 넣습니다 (시드 데이터용으로도 씀) */
 export function insertRow(db: FakeDb, table: keyof FakeDb, values: Row): Row {
-  const base: Row = { id: uuid(), created_at: now(), updated_at: now() }
+  const base: Row = {
+    id: uuid(),
+    user_id: FAKE_USER_ID,
+    created_at: now(),
+    updated_at: now(),
+  }
   if (table === 'cn_cafes')
     Object.assign(base, {
       tags: [],
@@ -182,7 +190,8 @@ async function handleRest(route: Route, db: FakeDb) {
     let found = rows.filter((r) => matches(r, params))
     if (table === 'cn_visits') {
       found = found
-        .map((v) => visitWithRelations(db, v))
+        // select=* (내보내기)에는 실제 서버처럼 연결된 표를 붙이지 않습니다
+        .map((v) => (params.get('select') === '*' ? v : visitWithRelations(db, v)))
         .sort(
           (a, b) =>
             String(b.visited_at).localeCompare(String(a.visited_at)) ||
@@ -364,6 +373,10 @@ window.kakao = { maps: {
     self.setBounds = function () {}
     self.panTo = function (c) { self.c = c }
   },
+  Polyline: function (o) {
+    var self = this
+    self.setMap = function (m) { if (m) { self.m = m; m.el.setAttribute('data-journey', String(o.path.length)); m.el.setAttribute('data-journey-color', o.strokeColor) } else if (self.m) self.m.el.removeAttribute('data-journey') }
+  },
   CustomOverlay: function (o) {
     var self = this; self.content = o.content; self.map = null
     self.setMap = function (m) { self.map = m; if (m) m.el.appendChild(self.content); else self.content.remove() }
@@ -406,10 +419,12 @@ const GOOGLE_STUB = `
     set: function (v) { this._map = v; if (v) v.el.appendChild(this.content); else this.content.remove() }
   })
   AdvancedMarkerElement.prototype.addListener = function (t, f) { this.content.addEventListener('click', f); return { remove: function () {} } }
+  function Polyline(o) { this.m = o.map; this.m.el.setAttribute('data-journey', String(o.path.length)); this.m.el.setAttribute('data-journey-color', o.icons[0].icon.strokeColor) }
+  Polyline.prototype.setMap = function (v) { if (!v) this.m.el.removeAttribute('data-journey') }
   m.LatLng = LatLng; m.LatLngBounds = LatLngBounds; m.Map = Map; m.OverlayView = OverlayView
   m.marker = { AdvancedMarkerElement: AdvancedMarkerElement }
   m.event = { trigger: function () {}, addListener: function (t, type, fn) { return on(t, type, fn) }, removeListener: function () {} }
-  m.importLibrary = function (name) { return Promise.resolve(name === 'maps' ? { Map: Map } : name === 'marker' ? { AdvancedMarkerElement: AdvancedMarkerElement } : {}) }
+  m.importLibrary = function (name) { return Promise.resolve(name === 'maps' ? { Map: Map, Polyline: Polyline } : name === 'marker' ? { AdvancedMarkerElement: AdvancedMarkerElement } : {}) }
   if (m.__ib__) m.__ib__()
 })()`
 

@@ -7,6 +7,10 @@
   align-items: center;
   justify-content: center;
   font-family: var(--cn-font-body);
+  --pin-color: var(--cn-kr);
+}
+.pin[data-country='jp'] {
+  --pin-color: var(--cn-jp);
 }
 /* 44×44 누름 영역 (핀 모양 위에 투명하게 겹침) */
 .hit {
@@ -24,10 +28,18 @@
 }
 .mark {
   display: flex;
+  transform: scale(var(--pin-scale, 1));
   transition: transform 150ms;
 }
+/* 자주 간 매장일수록 크게 (PRD M-08) */
+.pin[data-size='2'] {
+  --pin-scale: 1.2;
+}
+.pin[data-size='3'] {
+  --pin-scale: 1.4;
+}
 .pin[data-selected] .mark {
-  transform: scale(1.3);
+  transform: scale(max(1.3, var(--pin-scale, 1)));
 }
 .label {
   position: absolute;
@@ -46,15 +58,26 @@
 
 /* roastery: 원두 핀 + 어두운 이름표 */
 .bean {
-  fill: var(--cn-kr);
+  fill: var(--pin-color);
   stroke: var(--cn-ink);
   stroke-width: 1.6;
 }
-.pin[data-country='jp'] .bean {
-  fill: var(--cn-jp);
+/* 평균 점수가 높을수록 진하게. 국가 색은 그대로 두고 농도만 바꿉니다 (PRD M-08) */
+.pin[data-tone='mid'] .bean {
+  fill: color-mix(in srgb, var(--pin-color) 60%, var(--cn-surface));
+}
+.pin[data-tone='low'] .bean {
+  fill: color-mix(in srgb, var(--pin-color) 25%, var(--cn-surface));
+}
+.pin[data-tone='mid'] .crease,
+.pin[data-tone='low'] .crease {
+  stroke: var(--cn-ink);
 }
 .pin[data-selected] .bean {
   fill: var(--cn-ink);
+}
+.pin[data-selected] .crease {
+  stroke: var(--cn-surface);
 }
 .crease {
   stroke: var(--cn-surface);
@@ -82,6 +105,13 @@
   align-items: center;
   justify-content: center;
 }
+/* 번호를 읽을 수 있게 국가 색을 옅게 깝니다. 점수가 높을수록 진하게 */
+.pin[data-tone='high'] .num {
+  background: color-mix(in srgb, var(--pin-color) 42%, var(--cn-surface));
+}
+.pin[data-tone='mid'] .num {
+  background: color-mix(in srgb, var(--pin-color) 18%, var(--cn-surface));
+}
 .pin[data-selected] .num {
   background: var(--cn-accent);
   color: var(--cn-on-accent);
@@ -101,6 +131,16 @@
   border-radius: 50%;
   background: var(--cn-accent-light, #f6c47e);
   box-shadow: 0 0 0 8px rgba(232, 164, 74, 0.25);
+}
+/* 점수가 높을수록 밝게 */
+.pin[data-tone='mid'] .light {
+  background: var(--cn-rating-half);
+  box-shadow: 0 0 0 6px rgba(232, 164, 74, 0.16);
+}
+.pin[data-tone='low'] .light {
+  background: color-mix(in srgb, var(--cn-rating-half) 55%, var(--cn-surface));
+  border: 1.5px solid var(--cn-rating-half);
+  box-shadow: none;
 }
 .pin[data-selected] .light {
   background: var(--cn-kr);

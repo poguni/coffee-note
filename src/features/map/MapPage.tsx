@@ -1,6 +1,7 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { CountryTabs } from '../../components/CountryTabs/CountryTabs'
+import { Icon } from '../../components/icons/Icon'
 import ui from '../../components/ui.module.css'
 import { useTheme } from '../../theme/ThemeContext'
 import type { Theme } from '../../theme/themes'
@@ -8,8 +9,10 @@ import { useAuth } from '../auth/AuthContext'
 import { isMapTab, type MapTab, useSaveSettings, useSettings } from '../settings/api'
 import { useMapPlaces } from './api'
 import { CoffeeMap } from './CoffeeMap'
+import { fitsTab, type LatLng } from './nearby'
+import { NearbyList } from './NearbyList'
 import { PlaceCard } from './PlaceCard'
-import { initialTab, placesForTab, visitedCounts } from './places'
+import { initialTab, journeyPath, placesForTab, visitedCounts } from './places'
 import styles from './MapPage.module.css'
 
 const TITLES: Record<Theme, { title: string; kicker: (kr: number, jp: number) => string }> = {
@@ -33,19 +36,80 @@ export function MapPage() {
   const save = useSaveSettings(user?.id)
   const [params, setParams] = useSearchParams()
   const fromUrl = params.get('tab')
-  const tab: MapTab = isMapTab(fromUrl)
-    ? fromUrl
-    : initialTab(settings.data?.lastMapTab ?? null, settings.data?.defaultCountry ?? 'KR')
+  /**
+   * 앱이 대신 전체 탭을 보여 주는 중 (내 주변). 주소와 마지막 탭은 바꾸지 않습니다:
+   * 위치는 늦게 올 수 있어, 그때 주소를 바꾸면 그 사이 옮겨 간 화면의 주소가 바뀝니다
+   */
+  const [autoAll, setAutoAll] = useState(false)
+  const tab: MapTab = autoAll
+    ? 'all'
+    : isMapTab(fromUrl)
+      ? fromUrl
+      : initialTab(settings.data?.lastMapTab ?? null, settings.data?.defaultCountry ?? 'KR')
   const [showWish, setShowWish] = useState(true)
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  // 여정선: 브루 랩은 시안대로 꺼 둔 채 시작하고, 원하면 켭니다 (DESIGN.md 6.6)
+  const [journeyPicked, setJourneyPicked] = useState<boolean | null>(null)
+  const showJourney = journeyPicked ?? theme !== 'lab'
+  const [here, setHere] = useState<LatLng | null>(null)
+  const [locating, setLocating] = useState(false)
+  const [locateError, setLocateError] = useState<string | null>(null)
+  /** 위치 요청 번호: 기다리는 사이 탭을 바꾸거나 화면을 떠나면 늦게 온 답을 버립니다 */
+  const locateId = useRef(0)
+  const nearButton = useRef<HTMLButtonElement>(null)
+  useEffect(
+    () => () => {
+      locateId.current += 1
+    },
+    [],
+  )
   const places = useMapPlaces()
 
   function changeTab(next: MapTab) {
+    setAutoAll(false)
     setParams({ tab: next }, { replace: true })
     if (next !== settings.data?.lastMapTab) save.mutate({ last_map_tab: next })
   }
 
   const all = places.data ?? []
+
+  /** 다른 탭의 매장도 고를 수 있게, 지금 탭에 없으면 전체 탭으로 옮깁니다 */
+  function showPlace(cafeId: string) {
+    if (!placesForTab(all, tab, true).some((p) => p.cafe.id === cafeId)) setAutoAll(true)
+    setShowWish(true)
+    setSelectedId(cafeId)
+  }
+
+  /** 내 주변 기록 (M-09). 위치는 이 화면에서 거리를 재는 데만 씁니다 */
+  function findNearby() {
+    setLocateError(null)
+    if (!navigator.geolocation) return setLocateError('이 브라우저에서는 현재 위치를 알 수 없어요.')
+    setLocating(true)
+    const id = ++locateId.current
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        if (id !== locateId.current) return
+        const next = { lat: coords.latitude, lng: coords.longitude }
+        setLocating(false)
+        setSelectedId(null)
+        setShowWish(true)
+        setHere(next)
+        // 일본에서 한국 탭을 보는 중 등, 지금 탭의 지도로 볼 수 없으면 전체 탭에서 보여 줍니다
+        if (!fitsTab(all, placesForTab(all, tab, true), next)) setAutoAll(true)
+      },
+      (e) => {
+        if (id !== locateId.current) return
+        setLocating(false)
+        setLocateError(
+          e.code === e.PERMISSION_DENIED
+            ? '위치 사용이 꺼져 있어요. 브라우저 설정에서 이 사이트의 위치를 허용해 주세요.'
+            : '현재 위치를 찾지 못했어요. 잠시 뒤에 다시 시도해 주세요.',
+        )
+      },
+      { timeout: 10_000, maximumAge: 60_000 },
+    )
+  }
+
   const shown = placesForTab(all, tab, showWish)
   const selected = shown.find((p) => p.cafe.id === selectedId) ?? null
   const counts = visitedCounts(all)
@@ -58,15 +122,41 @@ export function MapPage() {
           <p className={styles.kicker}>{t.kicker(counts.KR, counts.JP)}</p>
           <h1 className={styles.title}>{t.title}</h1>
         </div>
-        <button
-          type="button"
-          className={styles.wish}
-          aria-pressed={showWish}
-          onClick={() => setShowWish((v) => !v)}
-        >
-          <span className={styles.wishMark} aria-hidden="true" />가 보고 싶은 곳
-        </button>
+        <div className={styles.tools}>
+          <button
+            type="button"
+            className={styles.wish}
+            aria-pressed={showWish}
+            onClick={() => setShowWish((v) => !v)}
+          >
+            <span className={styles.wishMark} aria-hidden="true" />가 보고 싶은 곳
+          </button>
+          <button
+            type="button"
+            className={styles.wish}
+            aria-pressed={showJourney}
+            onClick={() => setJourneyPicked(!showJourney)}
+          >
+            <span className={styles.journeyMark} aria-hidden="true" />
+            여정선
+          </button>
+          <button
+            type="button"
+            className={styles.wish}
+            disabled={locating || !places.data}
+            ref={nearButton}
+            onClick={findNearby}
+          >
+            <Icon name="pin" size={16} />
+            {locating ? '찾는 중…' : '내 주변'}
+          </button>
+        </div>
       </header>
+      {locateError && (
+        <p className={ui.alert} role="alert">
+          {locateError}
+        </p>
+      )}
 
       {/* 마지막 탭을 불러온 뒤에 지도를 그립니다 (다른 지도를 한 번 더 불러오지 않게) */}
       {settings.isPending && !isMapTab(fromUrl) ? (
@@ -78,6 +168,10 @@ export function MapPage() {
             onChange={(next) => {
               changeTab(next)
               setSelectedId(null)
+              setHere(null)
+              locateId.current += 1
+              setLocating(false)
+              setLocateError(null)
             }}
             panelId={panelId}
             total={counts.KR + counts.JP}
@@ -89,9 +183,30 @@ export function MapPage() {
               places={shown}
               selectedId={selected?.cafe.id ?? null}
               onSelect={setSelectedId}
+              journey={showJourney ? journeyPath(shown) : []}
+              here={here}
             />
           </div>
         </>
+      )}
+
+      {all.some((p) => !p.wish) && (
+        <p className={styles.key}>
+          핀이 클수록 자주 간 곳, {theme === 'kissaten' ? '밝을수록' : '진할수록'} 평균 점수가 높은
+          곳이에요.
+        </p>
+      )}
+      {here && (
+        <NearbyList
+          places={all}
+          here={here}
+          selectedId={selected?.cafe.id ?? null}
+          onSelect={showPlace}
+          onClose={() => {
+            setHere(null)
+            nearButton.current?.focus()
+          }}
+        />
       )}
 
       {places.isError && (

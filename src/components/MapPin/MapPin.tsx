@@ -11,6 +11,10 @@ export interface MapPinProps {
   ariaLabel: string
   country: string
   wish: boolean
+  /** 방문 횟수에 따른 크기 (1~3) */
+  size: 1 | 2 | 3
+  /** 평균 점수에 따른 색의 진하기 (kissaten은 밝기) */
+  tone: 'high' | 'mid' | 'low'
   selected: boolean
   showLabel: boolean
   onSelect: () => void
@@ -26,6 +30,8 @@ export function MapPin({
   ariaLabel,
   country,
   wish,
+  size,
+  tone,
   selected,
   showLabel,
   onSelect,
@@ -56,6 +62,8 @@ export function MapPin({
       className={styles.pin}
       data-country={country === 'JP' ? 'jp' : 'kr'}
       data-wish={wish || undefined}
+      data-size={size}
+      data-tone={wish ? undefined : tone}
       data-selected={selected || undefined}
     >
       <span className={styles.mark} aria-hidden="true">

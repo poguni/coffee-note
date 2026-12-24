@@ -152,7 +152,9 @@ test.describe('M3 한일 지도와 가 보고 싶은 카페', () => {
     await expect(krTab).toHaveAttribute('aria-selected', 'true')
     await expect(krTab).toContainText('카카오맵')
     const kakao = page.locator('[data-fake-map]')
-    const monoPin = kakao.getByRole('button', { name: /^모노 로스터스, 서울 성수, 방문 1회$/ })
+    const monoPin = kakao.getByRole('button', {
+      name: /^모노 로스터스, 서울 성수, 방문 1회, 평균 4\.5점$/,
+    })
     await expect(monoPin).toBeVisible()
     // 구글에서 찾은 일본 매장은 카카오맵에 그리지 않음
     await expect(page.getByRole('button', { name: /喫茶ソワレ, 교토/ })).toHaveCount(0)

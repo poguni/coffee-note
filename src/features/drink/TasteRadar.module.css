@@ -1,0 +1,11 @@
+.radar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.radar select {
+  width: 100%;
+  min-width: 0;
+  text-overflow: ellipsis;
+}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { KAKAO_JS_KEY, loadKakaoSdk } from '../../lib/maps/kakao'
+import { journeyColor } from './journey'
 import { MapStatus, type MapViewProps } from './MapStatus'
 import { reducedMotion } from './motion'
 import { PinLayer } from './PinLayer'
@@ -9,7 +10,15 @@ import styles from './CoffeeMap.module.css'
 const KOREA = { lat: 36.3, lng: 127.8, level: 13 }
 
 /** 한국 탭: 카카오맵 위에 커스텀 오버레이로 테마 핀을 그립니다 (DESIGN.md 6.6) */
-export function KakaoMapView({ places, selectedId, onSelect, label, showLabels }: MapViewProps) {
+export function KakaoMapView({
+  places,
+  selectedId,
+  onSelect,
+  label,
+  showLabels,
+  journey = [],
+  here = null,
+}: MapViewProps) {
   const box = useRef<HTMLDivElement>(null)
   const mapRef = useRef<kakao.maps.Map | null>(null)
   const overlays = useRef(new Map<string, { overlay: kakao.maps.CustomOverlay; el: HTMLElement }>())
@@ -82,6 +91,8 @@ export function KakaoMapView({ places, selectedId, onSelect, label, showLabels }
       next.set(p.cafe.id, entry.el)
     }
     setSlots(next)
+    // 현재 위치를 보는 중에는 매장이 바뀌어도 그 자리를 지킵니다
+    if (here) return
     if (places.length === 1) {
       map.setCenter(new k.maps.LatLng(places[0].cafe.lat, places[0].cafe.lng))
       map.setLevel(5)
@@ -93,6 +104,46 @@ export function KakaoMapView({ places, selectedId, onSelect, label, showLabels }
     // 매장·좌표가 바뀔 때만
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, ids])
+
+  // 커피 여정선: 방문 순서대로 잇는 점선
+  const route = journey.map((p) => `${p.lat},${p.lng}`).join('|')
+  useEffect(() => {
+    const map = mapRef.current
+    const k = window.kakao
+    if (status !== 'ready' || !map || !k || journey.length === 0) return
+    const line = new k.maps.Polyline({
+      path: journey.map((p) => new k.maps.LatLng(p.lat, p.lng)),
+      strokeWeight: 3,
+      strokeColor: journeyColor(),
+      strokeOpacity: 0.85,
+      strokeStyle: 'shortdash',
+    })
+    line.setMap(map)
+    return () => line.setMap(null)
+    // 지나는 좌표가 바뀔 때만
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, route])
+
+  // 현재 위치: 점을 찍고 그 동네로 옮깁니다
+  useEffect(() => {
+    const map = mapRef.current
+    const k = window.kakao
+    if (status !== 'ready' || !map || !k || !here) return
+    const position = new k.maps.LatLng(here.lat, here.lng)
+    const el = document.createElement('div')
+    el.className = styles.here
+    el.title = '현재 위치'
+    const overlay = new k.maps.CustomOverlay({
+      content: el,
+      position,
+      map,
+      xAnchor: 0.5,
+      yAnchor: 0.5,
+    })
+    map.setLevel(6)
+    map.setCenter(position)
+    return () => overlay.setMap(null)
+  }, [status, here])
 
   // 고른 매장으로 지도를 옮깁니다
   useEffect(() => {

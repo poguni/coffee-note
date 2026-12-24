@@ -6,6 +6,7 @@ import { PHOTO_QUALITIES, type PhotoQuality } from '../../lib/photo'
 import { supabase } from '../../lib/supabase'
 import { COUNTRIES, COUNTRY_LABELS, useSaveSettings, useSettings } from './api'
 import styles from './SettingsPage.module.css'
+import { ExportSection } from '../export/ExportSection'
 import { TastingGuide } from '../guide/TastingGuide'
 import { ThemePicker } from './ThemePicker'
 
@@ -20,7 +21,7 @@ const QUALITY_OPTIONS: Record<PhotoQuality, { label: string; detail: string }> =
   },
 }
 
-/** 설정 (/settings): 디자인 테마, 입문 모드, 기본 국가, 사진 화질, 로그아웃, 앱 정보 (PRD 8장, 구현 계획 4-6) */
+/** 설정 (/settings): 디자인 테마, 입문 모드, 기본 국가, 사진 화질, 데이터 내보내기, 로그아웃, 앱 정보 (PRD 8장, 구현 계획 4-6) */
 export function SettingsPage() {
   const { user } = useAuth()
   const { data: settings, isPending, isError } = useSettings()
@@ -170,6 +171,8 @@ export function SettingsPage() {
           )}
         </section>
       )}
+
+      {user && <ExportSection userId={user.id} />}
 
       <section className={`${ui.panel} ${styles.section}`} aria-labelledby="account-title">
         <h2 id="account-title" className={styles.sectionTitle}>

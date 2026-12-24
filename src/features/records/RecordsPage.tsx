@@ -126,7 +126,10 @@ export function RecordsPage() {
         <Select
           label="향미"
           value={filters.flavor ?? ''}
-          options={options.flavors.map((f) => [f, f])}
+          // 향미 구름에서 고른 세부 향미(꽃 · 자스민)는 목록에 없으므로 더해 보여 줍니다
+          options={[
+            ...new Set([...options.flavors, ...(filters.flavor ? [filters.flavor] : [])]),
+          ].map((f) => [f, f])}
           onChange={(v) => update({ flavor: v || null })}
         />
         <Select

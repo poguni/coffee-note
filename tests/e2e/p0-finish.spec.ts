@@ -28,7 +28,7 @@ test.describe('P0 마무리', () => {
 
     await page
       .locator('[data-fake-map]')
-      .getByRole('button', { name: /^모노 로스터스, 서울 성수, 방문 2회$/ })
+      .getByRole('button', { name: /^모노 로스터스, 서울 성수, 방문 2회, 평균 [\d.]+점$/ })
       .click()
     const card = page.getByRole('article', { name: '모노 로스터스' })
     await expect(card.getByText('서울 성수 · 방문 2회 · 최근 방문 2026.12.14')).toBeVisible()

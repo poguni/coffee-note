@@ -79,6 +79,7 @@ function CafeView({
           cafe: { ...cafe, lat: cafe.lat, lng: cafe.lng },
           wish: !loading && !failed && records.length === 0,
           visitCount: stats.visits,
+          visits: [],
           lastVisitedAt: stats.lastVisitedAt,
           latest: latest ? { id: latest.id, name: latest.name, stars: latest.stars } : null,
           avgStars: stats.avgStars,

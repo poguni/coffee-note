@@ -1,7 +1,7 @@
 import { createPortal } from 'react-dom'
 import { MapPin } from '../../components/MapPin/MapPin'
 import { useTheme } from '../../theme/ThemeContext'
-import { pinAriaLabel, pinLabel, type MapPlace } from './places'
+import { pinAriaLabel, pinLabel, pinSize, pinTone, type MapPlace } from './places'
 
 /**
  * 지도 서비스가 만든 핀 자리(엘리먼트)마다 React 핀을 그려 넣습니다.
@@ -32,6 +32,8 @@ export function PinLayer({
         ariaLabel={pinAriaLabel(p, label)}
         country={p.cafe.country}
         wish={p.wish}
+        size={pinSize(p.visitCount)}
+        tone={pinTone(p.avgStars)}
         selected={p.cafe.id === selectedId}
         showLabel={showLabels}
         onSelect={() => onSelect(p.cafe.id)}

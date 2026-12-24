@@ -40,6 +40,16 @@
   transform: translateY(50%);
 }
 
+/* 현재 위치 */
+.here {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 3px solid var(--cn-surface);
+  background: var(--cn-ink);
+  box-shadow: 0 0 0 2px var(--cn-ink);
+}
+
 /* 묶음 핀 */
 .cluster {
   min-width: 44px;

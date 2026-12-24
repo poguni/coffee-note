@@ -1,12 +1,14 @@
 import { Link } from 'react-router'
 import ui from '../../components/ui.module.css'
 import { useAllRecords } from '../record/api'
+import { FlavorCloud } from './FlavorCloud'
+import { ProfileSection } from './ProfileSection'
+import { StatsSection } from './StatsSection'
 import { type RankItem, tasteSummary } from './taste'
 import styles from './TastePage.module.css'
 
 /**
- * 내 취향 1차 (/taste, 구현 계획 4-5): 요약 수치와 자주 고른 향미·가공 방식 순위.
- * 레이더·추천 같은 분석은 M6에서 더합니다.
+ * 내 취향 (/taste, 구현 계획 4-5·7-2): 요약 수치, 취향 프로필, 향미 구름, 향미·가공 방식 순위, 통계.
  */
 export function TastePage() {
   const records = useAllRecords()
@@ -50,6 +52,8 @@ export function TastePage() {
               <dd>{t.detailed}잔</dd>
             </div>
           </dl>
+          <ProfileSection records={records.data} />
+          <FlavorCloud records={records.data} />
           <Ranking
             title="자주 고른 향미"
             items={t.flavors}
@@ -60,6 +64,7 @@ export function TastePage() {
             items={t.processes}
             empty="자세한 기록에 원두의 가공 방식을 적으면 여기에 순위가 생겨요."
           />
+          <StatsSection records={records.data} />
         </>
       )}
     </div>

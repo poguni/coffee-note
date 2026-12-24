@@ -27,7 +27,7 @@ function push(map: Map<string, number[]>, key: string, stars: number) {
   map.set(key, [...(map.get(key) ?? []), stars])
 }
 
-/** 내 취향 1차 (구현 계획 4-5): 요약 수치와 자주 고른 향미·가공 방식 순위. M6에서 넓힙니다 */
+/** 내 취향 1차 (구현 계획 4-5): 요약 수치와 자주 고른 향미·가공 방식 순위 */
 export function tasteSummary(records: DrinkRecord[], limit = 5) {
   const flavors = new Map<string, number[]>()
   const processes = new Map<string, number[]>()

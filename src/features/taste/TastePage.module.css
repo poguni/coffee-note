@@ -98,3 +98,182 @@
   color: var(--cn-ink-muted);
   white-space: nowrap;
 }
+
+/* 내가 좋아하는 커피 (A-02) */
+.sentence {
+  margin: 0;
+  font-family: var(--cn-font-display);
+  font-size: var(--cn-text-xl);
+  font-weight: 700;
+  line-height: 1.5;
+}
+.traits {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+}
+.trait {
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  border: 1px solid var(--cn-line);
+  border-radius: var(--cn-radius-sm);
+  background: var(--cn-surface-2);
+}
+.traitKind {
+  font-size: var(--cn-text-xs);
+  color: var(--cn-ink-muted);
+}
+.traitLabel {
+  font-size: var(--cn-text-lg);
+  font-weight: 700;
+}
+
+/* 향미 구름 (A-03) */
+.cloud {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.cloudTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: var(--cn-touch);
+  padding: 6px 14px;
+  border-radius: var(--cn-radius-pill);
+  /* 연한 범주 색 위의 글자는 어느 테마에서나 어둡게 (향미 칩과 같음) */
+  color: #2a1c14;
+  font-weight: 700;
+  line-height: 1.4;
+  text-decoration: none;
+}
+:global([data-theme='lab']) .cloudTag {
+  border-radius: 0;
+}
+.cloudTag:hover {
+  text-decoration: underline;
+}
+.cloudTag[data-size='1'] {
+  font-size: 14px;
+}
+.cloudTag[data-size='2'] {
+  font-size: 17px;
+}
+.cloudTag[data-size='3'] {
+  font-size: 21px;
+}
+.cloudTag[data-size='4'] {
+  font-size: 26px;
+}
+.cloudTag[data-size='5'] {
+  font-size: 32px;
+}
+.cloudCount {
+  font-size: var(--cn-text-xs);
+  font-weight: 400;
+}
+
+/* 통계 (A-04) */
+.legend {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  font-size: var(--cn-text-sm);
+}
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.krKey,
+.jpKey {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+.krKey,
+.krBar {
+  background: var(--cn-kr);
+}
+/* 일본은 빗금을 더해 색을 구분하기 어려워도 알 수 있게 */
+.jpKey,
+.jpBar {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--cn-jp) 0 4px,
+    color-mix(in srgb, var(--cn-jp) 55%, var(--cn-surface)) 4px 6px
+  );
+}
+.months {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.month {
+  display: grid;
+  grid-template-columns: 84px 1fr minmax(118px, auto);
+  align-items: center;
+  gap: 10px;
+}
+.monthLabel {
+  font-size: var(--cn-text-sm);
+  white-space: nowrap;
+}
+.monthBar {
+  display: flex;
+  gap: 2px;
+  height: 14px;
+  border-left: 1px solid var(--cn-ink-muted);
+}
+.krBar,
+.jpBar {
+  height: 100%;
+  min-width: 2px;
+}
+.krBar:last-child,
+.jpBar:last-child {
+  border-radius: 0 4px 4px 0;
+}
+:global([data-theme]) .stats .statSub {
+  font-family: var(--cn-font-body);
+  font-size: var(--cn-text-sm);
+  font-weight: 400;
+  color: var(--cn-ink-muted);
+}
+.cafes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: cafe;
+}
+.cafes li {
+  counter-increment: cafe;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cafes li::before {
+  content: counter(cafe) '.';
+  color: var(--cn-ink-muted);
+}
+.cafeLink {
+  flex: 1;
+  min-height: var(--cn-touch);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  font-weight: 700;
+}

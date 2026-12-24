@@ -1,5 +1,5 @@
 import { expect, test as base, type Page } from '@playwright/test'
-import { emptyDb, installFakeBackend, type FakeDb } from './fakeDb'
+import { emptyDb, FAKE_USER_ID, installFakeBackend, type FakeDb } from './fakeDb'
 
 /**
  * 화면 테스트용 가짜 로그인과 가짜 서버 응답.
@@ -7,7 +7,7 @@ import { emptyDb, installFakeBackend, type FakeDb } from './fakeDb'
  * cn_ 테이블 요청을 가로채 정해진 값을 돌려줍니다. 테스트가 실제 DB에 쓰는 일은 없습니다.
  */
 export const PROJECT_REF = 'exsxsbqrjuwnvdssohae'
-export const FAKE_USER = { id: '00000000-0000-4000-8000-000000000001', email: 'tester@example.com' }
+export const FAKE_USER = { id: FAKE_USER_ID, email: 'tester@example.com' }
 
 function base64url(value: object): string {
   return Buffer.from(JSON.stringify(value)).toString('base64url')

@@ -21,6 +21,8 @@
   --cn-rating-half: #b98a4e;
   --cn-rating-glow: 0 0 10px 2px rgba(232, 164, 74, 0.55);
   --cn-rating-off: transparent;
+  --cn-compare: #7fb3a3; /* 맛 레이더 비교선 */
+  --cn-journey: #e8a44a; /* 커피 여정선: 금색 항로 */
   --cn-kr: #f07a63; /* 어두운 바탕 위 한국 */
   --cn-jp: #7fb3a3; /* 어두운 바탕 위 일본 */
   --cn-kr-paper: #a93f2b; /* 종이 위 한국 (시안 #B8452F는 종이 위 대비 4.25:1이라 4.87:1로 진하게) */

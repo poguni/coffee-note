@@ -11,6 +11,8 @@ export interface MapPlace {
   /** 가 보고 싶은 곳 (아직 방문 기록 없음) */
   wish: boolean
   visitCount: number
+  /** 방문한 날과 기록한 시각 (여정선의 순서) */
+  visits: { visited_at: string; created_at: string }[]
   lastVisitedAt: string | null
   /** 가장 최근에 마신 한 잔 (기록 보기) */
   latest: { id: string; name: string; stars: Stars } | null
@@ -57,6 +59,7 @@ export function toMapPlaces(rows: CafeRow[]): MapPlace[] {
         cafe: { ...cafe, lat: cafe.lat, lng: cafe.lng, tags: cafe.tags ?? [] },
         wish: sorted.length === 0,
         visitCount: sorted.length,
+        visits: sorted.map(({ visited_at, created_at }) => ({ visited_at, created_at })),
         lastVisitedAt: last?.visited_at ?? null,
         latest: drink ? { id: drink.id, name: drink.name, stars: fromStored(drink.overall) } : null,
         avgStars: average(sorted.flatMap((v) => v.drinks.map((d) => fromStored(d.overall)))),
@@ -93,6 +96,29 @@ function coverThumbOf(sortedVisits: CafeRow['visits']): string | null {
     if (photo) return photo.thumb_path
   }
   return null
+}
+
+/**
+ * 커피 여정선 (PRD M-11): 방문한 순서대로 매장을 잇는 좌표.
+ * 같은 매장을 이어서 여러 번 간 것은 한 점으로 보고, 두 점이 안 되면 그리지 않습니다.
+ */
+export function journeyPath(places: MapPlace[]): { lat: number; lng: number }[] {
+  const stops = places
+    .flatMap((p) => p.visits.map((v) => ({ ...v, cafe: p.cafe })))
+    .sort(byDate)
+    .filter((s, i, all) => i === 0 || all[i - 1].cafe.id !== s.cafe.id)
+  return stops.length < 2 ? [] : stops.map(({ cafe }) => ({ lat: cafe.lat, lng: cafe.lng }))
+}
+
+/** 핀 크기 (PRD M-08): 방문 1회 / 2~3회 / 4회 이상 */
+export function pinSize(visitCount: number): 1 | 2 | 3 {
+  return visitCount >= 4 ? 3 : visitCount >= 2 ? 2 : 1
+}
+
+/** 핀 색의 진하기 (PRD M-08): 평균 4점 이상 / 3점 이상 / 그 아래 */
+export function pinTone(avgStars: number | null): 'high' | 'mid' | 'low' {
+  if (avgStars === null) return 'low'
+  return avgStars >= 4 ? 'high' : avgStars >= 3 ? 'mid' : 'low'
 }
 
 /** 탭에 그리는 지도 서비스: 한국은 카카오맵, 일본·전체는 구글 지도 (PRD 7장) */
@@ -143,8 +169,9 @@ export function visitedCounts(places: MapPlace[]): { KR: number; JP: number } {
 export function pinAriaLabel(p: MapPlace, label: string): string {
   const area = placeArea(p.cafe)
   const visits = p.wish ? '가 보고 싶은 곳' : `방문 ${p.visitCount}회`
+  const score = p.avgStars === null ? null : `평균 ${p.avgStars.toFixed(1)}점`
   // 보이는 이름표 글자가 이름 앞에 오게 합니다 (WCAG 2.5.3): "소와레, 喫茶ソワレ, 교토 真町, 방문 1회"
-  return [label, label === p.cafe.name ? null : p.cafe.name, area, visits]
+  return [label, label === p.cafe.name ? null : p.cafe.name, area, visits, score]
     .filter(Boolean)
     .join(', ')
 }

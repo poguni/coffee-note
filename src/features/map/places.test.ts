@@ -3,9 +3,12 @@ import { groupWishes } from '../wishlist/group'
 import {
   type CafeRow,
   initialTab,
+  journeyPath,
   pinAriaLabel,
   pinCode,
   pinLabel,
+  pinSize,
+  pinTone,
   placesForTab,
   providerFor,
   toMapPlaces,
@@ -210,4 +213,29 @@ describe('groupWishes', () => {
       ],
     ])
   })
+})
+
+test('커피 여정선: 매장과 상관없이 방문한 순서대로 잇고, 같은 매장에 이어서 간 것은 한 점으로 본다', () => {
+  const places = toMapPlaces([
+    cafe('a', {
+      lat: 1,
+      visits: [visit('v1', '2026-01-01'), visit('v2', '2026-01-02'), visit('v4', '2026-03-01')],
+    }),
+    cafe('b', { lat: 2, country: 'JP', visits: [visit('v3', '2026-02-01')] }),
+    cafe('w', { lat: 3, is_wishlist: true }),
+  ])
+  expect(journeyPath(places).map((p) => p.lat)).toEqual([1, 2, 1])
+  expect(journeyPath(places.filter((p) => p.cafe.id === 'a'))).toEqual([])
+})
+
+test('핀 크기는 방문 횟수, 색의 진하기는 평균 점수로 정한다', () => {
+  expect([0, 1, 2, 3, 4, 20].map(pinSize)).toEqual([1, 1, 2, 2, 3, 3])
+  expect([4.2, 4, 3.9, 3, 2.9, null].map(pinTone)).toEqual([
+    'high',
+    'high',
+    'mid',
+    'mid',
+    'low',
+    'low',
+  ])
 })

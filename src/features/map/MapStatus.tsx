@@ -1,4 +1,5 @@
 import ui from '../../components/ui.module.css'
+import type { LatLng } from './nearby'
 import type { MapPlace } from './places'
 import styles from './CoffeeMap.module.css'
 
@@ -13,6 +14,10 @@ export interface MapViewProps {
   showLabels: boolean
   /** 페이지 안에 끼워 넣은 지도(데스크톱 홈)는 휠을 페이지 스크롤에 양보합니다 */
   embedded?: boolean
+  /** 방문 순서대로 매장을 잇는 여정선 (비우면 그리지 않음) */
+  journey?: LatLng[]
+  /** 현재 위치: 점을 찍고 그곳으로 지도를 옮깁니다 */
+  here?: LatLng | null
 }
 
 /** 지도 불러오는 중·실패 안내 */

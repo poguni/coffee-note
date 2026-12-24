@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { GOOGLE_MAPS_KEY, googleMapId, loadGoogleMaps } from '../../lib/maps/google'
 import { useTheme } from '../../theme/ThemeContext'
 import type { MapTab } from '../settings/api'
+import { journeyColor } from './journey'
 import { MapStatus, type MapViewProps } from './MapStatus'
 import { reducedMotion } from './motion'
 import { PinLayer } from './PinLayer'
@@ -37,6 +38,8 @@ export function GoogleMapView({
   label,
   showLabels,
   embedded = false,
+  journey = [],
+  here = null,
   tab,
 }: MapViewProps & { tab: Exclude<MapTab, 'kr'> }) {
   const { theme } = useTheme()
@@ -134,6 +137,8 @@ export function GoogleMapView({
     group.render()
     setSlots(next)
 
+    // 현재 위치를 보는 중에는 매장이 바뀌어도(핀 켜고 끄기, 탭 이동) 그 자리를 지킵니다
+    if (here) return
     if (places.length === 0) {
       map.setCenter(EMPTY_VIEW[tab].center)
       map.setZoom(EMPTY_VIEW[tab].zoom)
@@ -148,6 +153,51 @@ export function GoogleMapView({
     // 매장·좌표나 탭이 바뀔 때만
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, ids, tab])
+
+  // 커피 여정선: 방문 순서대로 잇는 점선 (구글 지도는 선을 숨기고 짧은 선 기호를 되풀이해 점선을 그림)
+  const route = journey.map((p) => `${p.lat},${p.lng}`).join('|')
+  useEffect(() => {
+    const map = mapRef.current
+    const loaded = libs.current
+    if (status !== 'ready' || !map || !loaded || journey.length === 0) return
+    const dash = {
+      path: 'M 0,-1 0,1',
+      strokeColor: journeyColor(),
+      strokeOpacity: 0.85,
+      strokeWeight: 3,
+      scale: 3,
+    }
+    const line = new loaded.maps.Polyline({
+      map,
+      path: journey,
+      clickable: false,
+      strokeOpacity: 0,
+      icons: [{ icon: dash, offset: '0', repeat: '14px' }],
+    })
+    return () => line.setMap(null)
+    // 지나는 좌표가 바뀔 때만
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, route])
+
+  // 현재 위치: 점을 찍고 그 동네로 옮깁니다
+  useEffect(() => {
+    const map = mapRef.current
+    const loaded = libs.current
+    if (status !== 'ready' || !map || !loaded || !here) return
+    const el = document.createElement('div')
+    el.className = `${styles.here} ${styles.googleSlot}`
+    const marker = new loaded.marker.AdvancedMarkerElement({
+      map,
+      position: here,
+      content: el,
+      title: '현재 위치',
+    })
+    map.setCenter(here)
+    map.setZoom(14)
+    return () => {
+      marker.map = null
+    }
+  }, [status, here])
 
   // 고른 매장으로 지도를 옮깁니다
   useEffect(() => {

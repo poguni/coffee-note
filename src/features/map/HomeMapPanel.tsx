@@ -6,7 +6,7 @@ import type { Theme } from '../../theme/themes'
 import { type MapTab, useSettings } from '../settings/api'
 import { useMapPlaces } from './api'
 import { CoffeeMap } from './CoffeeMap'
-import { initialTab, placesForTab, visitedCounts } from './places'
+import { initialTab, journeyPath, placesForTab, visitedCounts } from './places'
 import styles from './HomeMapPanel.module.css'
 
 const TITLES: Record<Theme, string> = {
@@ -59,6 +59,8 @@ export function HomeMapPanel({
             places={shown}
             selectedId={selectedCafeId}
             embedded
+            // 브루 랩은 여정선 없이 (DESIGN.md 6.6)
+            journey={theme === 'lab' ? [] : journeyPath(shown)}
             onSelect={(cafeId) => {
               const latest = shown.find((p) => p.cafe.id === cafeId)?.latest
               if (latest) onPickDrink(latest.id, cafeId)

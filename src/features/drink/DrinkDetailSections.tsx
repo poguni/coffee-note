@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { helpForItem } from '../../components/HelpSheet/help'
 import { HelpButton, HelpSheet } from '../../components/HelpSheet/HelpSheet'
+import { MIN_AXES, ratedAxes } from '../../components/RadarChart/radar'
 import { IntensityMeter } from '../../components/IntensityMeter/IntensityMeter'
 import { DRINK_TYPE_LABEL, type DrinkType } from '../../content/drinks'
 import { INTENSITY_KEYS, evalFormFor, evalItem, levelText } from '../../content/evalItems'
@@ -11,6 +12,7 @@ import { formatStars } from '../../lib/score'
 import type { DrinkRecord } from '../record/types'
 import { BeanFacts, Row, type OpenHelp } from './BeanFacts'
 import { BlindResult } from './BlindResult'
+import { TasteRadar } from './TasteRadar'
 import styles from './DrinkDetailSections.module.css'
 
 /**
@@ -86,6 +88,15 @@ export function DrinkDetailSections({ record }: { record: DrinkRecord }) {
               )
             })}
           </ul>
+        </section>
+      )}
+
+      {form.intensity && ratedAxes(record.intensity) >= MIN_AXES && (
+        <section aria-labelledby={`radar-${record.id}`} className={styles.section}>
+          <h2 id={`radar-${record.id}`} className={styles.title}>
+            맛 레이더
+          </h2>
+          <TasteRadar key={record.id} record={record} />
         </section>
       )}
 
