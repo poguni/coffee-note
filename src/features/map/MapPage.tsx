@@ -150,6 +150,9 @@ export function MapPage() {
             <Icon name="pin" size={16} />
             {locating ? '찾는 중…' : '내 주변'}
           </button>
+          <Link className={styles.wish} to="/collections">
+            지역 컬렉션
+          </Link>
         </div>
       </header>
       {locateError && (

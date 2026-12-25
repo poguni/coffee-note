@@ -139,6 +139,21 @@ export const routes = [
                 Component: m.RecommendPage,
               })),
           },
+          {
+            // 지역 컬렉션 (구현 계획 9-6)
+            path: '/collections',
+            lazy: () =>
+              import('../features/collection/CollectionsPage').then((m) => ({
+                Component: m.CollectionsPage,
+              })),
+          },
+          {
+            path: '/collections/:id',
+            lazy: () =>
+              import('../features/collection/CollectionPage').then((m) => ({
+                Component: m.CollectionPage,
+              })),
+          },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

@@ -14,6 +14,8 @@ export interface FakeDb {
   cn_beans: Row[]
   cn_photos: Row[]
   cn_bean_purchases: Row[]
+  cn_collections: Row[]
+  cn_collection_cafes: Row[]
   /** 올린 파일 경로와 형식 */
   uploads: { path: string; contentType: string }[]
   /** 지운 파일 경로 */
@@ -37,6 +39,8 @@ export function emptyDb(): FakeDb {
     cn_beans: [],
     cn_photos: [],
     cn_bean_purchases: [],
+    cn_collections: [],
+    cn_collection_cafes: [],
     uploads: [],
     removed: [],
     placeCalls: [],
@@ -112,6 +116,11 @@ export function insertRow(db: FakeDb, table: keyof FakeDb, values: Row): Row {
       roasted_on: null,
       memo: null,
     })
+  // 기본 키가 (collection_id, cafe_id)라 id가 없음
+  if (table === 'cn_collection_cafes') {
+    delete base.id
+    delete base.updated_at
+  }
   const row = { ...base, ...values }
   if (table === 'cn_drinks') row.seq = base.seq // 트리거처럼 순번은 서버가 정함
   ;(db[table] as Row[]).push(row)
@@ -244,6 +253,11 @@ async function handleRest(route: Route, db: FakeDb) {
           })),
         purchases: db.cn_bean_purchases.filter((p) => p.cafe_id === c.id),
       }))
+    if (table === 'cn_collections' && params.get('select') !== '*')
+      found = found.map((c) => ({
+        ...c,
+        items: db.cn_collection_cafes.filter((x) => x.collection_id === c.id),
+      }))
     const offset = Number(params.get('offset') ?? 0)
     const limit = Number(params.get('limit') ?? 0)
     if (offset || limit) found = found.slice(offset, limit ? offset + limit : undefined)
@@ -258,7 +272,23 @@ async function handleRest(route: Route, db: FakeDb) {
         if (broken) return route.fulfill({ status: 400, json: broken })
       }
     }
-    const inserted = (Array.isArray(body) ? body : [body]).map((v: Row) => insertRow(db, table, v))
+    // 지워진 컬렉션이나 매장은 담을 수 없음 (외래 키)
+    if (
+      table === 'cn_collection_cafes' &&
+      (Array.isArray(body) ? body : [body]).some(
+        (v: Row) =>
+          !db.cn_collections.some((c) => c.id === v.collection_id) ||
+          !db.cn_cafes.some((c) => c.id === v.cafe_id),
+      )
+    )
+      return route.fulfill({ status: 409, json: { code: '23503', message: 'foreign key' } })
+    // 이미 담긴 매장은 건너뜀 (on conflict do nothing)
+    const fresh = (Array.isArray(body) ? body : [body]).filter(
+      (v: Row) =>
+        table !== 'cn_collection_cafes' ||
+        !rows.some((r) => r.collection_id === v.collection_id && r.cafe_id === v.cafe_id),
+    )
+    const inserted = fresh.map((v: Row) => insertRow(db, table, v))
     if (table === 'cn_visits') for (const v of inserted) clearWishlist(db, v.cafe_id)
     return returning ? reply(inserted, 201) : route.fulfill({ status: 201, body: '' })
   }
@@ -291,6 +321,12 @@ async function handleRest(route: Route, db: FakeDb) {
       const ids = new Set(gone.map((v) => v.id))
       db.cn_drinks = db.cn_drinks.filter((d) => !ids.has(d.visit_id))
       db.cn_photos = db.cn_photos.filter((p) => !ids.has(p.visit_id))
+    }
+    // 컬렉션이나 매장을 지우면 담은 표시도 지워짐 (on delete cascade)
+    if (table === 'cn_collections' || table === 'cn_cafes') {
+      const col = table === 'cn_cafes' ? 'cafe_id' : 'collection_id'
+      const ids = new Set(gone.map((r) => r.id))
+      db.cn_collection_cafes = db.cn_collection_cafes.filter((x) => !ids.has(x[col]))
     }
     return route.fulfill({ status: 204, body: '' })
   }

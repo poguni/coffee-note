@@ -121,6 +121,8 @@ for (const theme of ['roastery', 'lab', 'kissaten']) {
       roasted_on: '2026-12-10',
       memo: '핸드드립용',
     })
+    const collection = insertRow(db, 'cn_collections', { name: '성수동' })
+    insertRow(db, 'cn_collection_cafes', { collection_id: collection.id, cafe_id: kr.cafeId })
     await setStoredTheme(page, theme)
     await loginAsFake(
       page,
@@ -144,6 +146,8 @@ for (const theme of ['roastery', 'lab', 'kissaten']) {
       ['/taste/recap', 'main'],
       ['/taste/badges', 'main'],
       ['/purchases', 'main'],
+      ['/collections', 'main'],
+      [`/collections/${collection.id}`, 'main'],
       ['/settings', 'main'],
       ['/new', 'dialog[open]'],
       [`/drinks/${kr.drinkId}/edit`, 'dialog[open]'],

@@ -23,6 +23,8 @@ const TABLES = [
   'cn_drinks',
   'cn_photos',
   'cn_bean_purchases',
+  'cn_collections',
+  'cn_collection_cafes',
 ] as const
 type Table = (typeof TABLES)[number]
 const PAGE = 1000
@@ -37,16 +39,22 @@ export interface Backup {
   cn_drinks: Row[]
   cn_photos: Row[]
   cn_bean_purchases: Row[]
+  cn_collections: Row[]
+  /** 컬렉션과 매장을 잇는 표라 id가 없습니다 */
+  cn_collection_cafes: Omit<Row, 'id'>[]
 }
 
 async function fetchTable(table: Table, userId: string): Promise<Row[]> {
   const rows: Row[] = []
+  // 여러 번에 나눠 읽어도 빠지거나 겹치지 않게 기본 키 순서로 읽습니다
+  const [key, key2] = table === 'cn_collection_cafes' ? ['collection_id', 'cafe_id'] : ['id', 'id']
   for (let from = 0; ; from += PAGE) {
     const { data, error } = await supabase
       .from(table)
       .select('*')
       .eq('user_id', userId)
-      .order('id')
+      .order(key)
+      .order(key2)
       .range(from, from + PAGE - 1)
     if (error) throw error
     const page = data as unknown as Row[]
@@ -76,7 +84,9 @@ export function cleanRow(row: Row): Row {
 
 export async function fetchBackup(userId: string): Promise<Backup> {
   const lists = await Promise.all(TABLES.map((t) => fetchTable(t, userId)))
-  const [cafes, visits, beans, drinks, photos, purchases] = lists.map((rows) => rows.map(cleanRow))
+  const [cafes, visits, beans, drinks, photos, purchases, collections, collectionCafes] = lists.map(
+    (rows) => rows.map(cleanRow),
+  )
   return {
     app: 'coffee-note',
     version: 1,
@@ -87,6 +97,8 @@ export async function fetchBackup(userId: string): Promise<Backup> {
     cn_drinks: drinks,
     cn_photos: photos,
     cn_bean_purchases: purchases,
+    cn_collections: collections,
+    cn_collection_cafes: collectionCafes,
   }
 }
 

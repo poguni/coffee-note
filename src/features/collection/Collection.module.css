@@ -1,0 +1,105 @@
+/* 지역 컬렉션 (시안 없음: DESIGN.md 토큰과 부품 규칙으로) */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+.titleBox {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.message {
+  margin: 0;
+  color: var(--cn-ink-muted);
+}
+.message:empty {
+  display: none;
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.item,
+.choice {
+  display: flex;
+  min-height: var(--cn-touch);
+  padding: 12px 14px;
+  background: var(--cn-surface-2);
+  border: 1px solid var(--cn-line);
+  border-radius: var(--cn-radius-sm);
+}
+.item {
+  flex-direction: column;
+  color: var(--cn-ink);
+  text-decoration: none;
+}
+.item:hover .name {
+  text-decoration: underline;
+}
+.choice {
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+.choice input {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--cn-accent);
+  /* 키보드로 내려갈 때 아래 저장 줄에 가려지지 않게 */
+  scroll-margin-bottom: 120px;
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.name {
+  font-family: var(--cn-font-display);
+  font-size: var(--cn-text-lg);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.sub {
+  font-size: var(--cn-text-sm);
+  color: var(--cn-ink-muted);
+}
+.box {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 24px;
+}
+.boxTitle {
+  font-size: var(--cn-text-xl);
+}
+.boxActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+/* 매장이 많아도 저장 버튼이 늘 보이게 */
+.saveBar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 -24px -22px;
+  padding: 12px 24px calc(12px + env(safe-area-inset-bottom));
+  background: var(--cn-bg);
+  border-top: 1px solid var(--cn-line);
+}

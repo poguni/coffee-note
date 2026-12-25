@@ -48,6 +48,7 @@
   color: var(--cn-ink);
   font-size: var(--cn-text-sm);
   font-weight: 700;
+  text-decoration: none;
 }
 .wish[aria-pressed='true'] {
   background: var(--cn-ink);

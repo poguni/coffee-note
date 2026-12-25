@@ -144,6 +144,9 @@ export function WishlistPage() {
           <Link className={ui.btnSecondary} to="/wishlist/recommend">
             카페 추천받기
           </Link>
+          <Link className={ui.btnSecondary} to="/collections">
+            지역 컬렉션
+          </Link>
           <button type="button" className={ui.btnPrimary} onClick={() => setPicking(true)}>
             <Icon name="plus" size={18} strokeWidth={2.2} />
             매장 찾아 담기
@@ -254,7 +257,7 @@ export function WishlistPage() {
       {removing && (
         <ConfirmDialog
           title="가 보고 싶은 곳에서 뺄까요?"
-          message={`‘${removing.cafe.name}’을(를) 목록과 지도에서 뺍니다.`}
+          message={`‘${removing.cafe.name}’을(를) 목록과 지도에서 뺍니다. 지역 컬렉션에 담아 두었다면 거기서도 빠질 수 있어요.`}
           confirmLabel="빼기"
           onClose={() => setRemoving(null)}
           onConfirm={async () => {
