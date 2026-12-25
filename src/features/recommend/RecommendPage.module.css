@@ -114,6 +114,35 @@
 .name {
   font-size: var(--cn-text-lg);
 }
+.head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.check {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  cursor: pointer;
+}
+.check input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--cn-accent);
+}
+.bulk[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: default;
+}
+.bulkText {
+  margin: 0;
+  font-weight: 700;
+}
 .added {
   display: inline-flex;
   align-items: center;

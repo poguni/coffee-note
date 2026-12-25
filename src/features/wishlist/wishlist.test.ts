@@ -23,9 +23,11 @@ test('지역: 한국은 주소의 시·도로, 일본은 도시로 나눈다', (
   expect(regionOf(cafe({ country: 'JP', city: '교토' }))).toBe('교토')
 })
 
-test('지역 탭: 주요 지역은 늘 있고, 일본의 다른 도시는 담은 곳이 있을 때 붙는다', () => {
+test('지역 탭: 주요 지역은 늘 있고, 일본의 다른 도시는 일본 소도시로 모은다', () => {
   const wishes = [
     place({ country: 'JP', city: '고베' }),
+    place({ country: 'JP', city: '가나자와' }),
+    place({ country: 'JP', city: '오타루' }),
     place({ country: 'JP', city: null }),
     place({ country: 'JP', city: '교토' }),
     place({ address: '서울 종로구 수송동 58' }),
@@ -34,9 +36,11 @@ test('지역 탭: 주요 지역은 늘 있고, 일본의 다른 도시는 담은
     '도쿄 0',
     '오사카 0',
     '교토 1',
+    '고베 1',
     '후쿠오카 0',
     '나고야 0',
-    '고베 1',
+    '삿포로 0',
+    '일본 소도시 2',
     '그 밖의 지역 1',
   ])
   expect(regionTabs(wishes, 'KR')).toHaveLength(8)

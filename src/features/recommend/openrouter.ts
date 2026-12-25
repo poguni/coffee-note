@@ -2,30 +2,39 @@
  * OpenRouter로 AI에게 직접 묻기 (구현 계획 9-2).
  * 키와 모델 선택은 이 기기에만 둡니다. 서버(Supabase)와 내보내기 파일에는 넣지 않습니다.
  */
-const URL = 'https://openrouter.ai/api/v1/chat/completions'
+const API = 'https://openrouter.ai/api/v1'
 /** 키는 사용자마다 따로 둡니다 (로그인이 만료된 뒤 다른 사람이 로그인해도 앞사람의 키를 쓰지 않게) */
 const keyName = (userId: string) => `cn-openrouter-key:${userId}`
 const TIER = 'cn-ai-tier'
+const MODELS = 'cn-ai-models'
 
-/** 모델 세 가지. 가격은 100만 토큰당 입력/출력 달러 (OpenRouter 모델 목록, 2026-12-25 확인) */
+export interface AiModel {
+  /** OpenRouter 모델 ID */
+  model: string
+  name: string
+  /** 100만 토큰당 입력 / 출력 달러 */
+  price: string
+}
+
+/** 처음 정해 둔 모델 세 가지 (OpenRouter 모델 목록, 2026-12-25 확인). 설정에서 바꿀 수 있습니다 */
 export const AI_TIERS = {
   high: {
     label: '고성능',
-    model: 'anthropic/claude-opus-5.6',
-    name: 'Claude Opus 5.6',
-    price: '$4 / $20',
-  },
-  balanced: {
-    label: '균형',
     model: 'anthropic/claude-sonnet-5.6',
     name: 'Claude Sonnet 5.6',
     price: '$2 / $10',
   },
+  balanced: {
+    label: '균형',
+    model: 'google/gemini-helium',
+    name: 'Gemini Helium',
+    price: '$1.5 / $7.5',
+  },
   low: {
     label: '저비용',
-    model: 'anthropic/claude-haiku-5.5',
-    name: 'Claude Haiku 5.5',
-    price: '$0.1 / $0.5, 입력이 10만 토큰을 넘으면 $0.5 / $2.5',
+    model: 'openai/gpt-6-luna',
+    name: 'GPT-6 Luna',
+    price: '$0.1 / $0.5',
   },
 } as const
 export type AiTier = keyof typeof AI_TIERS
@@ -78,11 +87,94 @@ export function saveAiTier(tier: AiTier): void {
   }
 }
 
+type SavedModels = Partial<Record<AiTier, AiModel>>
+
+function readSavedModels(): SavedModels {
+  try {
+    const raw = JSON.parse(localStorage.getItem(MODELS) ?? '{}') as SavedModels | null
+    const saved: SavedModels = {}
+    // 모양이 맞는 것만 씁니다
+    for (const tier of AI_TIER_KEYS) {
+      const m = raw?.[tier]
+      if (m && [m.model, m.name, m.price].every((v) => typeof v === 'string')) saved[tier] = m
+    }
+    return saved
+  } catch {
+    return {}
+  }
+}
+
+/** 단계마다 쓸 모델: 직접 바꾼 것이 있으면 그것, 없으면 처음 정해 둔 것 */
+export function readAiModels(): Record<AiTier, AiModel> {
+  return { ...AI_TIERS, ...readSavedModels() }
+}
+
+/** null이면 처음 정해 둔 모델로 되돌립니다. 저장하지 못하면 false */
+export function saveAiModel(tier: AiTier, model: AiModel | null): boolean {
+  try {
+    const saved = readSavedModels()
+    if (model) saved[tier] = model
+    else delete saved[tier]
+    localStorage.setItem(MODELS, JSON.stringify(saved))
+    return true
+  } catch {
+    return false
+  }
+}
+
 /** 화면에 그대로 보여 줄 문장을 담은 오류 */
 export class AiError extends Error {}
 
+interface ListedModel {
+  id: string
+  name: string
+  pricing: { prompt: string; completion: string }
+  supported_parameters?: string[]
+}
+
+/** 100만 토큰당 달러. 부르는 모델에 따라 달라지면 음수로 옵니다 */
+function priceText({ prompt, completion }: ListedModel['pricing']): string {
+  const [input, output] = [prompt, completion].map((p) => Number((Number(p) * 1e6).toFixed(3)))
+  return input >= 0 && output >= 0 ? `$${input} / $${output}` : '그때그때 다름'
+}
+
+/** OpenRouter 모델 목록(키 없이 볼 수 있음)에서 찾아 이름과 가격을 채웁니다. 모델 페이지 주소도 받습니다 */
+export async function findAiModel(text: string): Promise<AiModel> {
+  const id = text
+    .trim()
+    .replace(/^https?:\/\/openrouter\.ai\/(models\/)?/, '')
+    .replace(/[?#].*$|\/$/g, '')
+  let list: ListedModel[]
+  try {
+    const res = await fetch(`${API}/models`)
+    if (!res.ok) throw new Error(`models ${res.status}`)
+    list = ((await res.json()) as { data: ListedModel[] }).data
+    if (!Array.isArray(list)) throw new Error('models: no data')
+  } catch (e) {
+    console.error(e)
+    throw new AiError('OpenRouter 모델 목록을 불러오지 못했어요. 잠시 뒤에 다시 시도해 주세요.')
+  }
+  const found = list.find((m) => m.id.toLowerCase() === id.toLowerCase())
+  if (!found)
+    throw new AiError('OpenRouter에 없는 모델이에요. 모델 ID를 그대로 붙여 넣었는지 확인해 주세요.')
+  // 웹 검색(도구)을 쓸 수 없거나 한꺼번에 모아 처리하는(batch) 모델로는 추천받을 수 없습니다
+  if (!found.supported_parameters?.includes('tools') || found.id.endsWith(':batch'))
+    throw new AiError(
+      '카페 추천에 쓸 수 없는 모델이에요. 도구(tools)를 지원하는 모델을 골라 주세요.',
+    )
+  return {
+    model: found.id,
+    name: found.name.replace(/^[^:]+: /, ''),
+    price: priceText(found.pricing),
+  }
+}
+
 const RETRY = 'AI가 답하지 못했어요. 잠시 뒤에 다시 시도하거나 다른 모델을 골라 주세요.'
+const NO_MODEL =
+  'AI 모델을 쓸 수 없어요. 이름이 바뀌었거나 없어졌을 수 있으니 설정에서 모델을 확인해 주세요.'
 const STATUS_MESSAGE: Record<number, string> = {
+  400: NO_MODEL,
+  404: NO_MODEL,
   401: 'OpenRouter API 키가 맞지 않아요. 설정에서 키를 확인해 주세요.',
   402: 'OpenRouter 크레딧이 모자라요. 크레딧을 채우거나 저비용 모델을 골라 주세요.',
   403: 'OpenRouter가 요청을 막았어요. 키의 사용 한도와 권한을 확인해 주세요.',
@@ -104,17 +196,17 @@ export interface AiAnswer {
 /** 웹 검색을 켜고 묻습니다. 취소하면 AbortError를 그대로 던집니다 */
 export async function askAi(
   prompt: string,
-  { key, tier, signal }: { key: string; tier: AiTier; signal: AbortSignal },
+  { key, model, signal }: { key: string; model: string; signal: AbortSignal },
 ): Promise<AiAnswer> {
   let status: number
   let body: ChatResponse | null
   try {
-    const res = await fetch(URL, {
+    const res = await fetch(`${API}/chat/completions`, {
       method: 'POST',
       signal,
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: AI_TIERS[tier].model,
+        model,
         messages: [{ role: 'user', content: prompt }],
         max_tokens: MAX_TOKENS,
         tools: [{ type: 'openrouter:web_search', parameters: { max_uses: MAX_SEARCHES } }],

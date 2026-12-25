@@ -119,6 +119,36 @@ test.describe('M9 카페 추천', () => {
     await expect(ai.getByRole('status')).toHaveText('API 키를 이 기기에 저장했어요.')
     await expect(ai.getByLabel('OpenRouter API 키')).toHaveValue('')
     await ai.getByRole('radio', { name: /저비용/ }).check()
+
+    // 모델 바꾸기: 목록에 없으면 알리고, 있으면 이름과 가격을 채움
+    await page.route('https://openrouter.ai/api/v1/models', (route) =>
+      route.fulfill({
+        json: {
+          data: [
+            {
+              id: 'openai/gpt-7-luna',
+              name: 'OpenAI: GPT-7 Luna',
+              pricing: { prompt: '0.0000002', completion: '0.0000008' },
+              supported_parameters: ['tools'],
+            },
+          ],
+        },
+      }),
+    )
+    const edit = ai.getByRole('button', { name: '저비용 모델 바꾸기' })
+    await edit.click()
+    const id = ai.getByRole('textbox', { name: '저비용 모델 ID' })
+    await expect(id).toHaveValue('openai/gpt-6-luna')
+    await id.fill('openai/gpt-9')
+    await id.press('Enter')
+    await expect(ai.getByRole('alert')).toContainText('없는 모델')
+    expect(await axe(page)).toEqual([])
+    await id.fill('openai/gpt-7-luna')
+    await id.press('Enter')
+    await expect(
+      ai.getByRole('radio', { name: /저비용 GPT-7 Luna .*\$0\.2 \/ \$0\.8/ }),
+    ).toBeChecked()
+    await expect(edit).toBeFocused()
     expect(await axe(page)).toEqual([])
 
     await page.goto('/wishlist/recommend')
@@ -132,18 +162,21 @@ test.describe('M9 카페 추천', () => {
     await expect(page.getByText('약 $0.042')).toBeVisible()
     expect(calls).toHaveLength(2)
     expect(calls[1].auth).toBe('Bearer sk-or-v1-test')
-    expect(calls[1].body.model).toBe('anthropic/claude-haiku-5.5')
+    expect(calls[1].body.model).toBe('openai/gpt-7-luna')
     expect(JSON.stringify(calls[1].body)).toContain('대중적으로 인기 있는 카페')
     expect(JSON.stringify(server.writes)).not.toContain('sk-or')
 
     await page.goto('/settings')
     await page.getByRole('button', { name: '로그아웃' }).click()
     await expect(page).toHaveURL(/\/login/)
-    expect(
-      await page.evaluate(() =>
-        Object.keys(localStorage).filter((k) => k.startsWith('cn-openrouter-key')),
-      ),
-    ).toEqual([])
+    // 로그인 화면으로 넘어간 바로 뒤에 지웁니다
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          Object.keys(localStorage).filter((k) => k.startsWith('cn-openrouter-key')),
+        ),
+      )
+      .toEqual([])
   })
 
   test('다른 사용자의 키는 쓰지 않고, 담지 못하면 그 항목에 알린다', async ({ page }) => {
@@ -170,6 +203,79 @@ test.describe('M9 카페 추천', () => {
     const item = page.getByRole('listitem').filter({ hasText: '젤리 소다를' })
     await expect(item.getByRole('alert')).toContainText('담지 못했어요')
     await expect(item.getByRole('button', { name: /지도에서 찾아 담기/ })).toBeEnabled()
+  })
+
+  test('체크한 추천만 한꺼번에 담고, 확실히 찾지 못한 곳은 남겨 둔다', async ({ page }) => {
+    const server = await loginAsFake(page)
+    await page.goto('/wishlist/recommend')
+    await page.getByRole('textbox', { name: '도시' }).fill('서울')
+    await page.getByRole('button', { name: '프롬프트로 직접 물어보기' }).click()
+    const cafe = (name: string, area: string) => ({ name, area, query: name })
+    await page.getByRole('textbox', { name: '2. 받은 답을 통째로 붙여 넣으세요' }).fill(
+      JSON.stringify({
+        format: 'coffee-note-cafes',
+        country: 'KR',
+        city: '한국',
+        cafes: [
+          cafe('모노 로스터스', '서울 성수동'),
+          cafe('영도 브루바', '부산 봉래동'),
+          cafe('없는 카페', '서울 문래동'),
+        ],
+      }),
+    )
+    await page.getByRole('button', { name: '추천 목록 보기' }).click()
+    const bulk = page.getByRole('button', { name: /한꺼번에 담기$/ })
+    await expect(bulk).toHaveText('체크한 3곳 한꺼번에 담기')
+    await page.getByRole('button', { name: '모두 해제' }).click()
+    await expect(bulk).toHaveAttribute('aria-disabled', 'true')
+    await page.getByRole('button', { name: '모두 선택' }).click()
+    await page.getByRole('checkbox', { name: /^영도 브루바/ }).uncheck()
+    await expect(bulk).toHaveText('체크한 2곳 한꺼번에 담기')
+    expect(await axe(page)).toEqual([])
+
+    await bulk.click()
+    await expect(page.getByText('1곳을 담았어요. 1곳은 지도에서 확실히 찾지 못해')).toBeVisible()
+    const item = (name: string) => page.getByRole('listitem').filter({ hasText: name })
+    await expect(item('모노 로스터스')).toContainText('지도에서 찾은 매장: 모노 로스터스 · 서울')
+    await expect(item('모노 로스터스').getByRole('checkbox')).toHaveCount(0)
+    await expect(item('없는 카페')).toContainText('직접 골라 주세요')
+    expect(server.db.cn_cafes.map((c) => [c.name, c.is_wishlist])).toEqual([
+      ['모노 로스터스', true],
+    ])
+
+    // 남은 곳을 이어서 담음
+    await page.getByRole('checkbox', { name: /^영도 브루바/ }).check()
+    await bulk.click()
+    await expect(page.getByText('1곳을 담았어요.', { exact: true })).toBeVisible()
+    expect(server.db.cn_cafes).toHaveLength(2)
+    expect(await axe(page)).toEqual([])
+  })
+
+  test('일본 추천을 한꺼번에 담으면 추천의 이름과 동네를 저장하고, 실패하면 다시 담을 수 있다', async ({
+    page,
+  }) => {
+    const server = await loginAsFake(page)
+    server.db.failOn = { table: 'cn_cafes', method: 'POST', nth: 1 }
+    await page.goto('/wishlist/recommend')
+    await page.getByRole('textbox', { name: '도시' }).fill('교토')
+    await page.getByRole('button', { name: '프롬프트로 직접 물어보기' }).click()
+    await page.getByRole('textbox', { name: '2. 받은 답을 통째로 붙여 넣으세요' }).fill(ANSWER)
+    await page.getByRole('button', { name: '추천 목록 보기' }).click()
+    await page.getByRole('checkbox', { name: /^없는 카페/ }).uncheck()
+    const bulk = page.getByRole('button', { name: '체크한 1곳 한꺼번에 담기' })
+    await bulk.click()
+    await expect(page.getByText('1곳은 담지 못했어요. 다시 눌러 주세요.')).toBeVisible()
+    await bulk.click()
+    await expect(page.getByText('1곳을 담았어요.', { exact: true })).toBeVisible()
+    expect(server.db.cn_cafes).toHaveLength(1)
+    expect(server.db.cn_cafes[0]).toMatchObject({
+      name: '喫茶ソワレ',
+      name_alias: '소와레',
+      city: '교토',
+      district: '기온',
+      is_wishlist: true,
+    })
+    expect(server.db.cn_cafes[0].address).toBeUndefined()
   })
 
   test('묻는 중에 그만둘 수 있다', async ({ page }) => {

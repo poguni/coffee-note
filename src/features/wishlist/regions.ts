@@ -2,7 +2,7 @@ import type { Cafe } from '../record/types'
 import type { MapPlace } from '../map/places'
 import type { Country } from '../settings/api'
 
-/** 가 보고 싶은 카페의 지역 탭. 늘 보이는 지역이고, 일본의 다른 도시는 담은 곳이 있으면 뒤에 붙습니다 */
+/** 가 보고 싶은 카페의 지역 탭. 늘 보이는 지역이고, 일본의 다른 도시는 모두 '일본 소도시'에 넣습니다 */
 const KR_REGIONS: [string, RegExp][] = [
   ['서울', /^서울/],
   ['부산', /^부산/],
@@ -13,14 +13,15 @@ const KR_REGIONS: [string, RegExp][] = [
   ['전라도', /^(전북|전남|전라|광주)/],
   ['경상도', /^(경북|경남|경상|대구|울산)/],
 ]
-const JP_REGIONS = ['도쿄', '오사카', '교토', '후쿠오카', '나고야']
+const JP_SMALL = '일본 소도시'
+const JP_REGIONS = ['도쿄', '오사카', '교토', '고베', '후쿠오카', '나고야', '삿포로', JP_SMALL]
 const OTHER = '그 밖의 지역'
 
 type Place = Pick<Cafe, 'country' | 'city' | 'district' | 'address'>
 
 /** 한국은 주소의 시·도로, 일본은 도시로 나눕니다 */
 export function regionOf({ country, city, address }: Place): string {
-  if (country === 'JP') return city || OTHER
+  if (country === 'JP') return city ? (JP_REGIONS.includes(city) ? city : JP_SMALL) : OTHER
   const from = address?.trim() || city || ''
   return KR_REGIONS.find(([, pattern]) => pattern.test(from))?.[0] ?? OTHER
 }
@@ -29,10 +30,8 @@ export function regionOf({ country, city, address }: Place): string {
 export function regionTabs(wishes: MapPlace[], country: Country) {
   const mine = wishes.filter((p) => p.cafe.country === country).map((p) => regionOf(p.cafe))
   const fixed = country === 'KR' ? KR_REGIONS.map(([label]) => label) : JP_REGIONS
-  const extra = [...new Set(mine)]
-    .filter((r) => !fixed.includes(r))
-    .sort((a, b) => Number(a === OTHER) - Number(b === OTHER) || a.localeCompare(b, 'ko'))
-  return [...fixed, ...extra].map((label) => ({
+  // 도시를 알 수 없는 매장이 있을 때만 '그 밖의 지역'이 붙습니다
+  return [...fixed, ...(mine.includes(OTHER) ? [OTHER] : [])].map((label) => ({
     label,
     count: mine.filter((r) => r === label).length,
   }))
