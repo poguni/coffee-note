@@ -1,11 +1,16 @@
 import { Icon } from '../../components/icons/Icon'
 import { jaLang } from '../../lib/places'
+import { revealBelowMap } from './motion'
 import { formatDistance, NEARBY_KM, nearbyPlaces, type LatLng, type NearPlace } from './nearby'
 import type { MapPlace } from './places'
 import styles from './MapPage.module.css'
 
-/** 목록은 지도 아래에 생기므로, 나타날 때 제목으로 초점을 옮겨 알려 줍니다 */
-const focusOnce = (el: HTMLElement | null) => el?.focus({ preventScroll: true })
+/** 목록은 지도 아래에 생기므로, 나타날 때 제목으로 초점을 옮기고 앞의 몇 곳이 보이게 합니다 */
+const focusOnce = (el: HTMLElement | null) => {
+  if (!el) return
+  el.focus({ preventScroll: true })
+  revealBelowMap(el)
+}
 
 /** 내 주변 기록 목록 (PRD M-09): 가까운 순. 누르면 지도에서 그 매장을 고릅니다 */
 export function NearbyList({

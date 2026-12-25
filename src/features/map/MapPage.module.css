@@ -1,5 +1,6 @@
 /* 한일 지도 화면 (시안 *-mobile-map) */
-.page {
+.page,
+.screen {
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -80,6 +81,34 @@
     height: clamp(320px, 56dvh, 720px);
   }
 }
+/* 데스크톱: 제목부터 핀 설명까지 한 화면을 채우고, 남는 높이는 모두 지도에 씁니다.
+   매장 카드는 이 밖에 두어, 핀을 눌러도 지도 크기가 바뀌지 않습니다 */
+@media (min-width: 1024px) {
+  .screen {
+    /* 화면 높이에서 본문 위 여백 32px과 아래에 남길 24px을 뺀 값 */
+    min-height: calc(100dvh - 56px);
+  }
+  .page {
+    margin-bottom: -32px;
+  }
+  .mapArea {
+    flex: 1 0 320px;
+    height: auto;
+  }
+}
+/* 저절로 스크롤해 보일 때 화면 끝이나 모바일 하단 메뉴에 붙지 않게 */
+.selected {
+  scroll-margin-bottom: 24px;
+}
+/* 카드가 없을 때는 위 간격(12px)도 차지하지 않게 */
+.selected:empty {
+  margin-top: -12px;
+}
+@media (max-width: 767px) {
+  .selected {
+    scroll-margin-bottom: calc(var(--cn-bottom-bar) + 32px + env(safe-area-inset-bottom));
+  }
+}
 .hint {
   margin: 0;
   color: var(--cn-ink-muted);
@@ -110,6 +139,8 @@
   justify-content: space-between;
 }
 .nearTitle {
+  /* 스크롤할 때 제목 아래 두 줄쯤 함께 보이게 */
+  scroll-margin-bottom: 200px;
   font-size: var(--cn-text-lg);
 }
 .nearClose {
