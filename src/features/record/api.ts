@@ -323,6 +323,13 @@ export function useSignedUrls(paths: string[]) {
   })
 }
 
+/** 올린 사진 파일 받기 */
+export async function downloadPhoto(path: string): Promise<Blob> {
+  const { data, error } = await supabase.storage.from(BUCKET).download(path)
+  if (error) throw error
+  return data
+}
+
 /** 기록 카드의 대표 사진 주소 (작은 그림, 목록 하나에 한 번에 받음): 작은 그림 경로 → 주소 */
 export function useCoverUrls(records: DrinkRecord[]): Record<string, string> {
   return useSignedUrls(records.flatMap((r) => (r.cover ? [r.cover.thumb_path] : []))).data ?? {}

@@ -121,6 +121,30 @@ export function canvasMax(width: number, height: number) {
 const TOO_LARGE =
   '사진이 너무 커서 올릴 수 없어요(장당 50MB까지). 설정에서 사진 화질을 낮춰 주세요.'
 
+/**
+ * AI에게 보낼 사진: 긴 변 2000px 안으로 줄인 JPEG의 data 주소.
+ * 다시 그리면서 촬영 위치 같은 EXIF가 사라집니다.
+ */
+export async function photoForAi(photo: Blob): Promise<string> {
+  let image: ImageBitmap
+  try {
+    image = await createImageBitmap(photo, { imageOrientation: 'from-image' })
+  } catch {
+    throw new PhotoError('이 사진은 브라우저에서 열 수 없는 형식이에요. JPG로 바꿔 골라 주세요.')
+  }
+  try {
+    const small = await encode(draw(image, 2000), 'image/jpeg', 1024 * 1024)
+    return await new Promise((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(reader.result as string)
+      reader.onerror = () => reject(reader.error)
+      reader.readAsDataURL(small)
+    })
+  } finally {
+    image.close()
+  }
+}
+
 export async function preparePhoto(
   file: File,
   quality: PhotoQuality = DEFAULT_PHOTO_QUALITY,

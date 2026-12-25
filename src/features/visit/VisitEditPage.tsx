@@ -12,7 +12,7 @@ import { useAuth } from '../auth/AuthContext'
 import { groupBeans } from '../bean/beans'
 import { DraftNotice } from '../draft/DraftNotice'
 import { useAutosave } from '../draft/useAutosave'
-import { recordKeys, useAllRecords, useSignedUrls } from '../record/api'
+import { downloadPhoto, recordKeys, useAllRecords, useSignedUrls } from '../record/api'
 import { PhotoSlots } from '../record/PhotoSlots'
 import type { PhotoDraft } from '../record/types'
 import { photosForDraft, usePhotoPreviews } from '../record/usePhotoPreviews'
@@ -223,6 +223,12 @@ function VisitEditor({
     }
   }
 
+  // 라벨 읽기(P-06)에 쓸 원두 카드 사진: 방금 고른 사진이거나 이미 올린 사진
+  const beanPhoto = draft.photos.find((p) => p.kind === 'bean')
+  const loadBeanPhoto =
+    beanPhoto &&
+    (async () => beanPhoto.prepared?.full ?? downloadPhoto(beanPhoto.existing!.storage_path))
+
   const drinkOptions = draft.drinks.map((d, i) => ({
     key: d.key,
     label: `${i + 1}잔째${d.name.trim() ? ` · ${d.name.trim()}` : ''}`,
@@ -281,6 +287,7 @@ function VisitEditor({
             beans={beans}
             beansFailed={records.isError}
             hideNotes={notesHidden(d, draft.drinks)}
+            loadBeanPhoto={loadBeanPhoto}
             errors={errors[d.key] ?? {}}
             helpKey={help?.key ?? null}
             onHelp={setHelp}

@@ -17,7 +17,7 @@ import {
   saveAiTier,
 } from './openrouter'
 
-/** 설정의 카페 추천 AI: OpenRouter 키와 모델 (구현 계획 9-2). 키는 브라우저를 닫을 때까지만 둡니다 */
+/** 설정의 AI 기능(카페 추천, 라벨 읽기): OpenRouter 키와 모델 (구현 계획 9-2). 키는 브라우저를 닫을 때까지만 둡니다 */
 export function AiSection({ userId }: { userId: string }) {
   const [hasKey, setHasKey] = useState(() => readAiKey(userId) !== null)
   const [draft, setDraft] = useState('')
@@ -55,12 +55,12 @@ export function AiSection({ userId }: { userId: string }) {
   return (
     <section className={`${ui.panel} ${styles.section}`} aria-labelledby="ai-title">
       <h2 id="ai-title" className={styles.sectionTitle}>
-        카페 추천 AI
+        AI 기능
       </h2>
       <p className={styles.help} id="ai-help">
-        OpenRouter API 키를 넣으면 가 보고 싶은 카페에서 AI에게 바로 추천받을 수 있어요. 쓴 만큼
-        OpenRouter에서 요금이 나가요. 키는 이 탭에만 두고, 탭이나 브라우저를 닫거나 로그아웃하면
-        지워요.{' '}
+        OpenRouter API 키를 넣으면 AI에게 카페를 바로 추천받고, 자세한 기록에서 원두 라벨 사진으로
+        칸을 채울 수 있어요. 쓴 만큼 OpenRouter에서 요금이 나가요. 키는 이 탭에만 두고, 탭이나
+        브라우저를 닫거나 로그아웃하면 지워요.{' '}
         <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noreferrer">
           키 만들기 (OpenRouter)
         </a>
@@ -108,7 +108,7 @@ export function AiSection({ userId }: { userId: string }) {
         </p>
       )}
       <fieldset className={styles.qualityList}>
-        <legend className={styles.srOnly}>추천에 쓸 AI 모델</legend>
+        <legend className={styles.srOnly}>AI 모델</legend>
         {AI_TIER_KEYS.map((t) => (
           <div key={t} className={styles.aiModel}>
             <label className={styles.qualityItem}>
@@ -122,7 +122,8 @@ export function AiSection({ userId }: { userId: string }) {
               <span>
                 <span className={styles.rowTitle}>{AI_TIERS[t].label}</span>
                 <span className={styles.qualityDetail}>
-                  {models[t].name} · 100만 토큰당 입력/출력 {models[t].price} (웹 검색 요금 별도)
+                  {models[t].name} · 100만 토큰당 입력/출력 {models[t].price} (카페 추천은 웹 검색
+                  요금 별도)
                 </span>
               </span>
             </label>

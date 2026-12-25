@@ -113,7 +113,7 @@ test.describe('M9 카페 추천', () => {
       },
     ])
     await page.goto('/settings')
-    const ai = page.getByRole('region', { name: '카페 추천 AI' })
+    const ai = page.getByRole('region', { name: 'AI 기능' })
     await ai.getByLabel('OpenRouter API 키').fill('sk-or-v1-test')
     await ai.getByRole('button', { name: '키 저장' }).click()
     await expect(ai.getByRole('status')).toHaveText(

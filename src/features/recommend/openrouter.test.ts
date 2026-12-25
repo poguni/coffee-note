@@ -41,6 +41,22 @@ describe('askAi', () => {
     expect((error as Error).message).toMatch(message)
   })
 
+  it('사진을 함께 보내면 웹 검색을 끄고, 못 읽는 모델이면 따로 알린다', async () => {
+    const image = 'data:image/jpeg;base64,AAAA'
+    const options = { key: 'k', model: 'a/b', signal: new AbortController().signal, image }
+    const mock = reply({ choices: [{ message: { content: '{}' } }] })
+    await askAi('읽어 줘', options)
+    const [, init] = mock.mock.calls[0] as unknown as [string, RequestInit]
+    const body = JSON.parse(init.body as string)
+    expect(body.tools).toBeUndefined()
+    expect(body.messages[0].content).toEqual([
+      { type: 'text', text: '읽어 줘' },
+      { type: 'image_url', image_url: { url: image } },
+    ])
+    reply({}, 404)
+    await expect(askAi('읽어 줘', options)).rejects.toThrow(/사진을 읽지 못하는 모델/)
+  })
+
   it('취소는 오류 문장으로 바꾸지 않는다', async () => {
     const controller = new AbortController()
     vi.stubGlobal('fetch', async () => {

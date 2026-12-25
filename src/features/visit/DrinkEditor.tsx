@@ -19,6 +19,7 @@ import {
 } from '../../content/options'
 import { BeanPicker } from '../bean/BeanPicker'
 import type { BeanUse } from '../bean/beans'
+import { LabelReader } from '../label/LabelReader'
 import { beanDraftFrom, EMPTY_BEAN, type BeanDraft, type DrinkDraft } from './api'
 import { EvalRow } from './EvalRow'
 import { NoteExamples } from '../record/NoteExamples'
@@ -40,7 +41,7 @@ const tipOf = (glossary?: string) => (glossary ? glossaryTerm(glossary)?.summary
 
 /** 누르면 사라지는 원두 버튼들: 초점을 원두 이름 칸으로 옮깁니다 */
 const focusBeanName = (button: HTMLElement) =>
-  button.closest('details')?.querySelector('input')?.focus()
+  button.closest('details')?.querySelector<HTMLInputElement>('input:not([type="file"])')?.focus()
 
 const toggleIn = (list: string[], v: string) =>
   list.includes(v) ? list.filter((x) => x !== v) : [...list, v]
@@ -57,6 +58,7 @@ export function DrinkEditor({
   beans,
   beansFailed,
   hideNotes,
+  loadBeanPhoto,
   errors,
   helpKey,
   onChange,
@@ -73,6 +75,8 @@ export function DrinkEditor({
   beansFailed: boolean
   /** 컵 노트를 가림 (이 잔이나 같은 원두의 다른 잔이 블라인드로 고르는 중, E-07) */
   hideNotes: boolean
+  /** 이 방문에 올려 둔 원두 카드 사진 (P-06) */
+  loadBeanPhoto?: () => Promise<Blob>
   errors: DrinkErrors
   /** 지금 열린 도움말의 열쇠 (ⓘ 반전 표시) */
   helpKey: string | null
@@ -327,6 +331,15 @@ export function DrinkEditor({
             </button>
           </div>
         )}
+        {/* 다른 원두로 바꾸면 읽던 것을 멈추도록 key를 둡니다 */}
+        <LabelReader
+          key={drink.beanId}
+          bean={drink.bean}
+          drinkName={drink.name}
+          loadPhoto={loadBeanPhoto}
+          // 답은 한참 뒤에 오므로, 지금 값에 합치는 setBean 대신 최신 값으로 채운 원두를 받습니다
+          onFill={(bean) => onChange({ bean })}
+        />
         <div className={styles.fieldGrid}>
           <TextInput
             label="원두 이름"

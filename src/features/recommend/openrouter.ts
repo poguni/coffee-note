@@ -183,6 +183,8 @@ export async function findAiModel(text: string): Promise<AiModel> {
 const RETRY = 'AI가 답하지 못했어요. 잠시 뒤에 다시 시도하거나 다른 모델을 골라 주세요.'
 const NO_MODEL =
   'AI 모델을 쓸 수 없어요. 이름이 바뀌었거나 없어졌을 수 있으니 설정에서 모델을 확인해 주세요.'
+const NO_IMAGE_MODEL =
+  'AI 모델을 쓸 수 없거나 사진을 읽지 못하는 모델이에요. 설정에서 다른 모델을 골라 주세요.'
 const STATUS_MESSAGE: Record<number, string> = {
   400: NO_MODEL,
   404: NO_MODEL,
@@ -204,10 +206,15 @@ export interface AiAnswer {
   cost: number | null
 }
 
-/** 웹 검색을 켜고 묻습니다. 취소하면 AbortError를 그대로 던집니다 */
+/** 웹 검색을 켜고 묻습니다. 사진(data 주소)을 함께 보내면 검색 없이 사진만 읽습니다. 취소하면 AbortError를 그대로 던집니다 */
 export async function askAi(
   prompt: string,
-  { key, model, signal }: { key: string; model: string; signal: AbortSignal },
+  {
+    key,
+    model,
+    signal,
+    image,
+  }: { key: string; model: string; signal: AbortSignal; image?: string },
 ): Promise<AiAnswer> {
   let status: number
   let body: ChatResponse | null
@@ -218,9 +225,22 @@ export async function askAi(
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         model,
-        messages: [{ role: 'user', content: prompt }],
+        messages: [
+          {
+            role: 'user',
+            content: image
+              ? [
+                  { type: 'text', text: prompt },
+                  { type: 'image_url', image_url: { url: image } },
+                ]
+              : prompt,
+          },
+        ],
         max_tokens: MAX_TOKENS,
-        tools: [{ type: 'openrouter:web_search', parameters: { max_uses: MAX_SEARCHES } }],
+        // 값이 undefined면 요청에 들어가지 않습니다
+        tools: image
+          ? undefined
+          : [{ type: 'openrouter:web_search', parameters: { max_uses: MAX_SEARCHES } }],
       }),
     })
     status = res.status
@@ -234,8 +254,10 @@ export async function askAi(
   }
   // 처리 중에 난 오류는 200으로 오고 본문의 error에 적혀 있습니다
   const code = status === 200 ? body?.error?.code : status
-  if (status !== 200 || !body || body.error)
-    throw new AiError((code && STATUS_MESSAGE[code]) || RETRY)
+  if (status !== 200 || !body || body.error) {
+    const message = (code && STATUS_MESSAGE[code]) || RETRY
+    throw new AiError(image && message === NO_MODEL ? NO_IMAGE_MODEL : message)
+  }
   const choice = body.choices?.[0]
   const text = choice?.message?.content
   if (choice?.finish_reason === 'length')
