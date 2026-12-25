@@ -117,6 +117,14 @@ export const routes = [
                 Component: m.WishlistPage,
               })),
           },
+          {
+            // 카페 추천받기 (구현 계획 M9)
+            path: '/wishlist/recommend',
+            lazy: () =>
+              import('../features/recommend/RecommendPage').then((m) => ({
+                Component: m.RecommendPage,
+              })),
+          },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

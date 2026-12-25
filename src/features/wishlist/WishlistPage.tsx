@@ -5,26 +5,14 @@ import { ConfirmDialog } from '../../components/Dialog/ConfirmDialog'
 import { Icon } from '../../components/icons/Icon'
 import ui from '../../components/ui.module.css'
 import { jaLang, mapAppLink } from '../../lib/places'
-import { mapKeys, removeWishlist, saveWishlist, useMapPlaces } from '../map/api'
+import { mapKeys, removeWishlist, useMapPlaces } from '../map/api'
 import type { MapPlace } from '../map/places'
 import { recordKeys } from '../record/api'
 import { CafePicker } from '../record/CafePicker'
-import type { CafeChoice } from '../record/types'
 import { COUNTRY_LABELS } from '../settings/api'
 import { groupWishes } from './group'
+import { useAddWish } from './useAddWish'
 import styles from './WishlistPage.module.css'
-
-const SAVED_MESSAGE = {
-  saved: (name: string) => `‘${name}’을(를) 가 보고 싶은 곳에 담았어요.`,
-  already: (name: string) => `‘${name}’은(는) 이미 담아 둔 곳이에요.`,
-  visited: (name: string) => `‘${name}’은(는) 이미 다녀온 매장이에요. 지도에서 볼 수 있어요.`,
-}
-
-function choiceName(choice: CafeChoice): string {
-  if (choice.kind === 'existing') return choice.cafe.name
-  if (choice.kind === 'place') return choice.place.name
-  return choice.name
-}
 
 /**
  * 가 보고 싶은 카페 (M-06, 구현 계획 3-6): 매장 찾기로 담고, 나라·도시별로 봅니다.
@@ -34,24 +22,9 @@ export function WishlistPage() {
   const qc = useQueryClient()
   const places = useMapPlaces()
   const [picking, setPicking] = useState(false)
-  const [message, setMessage] = useState<{ text: string; error?: boolean } | null>(null)
+  const { message, setMessage, add } = useAddWish()
   const [removing, setRemoving] = useState<MapPlace | null>(null)
   const groups = groupWishes(places.data ?? [])
-
-  async function add(choice: CafeChoice) {
-    setPicking(false)
-    setMessage(null)
-    const name = choiceName(choice)
-    try {
-      const result = await saveWishlist(choice)
-      setMessage({ text: SAVED_MESSAGE[result](name) })
-      await qc.invalidateQueries({ queryKey: mapKeys.places })
-      void qc.invalidateQueries({ queryKey: recordKeys.cafes })
-    } catch (e) {
-      console.error(e)
-      setMessage({ text: '담지 못했어요. 잠시 뒤에 다시 시도해 주세요.', error: true })
-    }
-  }
 
   return (
     <div className={styles.page}>
@@ -60,10 +33,15 @@ export function WishlistPage() {
           <p className={styles.kicker}>WISHLIST</p>
           <h1 className={styles.title}>가 보고 싶은 카페</h1>
         </div>
-        <button type="button" className={ui.btnPrimary} onClick={() => setPicking(true)}>
-          <Icon name="plus" size={18} strokeWidth={2.2} />
-          매장 찾아 담기
-        </button>
+        <div className={styles.headerActions}>
+          <Link className={ui.btnSecondary} to="/wishlist/recommend">
+            카페 추천받기
+          </Link>
+          <button type="button" className={ui.btnPrimary} onClick={() => setPicking(true)}>
+            <Icon name="plus" size={18} strokeWidth={2.2} />
+            매장 찾아 담기
+          </button>
+        </div>
       </header>
 
       <p
@@ -113,7 +91,10 @@ export function WishlistPage() {
       {picking && (
         <CafePicker
           purpose="wishlist"
-          onPick={(c) => void add(c)}
+          onPick={(c) => {
+            setPicking(false)
+            void add(c)
+          }}
           onClose={() => setPicking(false)}
         />
       )}

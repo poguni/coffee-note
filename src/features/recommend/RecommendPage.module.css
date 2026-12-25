@@ -1,0 +1,131 @@
+/* 카페 추천받기 (시안 없음: DESIGN.md 토큰과 부품 규칙으로) */
+.page,
+.form,
+.results {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.header a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cn-touch);
+  color: var(--cn-accent-text);
+}
+.title {
+  font-size: var(--cn-text-3xl);
+}
+.sub {
+  font-size: var(--cn-text-xl);
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.group p,
+.form > p {
+  margin: 0;
+}
+.form > p:empty {
+  display: none;
+}
+.options,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.radio {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--cn-touch);
+  padding-right: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.radio input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--cn-accent);
+}
+.textarea {
+  width: 100%;
+  resize: vertical;
+  font-size: var(--cn-text-sm);
+}
+/* 파일 고르기: 보이는 버튼 전체가 파일 입력 */
+.file {
+  position: relative;
+  cursor: pointer;
+}
+.file input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.file:focus-within {
+  outline: 3px solid var(--cn-accent-text);
+  outline-offset: 2px;
+}
+.wait[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+.group legend {
+  padding: 0;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: var(--cn-surface);
+  border: var(--cn-border) solid var(--cn-line);
+  border-radius: var(--cn-radius-md);
+  overflow-wrap: anywhere;
+}
+.item p {
+  margin: 0;
+}
+.name {
+  font-size: var(--cn-text-lg);
+}
+.added {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  font-weight: 700;
+  color: var(--cn-accent-text);
+}
+.source {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--cn-touch);
+  padding: 0 8px;
+  font-size: var(--cn-text-sm);
+  color: var(--cn-accent-text);
+}

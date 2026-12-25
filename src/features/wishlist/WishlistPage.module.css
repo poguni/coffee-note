@@ -11,6 +11,11 @@
   justify-content: space-between;
   gap: 12px 20px;
 }
+.headerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .kicker {
   margin: 0;
   font-size: var(--cn-text-sm);

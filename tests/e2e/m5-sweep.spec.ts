@@ -129,6 +129,7 @@ for (const theme of ['roastery', 'lab', 'kissaten']) {
       [`/beans/${bean.id}`, 'main'],
       [`/visits/${kr.visitId}/edit?drink=${kr.drinkId}`, 'main'],
       ['/wishlist', 'main'],
+      ['/wishlist/recommend', 'main'],
       ['/glossary', 'main'],
       ['/taste', 'main'],
       ['/taste/recap', 'main'],

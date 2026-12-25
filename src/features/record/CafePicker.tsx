@@ -52,16 +52,19 @@ export function CafePicker({
   onPick,
   onClose,
   purpose = 'record',
+  initial,
 }: {
   onPick: (choice: CafeChoice) => void
   onClose: () => void
   /** 'wishlist'면 가 보고 싶은 곳을 담는 용도: 저장한 매장 목록은 숨깁니다 (구현 계획 3-6) */
   purpose?: 'record' | 'wishlist'
+  /** 처음부터 찾아 둘 검색어 (카페 추천). alias는 이름이 name과 맞는 일본 매장에만 채웁니다 */
+  initial?: { country: Country; query: string; name: string; alias: string | null }
 }) {
   const titleId = useId()
   const [view, setView] = useState<'search' | 'pin'>('search')
   const settings = useSettings()
-  const [picked, setPicked] = useState<Country | null>(null)
+  const [picked, setPicked] = useState<Country | null>(initial?.country ?? null)
   const country = picked ?? settings.data?.defaultCountry ?? 'KR'
   const [confirming, setConfirming] = useState<GooglePlaceResult | null>(null)
   const [pickError, setPickError] = useState<string | null>(null)
@@ -77,7 +80,7 @@ export function CafePicker({
       setPickError('매장을 고르지 못했어요. 잠시 뒤에 다시 눌러 주세요.')
     }
   }
-  const [query, setQuery] = useState('')
+  const [query, setQuery] = useState(initial?.query ?? '')
   const [submitted, setSubmitted] = useState('')
   const debounced = useDebounced(query.trim(), DEBOUNCE_MS)
   const q = submitted === query.trim() ? submitted : debounced
@@ -125,6 +128,12 @@ export function CafePicker({
         ) : confirming ? (
           <GoogleConfirm
             place={confirming}
+            initialAlias={
+              initial &&
+              (confirming.name.includes(initial.name) || initial.name.includes(confirming.name))
+                ? (initial.alias ?? '')
+                : ''
+            }
             confirmLabel={purpose === 'wishlist' ? '이 매장 담기' : '이 매장으로 정하기'}
             onPick={onPick}
             onBack={() => {
@@ -290,11 +299,13 @@ function GoogleAttribution() {
  */
 function GoogleConfirm({
   place,
+  initialAlias,
   confirmLabel,
   onPick,
   onBack,
 }: {
   place: GooglePlaceResult
+  initialAlias: string
   confirmLabel: string
   onPick: (choice: CafeChoice) => void
   onBack: () => void
@@ -302,7 +313,7 @@ function GoogleConfirm({
   const id = useId()
   const nameRef = useRef<HTMLInputElement>(null)
   const [name, setName] = useState(place.name)
-  const [alias, setAlias] = useState('')
+  const [alias, setAlias] = useState(initialAlias)
   const [district, setDistrict] = useState(
     () => parseJapaneseComponents(place.components).district ?? '',
   )
