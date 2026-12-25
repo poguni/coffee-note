@@ -47,13 +47,17 @@ test('지역 탭: 주요 지역은 늘 있고, 일본의 다른 도시는 일본
   expect(regionTabs(wishes, 'KR')).toHaveLength(8)
 })
 
-test('주소 줄: 도시와 동 이름을 적고, 직접 고친 동네는 그대로 둔다', () => {
+test('주소 줄: 도시와 구, 동 이름을 적고, 직접 고친 동네는 그대로 둔다', () => {
   const area = (address: string | null, city: string, district: string | null) =>
     wishArea(cafe({ address, city, district }))
-  expect(area('서울 영등포구 문래동1가 58-22', '서울', '문래')).toBe('서울 문래동')
-  expect(area('서울 종로구 종로3가 1', '서울', '종로')).toBe('서울 종로')
+  expect(area('서울 영등포구 문래동1가 58-22', '서울', '문래')).toBe('서울 영등포구 문래동')
+  expect(area('서울 종로구 종로3가 1', '서울', '종로')).toBe('서울 종로구 종로')
   expect(area('제주특별자치도 제주시 애월읍 1', '제주', '애월읍')).toBe('제주 애월읍')
-  expect(area('서울 성동구 성수동2가 1', '서울', '서울숲')).toBe('서울 서울숲')
+  expect(area('서울 성동구 성수동2가 1', '서울', '서울숲')).toBe('서울 성동구 서울숲')
+  expect(area('부산 영도구 봉래동2가 1', '부산', '봉래')).toBe('부산 영도구 봉래동')
+  expect(area('경기 성남시 분당구 정자동 1', '성남', '정자')).toBe('성남 분당구 정자동')
+  expect(area('서울 중구 을지로 1', '서울', '중구')).toBe('서울 중구')
+  expect(area('서울 영등포구 문래동1가 1', '서울', '영등포구 문래동')).toBe('서울 영등포구 문래동')
   expect(area(null, '서울', '성수')).toBe('서울 성수')
   expect(wishArea(cafe({ country: 'JP', city: '교토', district: '真町' }))).toBe('교토 真町')
 })

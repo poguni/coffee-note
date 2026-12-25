@@ -13,6 +13,34 @@ const KR_REGIONS: [string, RegExp][] = [
   ['전라도', /^(전북|전남|전라|광주)/],
   ['경상도', /^(경북|경남|경상|대구|울산)/],
 ]
+/** 서울의 25개 구 (가나다순) */
+export const SEOUL_GU = [
+  '강남구',
+  '강동구',
+  '강북구',
+  '강서구',
+  '관악구',
+  '광진구',
+  '구로구',
+  '금천구',
+  '노원구',
+  '도봉구',
+  '동대문구',
+  '동작구',
+  '마포구',
+  '서대문구',
+  '서초구',
+  '성동구',
+  '성북구',
+  '송파구',
+  '양천구',
+  '영등포구',
+  '용산구',
+  '은평구',
+  '종로구',
+  '중구',
+  '중랑구',
+]
 const JP_SMALL = '일본 소도시'
 const JP_REGIONS = [
   '도쿄',
@@ -47,7 +75,17 @@ export function regionTabs(wishes: MapPlace[], country: Country) {
   }))
 }
 
-/** "서울 문래동": 주소의 동 이름이 저장한 동네("문래")와 같은 곳이면 온전한 이름으로 적습니다 */
+/** 한국 주소의 구: "서울 영등포구 …", "경기 성남시 분당구 …". 구가 없는 곳은 undefined */
+export function guOf({ country, address }: Pick<Place, 'country' | 'address'>): string | undefined {
+  if (country !== 'KR') return undefined
+  return address
+    ?.trim()
+    .split(/\s+/)
+    .slice(1, 3)
+    .find((t) => /.구$/.test(t))
+}
+
+/** "서울 영등포구 문래동": 주소의 동 이름이 저장한 동네("문래")와 같은 곳이면 온전한 이름으로 적습니다 */
 export function wishArea({ country, city, district, address }: Place): string {
   const dong =
     country === 'KR'
@@ -59,5 +97,6 @@ export function wishArea({ country, city, district, address }: Place): string {
       : undefined
   // 직접 고친 동네 이름은 그대로 둡니다
   const area = dong && (!district || dong.startsWith(district)) ? dong : district
-  return [city, area].filter(Boolean).join(' ')
+  const gu = guOf({ country, address })
+  return [city, gu && area?.startsWith(gu) ? null : gu, area].filter(Boolean).join(' ')
 }

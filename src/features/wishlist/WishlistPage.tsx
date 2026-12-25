@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Chip } from '../../components/Chip/Chip'
 import { ConfirmDialog } from '../../components/Dialog/ConfirmDialog'
@@ -11,11 +11,17 @@ import { recordKeys } from '../record/api'
 import { CafePicker } from '../record/CafePicker'
 import { COUNTRIES, COUNTRY_LABELS, type Country } from '../settings/api'
 import { applyPatches, moveWish, sortWishes } from './order'
-import { regionOf, regionTabs } from './regions'
+import { guOf, regionOf, regionTabs, SEOUL_GU } from './regions'
 import { useAddWish } from './useAddWish'
 import { useDragOrder } from './useDragOrder'
 import { WishItem } from './WishItem'
 import styles from './WishlistPage.module.css'
+
+const STARS = ['3.5', '4.0', '4.5']
+const VISITS = [
+  ['no', '아직 안 간 곳'],
+  ['yes', '다녀온 곳'],
+]
 
 /**
  * 가 보고 싶은 카페 (M-06, 구현 계획 3-6): 매장 찾기로 담고, 나라·지역 탭으로 봅니다.
@@ -37,11 +43,41 @@ export function WishlistPage() {
   const country = asked ?? (countOf('KR') === 0 && countOf('JP') > 0 ? 'JP' : 'KR')
   const tabs = regionTabs(wishes, country)
   const region = tabs.find((t) => t.label === params.get('region'))?.label ?? null
-  const inTab = (p: MapPlace) =>
+  const inRegion = (p: MapPlace) =>
     p.cafe.country === country && (region === null || regionOf(p.cafe) === region)
+  // 필터: 구(서울만), 직접 적은 별점, 다녀온 표시. 주소에 남깁니다
+  const gu = region === '서울' ? (SEOUL_GU.find((g) => g === params.get('gu')) ?? '') : ''
+  const stars = STARS.find((s) => s === params.get('stars')) ?? ''
+  const visit = VISITS.find(([v]) => v === params.get('visit'))?.[0] ?? ''
+  const filtered = Boolean(gu || stars || visit)
+  const inTab = (p: MapPlace) =>
+    inRegion(p) &&
+    (!gu || guOf(p.cafe) === gu) &&
+    (!stars || (p.wishRating !== null && p.wishRating >= Number(stars))) &&
+    (!visit || p.wishVisited === (visit === 'yes'))
   const shown = wishes.filter(inTab)
+  const guCount = (g: string) => wishes.filter((p) => inRegion(p) && guOf(p.cafe) === g).length
+  /** 지역을 바꾸면 구는 풀고, 별점과 방문 필터는 그대로 둡니다 */
   const pick = (next: Country, label: string | null) =>
-    setParams(label ? { country: next, region: label } : { country: next }, { replace: true })
+    setParams(
+      {
+        country: next,
+        ...(label && { region: label }),
+        ...(stars && { stars }),
+        ...(visit && { visit }),
+      },
+      { replace: true },
+    )
+  const filter = (values: Record<string, string>) =>
+    setParams(
+      (prev) => {
+        for (const [key, value] of Object.entries(values))
+          if (value) prev.set(key, value)
+          else prev.delete(key)
+        return prev
+      },
+      { replace: true },
+    )
 
   /**
    * 화면을 먼저 바꾸고, 저장은 한 번에 하나씩 차례로 합니다 (빠르게 여러 번 옮겨도 마지막 순서가 남게).
@@ -124,12 +160,17 @@ export function WishlistPage() {
   const { listRef, start, offset, dragging } = useDragOrder(orderKey, (from, to) =>
     move(shown[from].cafe.id, to - from),
   )
-  // 줄이 옮겨지면서 잃은 초점을 손잡이로 돌려줍니다 (방향키로 이어서 옮길 수 있게)
+  const countRef = useRef<HTMLParagraphElement>(null)
+  // 줄이 옮겨지면서 잃은 초점을 손잡이로 돌려줍니다 (방향키로 이어서 옮길 수 있게).
+  // 필터에 맞지 않게 되어 줄이 사라졌으면 매장 수로 옮깁니다
   useLayoutEffect(() => {
-    if (refocus.current && document.activeElement === document.body)
-      listRef.current
-        ?.querySelector<HTMLElement>(`[data-wish-handle="${refocus.current}"]`)
-        ?.focus()
+    if (refocus.current && document.activeElement === document.body) {
+      const handle = listRef.current?.querySelector<HTMLElement>(
+        `[data-wish-handle="${refocus.current}"]`,
+      )
+      if (handle) handle.focus()
+      else countRef.current?.focus({ preventScroll: true })
+    }
     refocus.current = null
   }, [orderKey, listRef])
 
@@ -210,6 +251,45 @@ export function WishlistPage() {
               </Chip>
             ))}
           </div>
+          <div className={styles.filters} role="group" aria-label="필터">
+            {region === '서울' && (
+              <FilterSelect
+                label="구"
+                value={gu}
+                options={SEOUL_GU.map((g) => [g, `${g} (${guCount(g)})`])}
+                onChange={(v) => filter({ gu: v })}
+              />
+            )}
+            <FilterSelect
+              label="별점"
+              value={stars}
+              options={STARS.map((s) => [s, `${s} 이상`])}
+              onChange={(v) => filter({ stars: v })}
+            />
+            <FilterSelect
+              label="방문"
+              value={visit}
+              options={VISITS}
+              onChange={(v) => filter({ visit: v })}
+            />
+          </div>
+          <div className={styles.shownRow}>
+            <p ref={countRef} role="status" tabIndex={-1} className={styles.shownCount}>
+              {shown.length}곳{stars && ' · 별점을 적지 않은 매장은 빠져요'}
+            </p>
+            {filtered && (
+              <button
+                type="button"
+                className={ui.btnSecondary}
+                onClick={() => {
+                  filter({ gu: '', stars: '', visit: '' })
+                  countRef.current?.focus({ preventScroll: true })
+                }}
+              >
+                필터 지우기
+              </button>
+            )}
+          </div>
           <p id="wish-order-help" className={ui.hint}>
             왼쪽 손잡이를 끌면 순서가 바뀌어요. 키보드로는 손잡이에서 위아래 방향키를 누르세요.
           </p>
@@ -218,7 +298,9 @@ export function WishlistPage() {
           </p>
           {shown.length === 0 ? (
             <p className={ui.notice}>
-              {region ?? COUNTRY_LABELS[country]}에는 아직 담아 둔 카페가 없어요.
+              {wishes.some(inRegion)
+                ? '조건에 맞는 카페가 없어요.'
+                : `${region ?? COUNTRY_LABELS[country]}에는 아직 담아 둔 카페가 없어요.`}
             </p>
           ) : (
             <ul
@@ -235,7 +317,12 @@ export function WishlistPage() {
                   dragging={dragging === i}
                   onDragStart={(e) => start(e, i)}
                   onStep={(step) => move(p.cafe.id, step)}
-                  onSave={(patch) => save(new Map([[p.cafe.id, patch]]))}
+                  onSave={(patch) => {
+                    const patches = new Map([[p.cafe.id, patch]])
+                    // 필터에 맞지 않게 되어 줄이 사라질 때만 초점을 옮깁니다
+                    if (!applyPatches([p], patches).some(inTab)) refocus.current = p.cafe.id
+                    return save(patches)
+                  }}
                   onRemove={() => setRemoving(p)}
                 />
               ))}
@@ -269,6 +356,35 @@ export function WishlistPage() {
           }}
         />
       )}
+    </div>
+  )
+}
+
+function FilterSelect({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string
+  value: string
+  options: string[][]
+  onChange: (value: string) => void
+}) {
+  const id = useId()
+  return (
+    <div className={styles.filter}>
+      <label className={ui.label} htmlFor={id}>
+        {label}
+      </label>
+      <select id={id} className={ui.input} value={value} onChange={(e) => onChange(e.target.value)}>
+        <option value="">전체</option>
+        {options.map(([v, text]) => (
+          <option key={v} value={v}>
+            {text}
+          </option>
+        ))}
+      </select>
     </div>
   )
 }

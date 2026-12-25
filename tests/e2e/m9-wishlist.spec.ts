@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { emptyDb, insertRow } from './fakeDb'
 import { expect, loginAsFake, setStoredTheme, test } from './fixtures'
 
@@ -41,6 +41,8 @@ function sixWishes() {
 const names = (page: Page) => page.getByRole('main').getByRole('heading', { level: 2 })
 const region = (page: Page, name: string) =>
   page.getByRole('group', { name: / 지역$/ }).getByRole('button', { name })
+/** 끄는 동안 저절로 스크롤되지 않게 목록을 화면 위쪽으로 올립니다 */
+const toTop = (handle: Locator) => handle.evaluate((el) => el.scrollIntoView({ block: 'start' }))
 
 test.describe('가 보고 싶은 카페: 지역·별점·다녀온 표시·순서', () => {
   for (const theme of ['roastery', 'lab', 'kissaten'])
@@ -51,7 +53,7 @@ test.describe('가 보고 싶은 카페: 지역·별점·다녀온 표시·순�
       await page.goto('/wishlist')
       await expect(names(page)).toHaveText(['스틸바이트', '영도 브루바', '패스드', '필그림커피'])
       const first = page.getByRole('main').getByRole('listitem').first()
-      await expect(first).toContainText('서울 문래동')
+      await expect(first).toContainText('서울 영등포구 문래동')
 
       await first.getByRole('button', { name: '스틸바이트 별점 넣기' }).click()
       const input = page.getByRole('textbox', { name: '스틸바이트 별점 (0~5)' })
@@ -85,6 +87,60 @@ test.describe('가 보고 싶은 카페: 지역·별점·다녀온 표시·순�
       await expect(names(page)).toHaveCount(1)
     })
 
+  test('서울은 구로, 어디서나 별점과 방문으로 거른다', async ({ page }) => {
+    const db = sixWishes()
+    // 스틸바이트 4.7 / 영도 브루바 없음 / 패스드 4.0, 다녀옴 / 필그림커피 3.4
+    Object.assign(db.cn_cafes[0], { wish_rating: 4.7 })
+    Object.assign(db.cn_cafes[2], { wish_rating: 4, wish_visited: true })
+    Object.assign(db.cn_cafes[3], { wish_rating: 3.4 })
+    Object.assign(db.cn_cafes[3], { address: '서울 성동구 성수동1가 1', district: '성수' })
+    await loginAsFake(page, undefined, { db })
+    await page.goto('/wishlist')
+    const filters = page.getByRole('group', { name: '필터' })
+    const stars = filters.getByLabel('별점')
+    const visit = filters.getByLabel('방문')
+    await expect(names(page)).toHaveCount(4)
+    await expect(filters.getByLabel('구', { exact: true })).toHaveCount(0)
+
+    await region(page, '서울').click()
+    const gu = filters.getByLabel('구', { exact: true })
+    await expect(gu.getByRole('option')).toHaveCount(26)
+    await gu.selectOption({ label: '영등포구 (2)' })
+    await expect(names(page)).toHaveText(['스틸바이트', '패스드'])
+    await stars.selectOption('4.5 이상')
+    await expect(names(page)).toHaveText(['스틸바이트'])
+    await page.reload()
+    await expect(names(page)).toHaveText(['스틸바이트'])
+    expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([])
+    // 경계 값도 들어감
+    await stars.selectOption('4.0 이상')
+    await expect(names(page)).toHaveText(['스틸바이트', '패스드'])
+    await gu.selectOption('강남구')
+    await expect(page.getByText('조건에 맞는 카페가 없어요.')).toBeVisible()
+
+    // 다른 지역으로 가면 구만 풀림
+    await region(page, '한국 전체').click()
+    await expect(names(page)).toHaveText(['스틸바이트', '패스드'])
+    await visit.selectOption('다녀온 곳')
+    await expect(names(page)).toHaveText(['패스드'])
+    await page.getByRole('button', { name: '필터 지우기' }).click()
+    await expect(names(page)).toHaveCount(4)
+    await expect(page.getByRole('status').filter({ hasText: '4곳' })).toBeFocused()
+
+    // 다녀왔어요를 누르면 '아직 안 간 곳'에서 빠지고, 초점은 매장 수로
+    await visit.selectOption('아직 안 간 곳')
+    await expect(names(page)).toHaveText(['스틸바이트', '영도 브루바', '필그림커피'])
+    await page.getByRole('button', { name: '다녀왔어요, 영도 브루바' }).click()
+    await expect(names(page)).toHaveText(['스틸바이트', '필그림커피'])
+    await expect(page.getByRole('status').filter({ hasText: '2곳' })).toBeFocused()
+
+    // 거른 채 옮겨도 가려진 매장의 자리는 그대로
+    await page.getByRole('button', { name: '필그림커피 순서 바꾸기' }).press('ArrowUp')
+    await expect(names(page)).toHaveText(['필그림커피', '스틸바이트'])
+    await page.getByRole('button', { name: '필터 지우기' }).click()
+    await expect(names(page)).toHaveText(['필그림커피', '영도 브루바', '패스드', '스틸바이트'])
+  })
+
   test('끌어서, 또는 방향키로 순서를 바꾸면 저장되고 다른 지역의 자리는 그대로다', async ({
     page,
   }) => {
@@ -94,7 +150,7 @@ test.describe('가 보고 싶은 카페: 지역·별점·다녀온 표시·순�
     await expect(names(page)).toHaveText(['스틸바이트', '패스드', '필그림커피'])
     const handle = (name: string) => page.getByRole('button', { name: `${name} 순서 바꾸기` })
     // 끌기: 첫 줄을 맨 아래로
-    await handle('스틸바이트').scrollIntoViewIfNeeded()
+    await toTop(handle('스틸바이트'))
     const from = (await handle('스틸바이트').boundingBox())!
     const last = (await handle('필그림커피').boundingBox())!
     await page.mouse.move(from.x + 20, from.y + 20)
@@ -164,7 +220,7 @@ test.describe('터치', () => {
     await page.goto('/wishlist?country=KR&region=서울')
     const box = (name: string) =>
       page.getByRole('button', { name: `${name} 순서 바꾸기` }).boundingBox()
-    await page.getByRole('button', { name: '스틸바이트 순서 바꾸기' }).scrollIntoViewIfNeeded()
+    await toTop(page.getByRole('button', { name: '스틸바이트 순서 바꾸기' }))
     const a = (await box('스틸바이트'))!
     const b = (await box('패스드'))!
     const cdp = await page.context().newCDPSession(page)

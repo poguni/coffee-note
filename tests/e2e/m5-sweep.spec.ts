@@ -140,6 +140,7 @@ for (const theme of ['roastery', 'lab', 'kissaten']) {
       [`/beans/${bean.id}`, 'main'],
       [`/visits/${kr.visitId}/edit?drink=${kr.drinkId}`, 'main'],
       ['/wishlist', 'main'],
+      ['/wishlist?country=KR&region=서울&stars=4.0', 'main'],
       ['/wishlist/recommend', 'main'],
       ['/glossary', 'main'],
       ['/taste', 'main'],

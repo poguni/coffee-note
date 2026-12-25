@@ -81,6 +81,32 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+.filters {
+  display: flex;
+  gap: 10px;
+}
+.filter {
+  flex: 0 1 170px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.shownRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+.shownRow > button {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: var(--cn-text-sm);
+}
+.shownCount {
+  margin: 0;
+  font-weight: 700;
+}
 .list {
   list-style: none;
   margin: 0;
@@ -229,6 +255,16 @@
 }
 /* 좁은 화면: 빼기는 이름 오른쪽에, 나머지 버튼은 아랫줄에 */
 @media (max-width: 767px) {
+  /* 필터 세 칸을 한 줄에 */
+  .filters {
+    gap: 6px;
+  }
+  .filter {
+    flex: 1 1 100px;
+  }
+  .filter select {
+    padding: 10px 4px 10px 8px;
+  }
   .itemText {
     flex-basis: 0;
   }

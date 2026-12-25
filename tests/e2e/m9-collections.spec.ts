@@ -66,7 +66,7 @@ test.describe('M9 지역 컬렉션', () => {
     const search = dialog.getByRole('searchbox', { name: '매장 찾기' })
     await search.fill('성수동')
     await expect(dialog.getByRole('listitem')).toHaveText([
-      /모노 로스터스.*서울 성수동 · 다녀온 곳/,
+      /모노 로스터스.*서울 성동구 성수동 · 다녀온 곳/,
     ])
     await dialog.getByRole('checkbox', { name: /모노 로스터스/ }).check()
     await search.fill('소와레')

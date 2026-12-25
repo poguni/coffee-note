@@ -164,7 +164,7 @@ function RatingForm({
       return
     }
     setSaving(true)
-    // 저장하지 못하면 화면 위에 알리고, 적은 값은 그대로 둡니다
+    // 저장하지 못하면 화면 위에 알리고, 적은 값은 그대로 둡니다 (별점 필터에 맞지 않아 줄이 사라졌으면 닫힘)
     if (await onSave(value)) onClose()
     else setSaving(false)
   }

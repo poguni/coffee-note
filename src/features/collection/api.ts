@@ -39,12 +39,13 @@ export function sortCafes(cafes: CollectionCafe[]): CollectionCafe[] {
   )
 }
 
-/** 이름·별칭·지역으로 찾기 */
+/** 이름·별칭·지역으로 찾기. 낱말이 모두 들어 있으면 됩니다 ("서울 성수동" → 서울 성동구 성수동) */
 export function searchCafes(cafes: CollectionCafe[], query: string): CollectionCafe[] {
-  const q = normalizeQuery(query)
-  return cafes.filter((c) =>
-    normalizeQuery([c.name, c.name_alias, wishArea(c)].filter(Boolean).join(' ')).includes(q),
-  )
+  const words = query.split(/\s+/).map(normalizeQuery)
+  return cafes.filter((c) => {
+    const text = normalizeQuery([c.name, c.name_alias, wishArea(c)].filter(Boolean).join(' '))
+    return words.every((w) => text.includes(w))
+  })
 }
 
 /** 컬렉션(만든 순서)과 내 매장 모두 */
