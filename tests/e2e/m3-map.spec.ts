@@ -61,10 +61,10 @@ test.describe('M3 한일 지도와 가 보고 싶은 카페', () => {
       provider_place_id: 'ChIJ-soiree',
     })
     expect(server.db.cn_cafes[0].address).toBeUndefined()
-    // 나라 → 도시로 묶어 보여 줌
-    const japan = page.getByRole('region', { name: /일본/ })
-    await expect(japan.getByRole('heading', { name: '교토' })).toBeVisible()
-    await expect(japan.getByText('소와레 · 真町')).toBeVisible()
+    // 나라와 지역 탭에 보여 줌
+    const japan = page.getByRole('group', { name: '일본 지역' })
+    await expect(japan.getByRole('button', { name: '교토 1' })).toBeVisible()
+    await expect(page.getByText('소와레 · 교토 真町')).toBeVisible()
 
     // 일본 탭: 구글 지도 위 점선 핀
     await page.goto('/map?tab=jp')

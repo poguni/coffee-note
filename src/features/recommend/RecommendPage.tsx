@@ -55,6 +55,13 @@ export function RecommendPage() {
   const askRef = useRef<HTMLButtonElement>(null)
   const cityRef = useRef<HTMLInputElement>(null)
   const resultRef = useRef<HTMLHeadingElement>(null)
+  const focusResult = useRef(false)
+  // 결과가 화면에 그려진 뒤에 초점을 옮깁니다
+  useEffect(() => {
+    if (!focusResult.current) return
+    focusResult.current = false
+    resultRef.current?.focus()
+  }, [result])
   const draftKey = user ? `recommend:${user.id}` : null
 
   // 마지막 추천을 다시 보여 줍니다 (비용을 들여 받은 답이 화면을 옮기면 사라지지 않게)
@@ -88,7 +95,7 @@ export function RecommendPage() {
     setMessage(null)
     setPicked(null)
     if (draftKey) void writeDraft(draftKey, next)
-    requestAnimationFrame(() => resultRef.current?.focus())
+    focusResult.current = true
   }
 
   async function ask() {

@@ -38,6 +38,8 @@ const NAME_HINT: Record<Country, string> = {
   JP: '구글 지도에 나오는 일본어 이름 그대로',
 }
 
+const AREA_HINT: Record<Country, string> = { KR: '서울 문래동', JP: '교토 기온' }
+
 export function buildPrompt({ country, city, tastes }: IdeaRequest): string {
   const place = `${COUNTRY_LABELS[country]} ${city.trim()}`
   const wants = CAFE_TASTES.filter((t) => tastes.includes(t.id)).map((t) => `- ${t.prompt}`)
@@ -52,8 +54,9 @@ ${taste}
 지킬 것
 1. 기억에만 기대지 말고 반드시 인터넷에서 검색해 확인해 줘.
 2. 지금 영업 중인 실제 매장만 넣어 줘. 폐업했거나 확인되지 않는 곳은 빼고, ${ASK_COUNT}곳이 안 되면 적게 넣어도 돼.
-3. 모르는 값은 지어내지 말고 null로 둬.
-4. 답은 아래 양식의 JSON 코드 블록 하나로만 줘. JSON 안에 주석이나 출처 표시를 넣지 마.
+3. area에는 구 이름만 적지 말고, 주소를 확인해 도시와 동(동네) 이름까지 적어 줘.
+4. 모르는 값은 지어내지 말고 null로 둬.
+5. 답은 아래 양식의 JSON 코드 블록 하나로만 줘. JSON 안에 주석이나 출처 표시를 넣지 마.
 
 \`\`\`json
 {
@@ -64,7 +67,7 @@ ${taste}
     {
       "name": "${NAME_HINT[country]}",
       "name_ko": "한국어로 읽는 이름. 이름이 이미 한국어면 null",
-      "area": "동네 이름 (한국어)",
+      "area": "도시와 동네를 함께, 한국어로 (예: ${AREA_HINT[country]})",
       "reason": "추천하는 까닭을 한국어로 한두 문장",
       "menu": "대표 메뉴나 원두 (한국어)",
       "url": "확인한 웹페이지 주소",

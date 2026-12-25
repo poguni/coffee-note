@@ -22,10 +22,17 @@ export interface MapPlace {
   coverThumb: string | null
   /** 나라별 첫 방문 순서 (브루 랩 번호 핀 01, 02…). 가 보고 싶은 곳은 따로 W1, W2… */
   no: number
+  /** 가 보고 싶은 곳에 직접 적은 별점 (0~5), 다녀온 표시, 직접 정한 순서 */
+  wishRating: number | null
+  wishVisited: boolean
+  wishOrder: number | null
 }
 
 export type CafeRow = Cafe & {
   is_wishlist: boolean
+  wish_rating: number | null
+  wish_visited: boolean
+  wish_order: number | null
   created_at: string
   visits: {
     id: string
@@ -45,7 +52,8 @@ const byDate = (a: { visited_at: string; created_at: string }, b: typeof a) =>
  */
 export function toMapPlaces(rows: CafeRow[]): MapPlace[] {
   const places = rows.flatMap((row): MapPlace[] => {
-    const { is_wishlist, visits, created_at: _created, ...cafe } = row
+    const { is_wishlist, wish_rating, wish_visited, wish_order, visits, ...rest } = row
+    const { created_at: _created, ...cafe } = rest
     void _created
     const sorted = [...(visits ?? [])].sort(byDate)
     if (sorted.length === 0 && !is_wishlist) return []
@@ -65,6 +73,9 @@ export function toMapPlaces(rows: CafeRow[]): MapPlace[] {
         avgStars: average(sorted.flatMap((v) => v.drinks.map((d) => fromStored(d.overall)))),
         coverThumb: coverThumbOf(sorted),
         no: 0,
+        wishRating: wish_rating,
+        wishVisited: wish_visited,
+        wishOrder: wish_order,
       },
     ]
   })

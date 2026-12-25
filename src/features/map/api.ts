@@ -19,7 +19,7 @@ export function useMapPlaces() {
       const { data, error } = await supabase
         .from('cn_cafes')
         .select(
-          `${CAFE_COLUMNS}, is_wishlist, created_at, visits:cn_visits(id, visited_at, created_at, drinks:cn_drinks(id, name, overall, created_at), photos:cn_photos(thumb_path, is_cover, sort_order))`,
+          `${CAFE_COLUMNS}, is_wishlist, wish_rating, wish_visited, wish_order, created_at, visits:cn_visits(id, visited_at, created_at, drinks:cn_drinks(id, name, overall, created_at), photos:cn_photos(thumb_path, is_cover, sort_order))`,
         )
       if (error) throw error
       return toMapPlaces((data ?? []) as unknown as CafeRow[])
@@ -46,9 +46,25 @@ export async function saveWishlist(choice: CafeChoice): Promise<WishSaveResult> 
     if (row.visits.length > 0) return 'visited'
     if (row.is_wishlist) return 'already'
   }
-  const { error } = await supabase.from('cn_cafes').update({ is_wishlist: true }).eq('id', id)
+  // 예전에 담았던 매장을 다시 담으면 다녀온 표시와 순서는 새로 시작합니다
+  const { error } = await supabase
+    .from('cn_cafes')
+    .update({ is_wishlist: true, wish_visited: false, wish_order: null })
+    .eq('id', id)
   if (error) throw error
   return 'saved'
+}
+
+export interface WishPatch {
+  wish_rating?: number | null
+  wish_visited?: boolean
+  wish_order?: number
+}
+
+/** 별점·다녀온 표시·순서 저장 */
+export async function updateWish(cafeId: string, patch: WishPatch): Promise<void> {
+  const { error } = await supabase.from('cn_cafes').update(patch).eq('id', cafeId)
+  if (error) throw error
 }
 
 /**

@@ -1,5 +1,4 @@
 import { describe, expect, test } from 'vitest'
-import { groupWishes } from '../wishlist/group'
 import {
   type CafeRow,
   initialTab,
@@ -34,6 +33,9 @@ function cafe(id: string, over: Partial<CafeRow> = {}): CafeRow {
     lng: 127,
     tags: [],
     is_wishlist: false,
+    wish_rating: null,
+    wish_visited: false,
+    wish_order: null,
     created_at: `2026-01-01T00:00:${id.length}0Z`,
     visits: [],
     ...over,
@@ -186,32 +188,6 @@ describe('핀 이름', () => {
     expect(pinLabel(p, true)).toBe('JP-01')
     expect(pinAriaLabel(p, '소와레')).toBe('소와레, 喫茶ソワレ, 교토 真町, 방문 1회')
     expect(pinAriaLabel(p, '喫茶ソワレ')).toBe('喫茶ソワレ, 교토 真町, 방문 1회')
-  })
-})
-
-describe('groupWishes', () => {
-  test('가 보고 싶은 곳만 한국 → 일본, 도시별로 묶는다 (도시 없으면 도시 미정)', () => {
-    const groups = groupWishes(
-      toMapPlaces([
-        cafe('k', { is_wishlist: true, name: '나 카페' }),
-        cafe('k2', { is_wishlist: true, name: '가 카페' }),
-        cafe('j', { is_wishlist: true, country: 'JP', city: '교토' }),
-        cafe('j2', { is_wishlist: true, country: 'JP', city: null }),
-        cafe('visited', { visits: [visit('v', '2026-12-01')] }),
-      ]),
-    )
-    expect(
-      groups.map((g) => [g.country, g.cities.map((c) => [c.city, c.places.map((p) => p.cafe.id)])]),
-    ).toEqual([
-      ['KR', [['서울', ['k2', 'k']]]],
-      [
-        'JP',
-        [
-          ['교토', ['j']],
-          ['도시 미정', ['j2']],
-        ],
-      ],
-    ])
   })
 })
 

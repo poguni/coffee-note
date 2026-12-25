@@ -65,6 +65,9 @@ export function insertRow(db: FakeDb, table: keyof FakeDb, values: Row): Row {
     Object.assign(base, {
       tags: [],
       is_wishlist: false,
+      wish_rating: null,
+      wish_visited: false,
+      wish_order: null,
       name_alias: null,
       memo: null,
       coords_fetched_at: null,

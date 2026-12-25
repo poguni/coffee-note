@@ -140,6 +140,9 @@ export type Database = {
           tags: string[]
           updated_at: string
           user_id: string
+          wish_order: number | null
+          wish_rating: number | null
+          wish_visited: boolean
         }
         ComputedFields: never
         Insert: {
@@ -164,6 +167,9 @@ export type Database = {
           tags?: string[]
           updated_at?: string
           user_id?: string
+          wish_order?: number | null
+          wish_rating?: number | null
+          wish_visited?: boolean
         }
         Update: {
           address?: string | null
@@ -187,6 +193,9 @@ export type Database = {
           tags?: string[]
           updated_at?: string
           user_id?: string
+          wish_order?: number | null
+          wish_rating?: number | null
+          wish_visited?: boolean
         }
         Relationships: []
       }

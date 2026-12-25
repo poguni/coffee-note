@@ -21,6 +21,7 @@ const PATHS = {
     'M4 7h9 M17 7h3 M4 17h3 M11 17h9 M17 7a2 2 0 1 1-4 0 2 2 0 0 1 4 0z M11 17a2 2 0 1 1-4 0 2 2 0 0 1 4 0z',
   menu: 'M4 7h16 M4 12h16 M4 17h16',
   logout: 'M10 4H5v16h5 M14 8l4 4-4 4 M18 12H9',
+  grip: 'M5 8h14 M5 12h14 M5 16h14',
   check: 'M5 12.5l4.5 4.5L19 7.5',
   /** 새 기록 버튼: A 드리퍼 */
   dripper: 'M4 7h16l-5 7H9z M9 14v3 M15 14v3 M7 20h10 M12 2v3',

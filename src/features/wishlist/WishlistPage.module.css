@@ -47,30 +47,39 @@
 .emptyTitle {
   font-size: var(--cn-text-lg);
 }
-.country {
+.countries {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  gap: 4px;
+  border-bottom: var(--cn-border) solid var(--cn-line);
 }
-.countryTitle {
-  font-size: var(--cn-text-xl);
-  display: flex;
+.countryTab {
+  display: inline-flex;
   align-items: baseline;
   gap: 8px;
+  min-height: 48px;
+  padding: 8px 18px;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  background: none;
+  color: var(--cn-ink-muted);
+  font-family: var(--cn-font-display);
+  font-size: var(--cn-text-xl);
+  font-weight: 700;
+}
+.countryTab[aria-pressed='true'] {
+  border-bottom-color: var(--cn-accent-text);
+  color: var(--cn-ink);
 }
 .count {
+  font-family: var(--cn-font-body);
   font-size: var(--cn-text-sm);
   font-weight: 400;
   color: var(--cn-ink-muted);
 }
-.city {
+.regions {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
   gap: 8px;
-}
-.cityTitle {
-  font-size: var(--cn-text-md);
-  color: var(--cn-accent-text);
 }
 .list {
   list-style: none;
@@ -85,8 +94,8 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 16px;
-  padding: 12px 14px;
+  gap: 10px 12px;
+  padding: 12px 14px 12px 6px;
   background: var(--cn-surface);
   border: var(--cn-border) dashed var(--cn-ink);
   border-radius: var(--cn-radius-md);
@@ -94,15 +103,96 @@
 :global([data-theme='kissaten']) .item {
   border: 1px dashed var(--cn-accent);
 }
+/* 다녀온 곳은 실선 */
+:global([data-theme]) .item[data-visited] {
+  border-style: solid;
+}
+.list[data-sorting] {
+  user-select: none;
+}
+.list[data-sorting] .item:not([data-dragging]) {
+  transition: transform 0.15s;
+}
+.item[data-dragging] {
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 8px 20px rgb(0 0 0 / 25%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .list[data-sorting] .item:not([data-dragging]) {
+    transition: none;
+  }
+}
+.handle {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: none;
+  color: var(--cn-ink-muted);
+  cursor: grab;
+  /* 손잡이를 끌 때 화면이 함께 스크롤되지 않게 */
+  touch-action: none;
+}
+.item[data-dragging] .handle {
+  cursor: grabbing;
+}
+.nameRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 6px;
+}
+.rating,
+.rateEmpty {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px;
+  border: 0;
+  background: none;
+}
+.rating {
+  color: var(--cn-accent-text);
+  font-family: var(--cn-font-display);
+  font-size: var(--cn-text-2xl);
+  font-weight: 700;
+}
+:global([data-theme='lab']) .rating {
+  font-family: var(--cn-font-accent);
+}
+.rateEmpty {
+  color: var(--cn-ink-muted);
+  font-size: var(--cn-text-sm);
+  text-decoration: underline;
+}
+.rateForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.rateForm > button {
+  min-height: 44px;
+  padding: 0 14px;
+  font-size: var(--cn-text-sm);
+}
+.rateInput {
+  width: 76px;
+}
+.rateError {
+  flex-basis: 100%;
+}
 .itemText {
   min-width: 0;
-  flex: 1 1 200px;
+  flex: 1 1 180px;
 }
 .itemName {
   margin: 0;
   font-family: var(--cn-font-display);
   font-weight: 700;
-  font-size: var(--cn-text-md);
+  font-size: var(--cn-text-2xl);
   overflow-wrap: anywhere;
 }
 .itemSub {
@@ -116,7 +206,8 @@
   align-items: center;
   gap: 8px;
 }
-.itemActions > a {
+.itemActions > a,
+.itemActions > .visited {
   min-height: 44px;
   padding: 0 14px;
   font-size: var(--cn-text-sm);
@@ -131,4 +222,19 @@
   background: none;
   color: var(--cn-ink-muted);
   border-radius: 50%;
+}
+.visited[aria-pressed='true'] {
+  border-color: var(--cn-accent-text);
+  color: var(--cn-accent-text);
+}
+/* 좁은 화면: 빼기는 이름 오른쪽에, 나머지 버튼은 아랫줄에 */
+@media (max-width: 767px) {
+  .itemText {
+    flex-basis: 0;
+  }
+  .itemActions {
+    order: 1;
+    flex-basis: 100%;
+    padding-left: 8px;
+  }
 }

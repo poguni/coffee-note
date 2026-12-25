@@ -86,6 +86,9 @@ function CafeView({
           avgStars: stats.avgStars,
           coverThumb: null,
           no: 1,
+          wishRating: null,
+          wishVisited: false,
+          wishOrder: null,
         }
       : null
   const country = (cafe.country === 'JP' ? 'JP' : 'KR') as Country
