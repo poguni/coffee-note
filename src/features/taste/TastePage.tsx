@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import ui from '../../components/ui.module.css'
 import { useAllRecords } from '../record/api'
+import { badgeGroups, badgeTotals } from './badges'
 import { FlavorCloud } from './FlavorCloud'
 import { ProfileSection } from './ProfileSection'
 import { recapYears } from './recap'
@@ -21,6 +22,7 @@ export function TastePage() {
       </p>
     )
   const t = tasteSummary(records.data)
+  const badges = badgeTotals(badgeGroups(records.data))
 
   return (
     <div className={styles.page}>
@@ -53,9 +55,14 @@ export function TastePage() {
               <dd>{t.detailed}잔</dd>
             </div>
           </dl>
-          <Link to="/taste/recap" className={`${ui.btnSecondary} ${styles.recapLink}`}>
-            {recapYears(records.data)[0]}년 커피 결산 보기
-          </Link>
+          <div className={styles.links}>
+            <Link to="/taste/recap" className={`${ui.btnSecondary} ${styles.recapLink}`}>
+              {recapYears(records.data)[0]}년 커피 결산 보기
+            </Link>
+            <Link to="/taste/badges" className={`${ui.btnSecondary} ${styles.recapLink}`}>
+              수집 배지 {badges.earned}/{badges.all}
+            </Link>
+          </div>
           <ProfileSection records={records.data} />
           <FlavorCloud records={records.data} />
           <Ranking

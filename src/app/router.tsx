@@ -110,6 +110,12 @@ export const routes = [
               import('../features/taste/RecapPage').then((m) => ({ Component: m.RecapPage })),
           },
           {
+            // 수집 배지 (구현 계획 9-4)
+            path: '/taste/badges',
+            lazy: () =>
+              import('../features/taste/BadgesPage').then((m) => ({ Component: m.BadgesPage })),
+          },
+          {
             // 가 보고 싶은 카페 (구현 계획 3-6)
             path: '/wishlist',
             lazy: () =>

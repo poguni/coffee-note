@@ -304,3 +304,64 @@
 .recapSub {
   font-size: var(--cn-text-lg);
 }
+
+/* 수집 배지 (A-07): 받은 배지는 채운 도장, 아직인 배지는 점선 */
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.badgeGroups {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 18px;
+}
+.badgeNow {
+  margin: 0;
+  font-weight: 700;
+}
+.badges {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  gap: 14px;
+}
+.badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.badgeMark {
+  width: 76px;
+  height: 76px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 2px dashed var(--cn-ink-muted);
+  border-radius: 999px;
+  color: var(--cn-ink-muted);
+  font-family: var(--cn-font-display);
+  font-size: var(--cn-text-2xl);
+  font-weight: 700;
+  line-height: 1.1;
+}
+:global([data-theme='lab']) .badgeMark {
+  border-radius: 0;
+  font-family: var(--cn-font-accent);
+}
+.badge[data-earned='true'] .badgeMark {
+  border: var(--cn-border) solid var(--cn-ink);
+  background: var(--cn-accent);
+  color: var(--cn-on-accent);
+}
+:global([data-theme='kissaten']) .badge[data-earned='true'] .badgeMark {
+  border-color: var(--cn-accent);
+  transform: rotate(calc(-1 * var(--cn-tilt)));
+}
+.badgeUnit {
+  font-family: var(--cn-font-body);
+  font-size: var(--cn-text-xs);
+}
