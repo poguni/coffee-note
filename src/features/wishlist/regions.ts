@@ -14,7 +14,17 @@ const KR_REGIONS: [string, RegExp][] = [
   ['경상도', /^(경북|경남|경상|대구|울산)/],
 ]
 const JP_SMALL = '일본 소도시'
-const JP_REGIONS = ['도쿄', '오사카', '교토', '고베', '후쿠오카', '나고야', '삿포로', JP_SMALL]
+const JP_REGIONS = [
+  '도쿄',
+  '요코하마',
+  '오사카',
+  '교토',
+  '고베',
+  '후쿠오카',
+  '나고야',
+  '삿포로',
+  JP_SMALL,
+]
 const OTHER = '그 밖의 지역'
 
 type Place = Pick<Cafe, 'country' | 'city' | 'district' | 'address'>

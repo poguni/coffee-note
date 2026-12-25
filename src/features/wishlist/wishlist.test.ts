@@ -34,6 +34,7 @@ test('지역 탭: 주요 지역은 늘 있고, 일본의 다른 도시는 일본
   ]
   expect(regionTabs(wishes, 'JP').map((t) => `${t.label} ${t.count}`)).toEqual([
     '도쿄 0',
+    '요코하마 0',
     '오사카 0',
     '교토 1',
     '고베 1',

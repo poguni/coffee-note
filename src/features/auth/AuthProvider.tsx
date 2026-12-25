@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/supabase-js'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { supabase } from '../../lib/supabase'
+import { clearAiKeys } from '../recommend/openrouter'
 import { AuthContext } from './AuthContext'
 
 /** 로그인 상태를 앱 전체에 알려 줍니다. 다른 기기·탭에서 로그아웃해도 따라 바뀝니다. */
@@ -11,7 +12,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     // 처음 한 번(INITIAL_SESSION)과 이후 로그인·로그아웃·토큰 갱신마다 불립니다.
     // 이 콜백 안에서 다른 Supabase 호출을 기다리면 잠금이 걸릴 수 있어 상태만 바꿉니다.
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => {
+    const { data } = supabase.auth.onAuthStateChange((event, next) => {
+      // AI 키는 탭마다 있으므로, 어느 탭에서 로그아웃해도 모든 탭에서 지웁니다
+      if (event === 'SIGNED_OUT') clearAiKeys('session')
       setSession(next)
       setLoading(false)
     })

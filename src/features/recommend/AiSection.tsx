@@ -17,7 +17,7 @@ import {
   saveAiTier,
 } from './openrouter'
 
-/** 설정의 카페 추천 AI: OpenRouter 키와 모델 (구현 계획 9-2). 이 기기에만 저장합니다 */
+/** 설정의 카페 추천 AI: OpenRouter 키와 모델 (구현 계획 9-2). 키는 브라우저를 닫을 때까지만 둡니다 */
 export function AiSection({ userId }: { userId: string }) {
   const [hasKey, setHasKey] = useState(() => readAiKey(userId) !== null)
   const [draft, setDraft] = useState('')
@@ -44,7 +44,7 @@ export function AiSection({ userId }: { userId: string }) {
       return setMessage({ text: '이 브라우저에는 키를 저장할 수 없어요.', error: true })
     setDraft('')
     setHasKey(true)
-    setMessage({ text: 'API 키를 이 기기에 저장했어요.' })
+    setMessage({ text: 'API 키를 저장했어요. 브라우저를 닫으면 지워져요.' })
   }
 
   function pick(next: AiTier) {
@@ -59,7 +59,8 @@ export function AiSection({ userId }: { userId: string }) {
       </h2>
       <p className={styles.help} id="ai-help">
         OpenRouter API 키를 넣으면 가 보고 싶은 카페에서 AI에게 바로 추천받을 수 있어요. 쓴 만큼
-        OpenRouter에서 요금이 나가요. 키는 이 기기에만 저장하고 로그아웃하면 지워요.{' '}
+        OpenRouter에서 요금이 나가요. 키는 이 탭에만 두고, 탭이나 브라우저를 닫거나 로그아웃하면
+        지워요.{' '}
         <a href="https://openrouter.ai/settings/keys" target="_blank" rel="noreferrer">
           키 만들기 (OpenRouter)
         </a>

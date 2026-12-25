@@ -116,7 +116,9 @@ test.describe('M9 카페 추천', () => {
     const ai = page.getByRole('region', { name: '카페 추천 AI' })
     await ai.getByLabel('OpenRouter API 키').fill('sk-or-v1-test')
     await ai.getByRole('button', { name: '키 저장' }).click()
-    await expect(ai.getByRole('status')).toHaveText('API 키를 이 기기에 저장했어요.')
+    await expect(ai.getByRole('status')).toHaveText(
+      'API 키를 저장했어요. 브라우저를 닫으면 지워져요.',
+    )
     await expect(ai.getByLabel('OpenRouter API 키')).toHaveValue('')
     await ai.getByRole('radio', { name: /저비용/ }).check()
 
@@ -173,14 +175,35 @@ test.describe('M9 카페 추천', () => {
     await expect
       .poll(() =>
         page.evaluate(() =>
-          Object.keys(localStorage).filter((k) => k.startsWith('cn-openrouter-key')),
+          Object.keys(sessionStorage).filter((k) => k.startsWith('cn-openrouter-key')),
         ),
       )
       .toEqual([])
   })
 
+  test('키는 새로고침해도 남지만 탭을 닫으면 사라지고, 예전에 저장한 키는 지운다', async ({
+    page,
+    context,
+  }) => {
+    await loginAsFake(page)
+    await page.goto('/settings')
+    await page.evaluate(() => localStorage.setItem('cn-openrouter-key:old', 'sk-or-old'))
+    await page.getByLabel('OpenRouter API 키').fill('sk-or-v1-test')
+    await page.getByRole('button', { name: '키 저장' }).click()
+    await page.reload()
+    await expect(page.getByRole('button', { name: '키 지우기' })).toBeVisible()
+    expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('sk-or')
+
+    const next = await context.newPage()
+    await page.close()
+    await loginAsFake(next)
+    await next.goto('/settings')
+    await expect(next.getByRole('button', { name: '키 저장' })).toBeVisible()
+    await expect(next.getByRole('button', { name: '키 지우기' })).toHaveCount(0)
+  })
+
   test('다른 사용자의 키는 쓰지 않고, 담지 못하면 그 항목에 알린다', async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem('cn-openrouter-key:someone', 'sk-or-x'))
+    await page.addInitScript(() => sessionStorage.setItem('cn-openrouter-key:someone', 'sk-or-x'))
     await loginAsFake(page)
     await page.goto('/wishlist/recommend')
     await page.getByRole('radio', { name: '일본' }).check()
@@ -280,7 +303,7 @@ test.describe('M9 카페 추천', () => {
 
   test('묻는 중에 그만둘 수 있다', async ({ page }) => {
     await page.addInitScript(
-      (id) => localStorage.setItem(`cn-openrouter-key:${id}`, 'sk-or-v1-test'),
+      (id) => sessionStorage.setItem(`cn-openrouter-key:${id}`, 'sk-or-v1-test'),
       FAKE_USER.id,
     )
     await loginAsFake(page)

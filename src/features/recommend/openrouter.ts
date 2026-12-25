@@ -1,10 +1,11 @@
 /**
  * OpenRouter로 AI에게 직접 묻기 (구현 계획 9-2).
- * 키와 모델 선택은 이 기기에만 둡니다. 서버(Supabase)와 내보내기 파일에는 넣지 않습니다.
+ * 키는 브라우저를 닫으면 지워지는 sessionStorage에, 모델 선택은 이 기기에 둡니다. 서버(Supabase)와 내보내기 파일에는 넣지 않습니다.
  */
 const API = 'https://openrouter.ai/api/v1'
 /** 키는 사용자마다 따로 둡니다 (로그인이 만료된 뒤 다른 사람이 로그인해도 앞사람의 키를 쓰지 않게) */
-const keyName = (userId: string) => `cn-openrouter-key:${userId}`
+const KEY = 'cn-openrouter-key:'
+const keyName = (userId: string) => `${KEY}${userId}`
 const TIER = 'cn-ai-tier'
 const MODELS = 'cn-ai-models'
 
@@ -26,9 +27,9 @@ export const AI_TIERS = {
   },
   balanced: {
     label: '균형',
-    model: 'google/gemini-helium',
-    name: 'Gemini Helium',
-    price: '$1.5 / $7.5',
+    model: 'google/gemini-3.8-flash',
+    name: 'Gemini 3.8 Flash',
+    price: '$0.825 / $4.125',
   },
   low: {
     label: '저비용',
@@ -46,7 +47,7 @@ const MAX_TOKENS = 12_000
 
 export function readAiKey(userId: string): string | null {
   try {
-    return localStorage.getItem(keyName(userId))
+    return sessionStorage.getItem(keyName(userId))
   } catch {
     return null
   }
@@ -55,7 +56,7 @@ export function readAiKey(userId: string): string | null {
 /** 저장했으면 true. 저장소를 쓸 수 없는 환경이면 false */
 export function saveAiKey(userId: string, key: string): boolean {
   try {
-    localStorage.setItem(keyName(userId), key)
+    sessionStorage.setItem(keyName(userId), key)
     return true
   } catch {
     return false
@@ -64,7 +65,17 @@ export function saveAiKey(userId: string, key: string): boolean {
 
 export function removeAiKey(userId: string): void {
   try {
-    localStorage.removeItem(keyName(userId))
+    sessionStorage.removeItem(keyName(userId))
+  } catch {
+    // 저장소를 쓸 수 없으면 저장된 키도 없습니다
+  }
+}
+
+/** 이 탭의 키를 모두 지웁니다. local이면 예전 버전이 브라우저를 닫아도 남게 저장한 키를 지웁니다 */
+export function clearAiKeys(where: 'session' | 'local'): void {
+  try {
+    const storage = where === 'local' ? localStorage : sessionStorage
+    for (const name of Object.keys(storage)) if (name.startsWith(KEY)) storage.removeItem(name)
   } catch {
     // 저장소를 쓸 수 없으면 저장된 키도 없습니다
   }

@@ -8,7 +8,6 @@ import { COUNTRIES, COUNTRY_LABELS, useSaveSettings, useSettings } from './api'
 import styles from './SettingsPage.module.css'
 import { ExportSection } from '../export/ExportSection'
 import { AiSection } from '../recommend/AiSection'
-import { removeAiKey } from '../recommend/openrouter'
 import { TastingGuide } from '../guide/TastingGuide'
 import { ThemePicker } from './ThemePicker'
 
@@ -36,8 +35,7 @@ export function SettingsPage() {
     setLogoutError(false)
     const { error } = await supabase.auth.signOut({ scope: 'local' })
     if (error) return setLogoutError(true)
-    // 이 기기에 저장해 둔 사진과 쓰던 기록, AI 키도 지웁니다 (같이 쓰는 기기에서 다음 사람이 보거나 쓰지 않게)
-    if (user) removeAiKey(user.id)
+    // 이 기기에 저장해 둔 사진과 쓰던 기록도 지웁니다. AI 키는 AuthProvider가 지웁니다 (같이 쓰는 기기에서 다음 사람이 보거나 쓰지 않게)
     await clearDrafts()
     await window.caches?.delete('cn-photos').catch(() => false)
   }
