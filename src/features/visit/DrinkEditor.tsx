@@ -21,6 +21,7 @@ import { BeanPicker } from '../bean/BeanPicker'
 import type { BeanUse } from '../bean/beans'
 import { beanDraftFrom, EMPTY_BEAN, type BeanDraft, type DrinkDraft } from './api'
 import { EvalRow } from './EvalRow'
+import { NoteExamples } from '../record/NoteExamples'
 import { BlindPanel } from './BlindPanel'
 import { FlavorPicker } from './FlavorPicker'
 import { TagInput, TagList } from './TagInput'
@@ -553,6 +554,11 @@ export function DrinkEditor({
           maxLength={200}
           value={drink.note}
           onChange={(e) => onChange({ note: e.target.value })}
+        />
+        <NoteExamples
+          inputId={`${id}-note`}
+          value={drink.note}
+          onChange={(note) => onChange({ note })}
         />
       </div>
 

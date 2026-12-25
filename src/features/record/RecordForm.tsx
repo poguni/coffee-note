@@ -12,6 +12,7 @@ import { DraftNotice } from '../draft/DraftNotice'
 import { useAutosave } from '../draft/useAutosave'
 import { useSignedUrls } from './api'
 import { CafePicker } from './CafePicker'
+import { NoteExamples } from './NoteExamples'
 import { PhotoSlots } from './PhotoSlots'
 import { toSavedQuick, type QuickValues, type RestoredQuick } from './quickDraft'
 import styles from './RecordForm.module.css'
@@ -402,6 +403,7 @@ export function RecordForm({
               value={note}
               onChange={(e) => setNote(e.target.value)}
             />
+            <NoteExamples inputId={`${id}-note`} value={note} onChange={setNote} />
           </section>
 
           <div className={styles.dateRow}>
