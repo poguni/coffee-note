@@ -11,7 +11,7 @@
 | **브라우저 키** | 지도 그리기 (Maps JavaScript API) | `.env.local`의 `VITE_GOOGLE_MAPS_KEY` (공개 값, 도메인 제한으로 보호) |
 | **서버 키** | 장소 검색·장소 정보 (Places API (New)) | Supabase Edge Function 비밀값 `CN_GOOGLE_PLACES_KEY` (코드·저장소에 넣지 않음) |
 
-> 요금과 무료 사용량은 바뀔 수 있습니다. 시작하기 전에 Google Maps Platform 가격 페이지에서 **Text Search Pro**, **Place Details Essentials**, **Dynamic Maps** 항목의 지금 값을 확인해 주세요. 개인 한 명이 쓰는 양은 대개 매달 주는 무료 사용량 안에 들지만, 아래 4번의 할당량 상한과 예산 알림을 꼭 걸어 두세요.
+> 요금과 무료 사용량은 바뀔 수 있습니다. 시작하기 전에 Google Maps Platform 가격 페이지에서 **Text Search Pro**, **Nearby Search Pro**, **Place Details Essentials**, **Dynamic Maps** 항목의 지금 값을 확인해 주세요. 개인 한 명이 쓰는 양은 대개 매달 주는 무료 사용량 안에 들지만, 아래 4번의 할당량 상한과 예산 알림을 꼭 걸어 두세요.
 
 ## 1. 프로젝트와 결제 계정
 
@@ -49,7 +49,7 @@
 
 ## 4. 할당량 상한과 예산 알림 (요금 사고 방지)
 
-1. **API 및 서비스 > Places API (New) > 할당량 및 시스템 한도**에서 Text Search와 Place Details의 **하루 요청 수**를 낮게 정합니다 (예: 하루 300).
+1. **API 및 서비스 > Places API (New) > 할당량 및 시스템 한도**에서 Text Search, Nearby Search, Place Details의 **하루 요청 수**를 낮게 정합니다 (예: 하루 300).
 2. **Maps JavaScript API**의 지도 불러오기 하루 한도도 낮게 정합니다 (예: 하루 500).
 3. **결제 > 예산 및 알림 > 예산 만들기**에서 작은 금액(예: 월 1만 원)으로 예산을 만들고, 50%·90%·100% 알림을 켭니다.
    - 범위의 **프로젝트**는 `coffee-note`, **서비스**는 **모든 서비스**(기본값)로 둡니다. Cloud Run 같은 다른 서비스를 고르면 지도 요금이 예산에 잡히지 않습니다.

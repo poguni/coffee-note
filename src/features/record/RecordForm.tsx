@@ -13,6 +13,7 @@ import { useAutosave } from '../draft/useAutosave'
 import { useSignedUrls } from './api'
 import { CafePicker } from './CafePicker'
 import { NoteExamples } from './NoteExamples'
+import { photoSpot } from './photoPlace'
 import { PhotoSlots } from './PhotoSlots'
 import { toSavedQuick, type QuickValues, type RestoredQuick } from './quickDraft'
 import styles from './RecordForm.module.css'
@@ -224,6 +225,8 @@ export function RecordForm({
     }
   }
 
+  // 사진 위치로 매장 추천 (P-05)
+  const photoAt = photoSpot(photos)
   const label = cafe ? choiceLabel(cafe) : null
 
   return (
@@ -278,7 +281,10 @@ export function RecordForm({
                   <span className={styles.cafeSub}>{label.sub}</span>
                 </>
               ) : (
-                <span className={styles.cafeSub}>어느 매장에서 마셨나요?</span>
+                <span className={styles.cafeSub}>
+                  어느 매장에서 마셨나요?
+                  {photoAt && ' 사진을 찍은 곳 근처 매장을 보여 드릴게요.'}
+                </span>
               )}
             </div>
             <button
@@ -457,6 +463,7 @@ export function RecordForm({
       {/* 매장 찾기 창은 검색 form을 가지므로 기록 form 바깥에 둡니다 (form 안의 form 금지) */}
       {picking && (
         <CafePicker
+          photoAt={photoAt}
           onClose={() => setPicking(false)}
           onPick={(choice) => {
             setCafe(choice)

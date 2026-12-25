@@ -142,6 +142,20 @@ export async function searchPlaces(country: 'KR' | 'JP', query: string): Promise
   return data.results
 }
 
+/** 그 자리 근처(300m)의 카페, 가까운 순 (PRD P-05). 좌표는 10m쯤으로 어림해 보냅니다 */
+export async function nearbyCafes(
+  country: 'KR' | 'JP',
+  { lat, lng }: { lat: number; lng: number },
+): Promise<PlaceResult[]> {
+  const data = await callPlaceSearch<{ results: PlaceResult[] }>({
+    action: 'nearby',
+    country,
+    lat: Number(lat.toFixed(4)),
+    lng: Number(lng.toFixed(4)),
+  })
+  return data.results
+}
+
 /** 구글 장소의 지금 좌표·주소 (좌표 30일 갱신, 주소 표시). 장소가 없어졌으면 null */
 export interface GooglePlaceDetails {
   lat: number

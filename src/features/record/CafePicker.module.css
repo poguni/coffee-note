@@ -42,6 +42,11 @@
   font-size: var(--cn-text-md);
   margin-bottom: 6px;
 }
+.nearNote {
+  margin: 0 0 8px;
+  font-size: var(--cn-text-sm);
+  color: var(--cn-ink-muted);
+}
 .exampleHint {
   margin: 0 0 8px;
   font-size: var(--cn-text-sm);

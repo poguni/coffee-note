@@ -7,13 +7,17 @@ import {
   cafeAddress,
   type GooglePlaceResult,
   jaLang,
+  nearbyCafes,
   parseJapaneseComponents,
+  type PlaceResult,
   PlaceSearchError,
   searchPlaces,
 } from '../../lib/places'
+import { formatDistance, type LatLng } from '../map/nearby'
 import { COUNTRIES, COUNTRY_LABELS, type Country, useSettings } from '../settings/api'
-import { findSavedCafe, useMyCafes } from './api'
+import { findSavedCafe, useMyCafes, useMyCafesNear } from './api'
 import styles from './CafePicker.module.css'
+import { countryAt, nearSuggestions } from './photoPlace'
 import { PinPicker } from './PinPicker'
 import type { CafeChoice } from './types'
 
@@ -53,6 +57,7 @@ export function CafePicker({
   onClose,
   purpose = 'record',
   initial,
+  photoAt = null,
 }: {
   onPick: (choice: CafeChoice) => void
   onClose: () => void
@@ -60,14 +65,22 @@ export function CafePicker({
   purpose?: 'record' | 'wishlist'
   /** 처음부터 찾아 둘 검색어 (카페 추천). alias는 이름이 name과 맞는 일본 매장에만 채웁니다 */
   initial?: { country: Country; query: string; name: string; alias: string | null }
+  /** 고른 사진을 찍은 자리: 근처 매장을 먼저 보여 줍니다 (PRD P-05) */
+  photoAt?: LatLng | null
 }) {
   const titleId = useId()
   const [view, setView] = useState<'search' | 'pin'>('search')
   const settings = useSettings()
+  const photoCountry = photoAt && countryAt(photoAt)
   const [picked, setPicked] = useState<Country | null>(initial?.country ?? null)
-  const country = picked ?? settings.data?.defaultCountry ?? 'KR'
+  const country = picked ?? photoCountry ?? settings.data?.defaultCountry ?? 'KR'
   const [confirming, setConfirming] = useState<GooglePlaceResult | null>(null)
   const [pickError, setPickError] = useState<string | null>(null)
+
+  function pickPlace(p: PlaceResult) {
+    if (p.provider === 'google') void pickGoogle(p)
+    else onPick({ kind: 'place', place: p })
+  }
 
   /** 구글 결과: 이미 저장한 매장이면 그대로 고르고, 처음이면 이름을 확인하는 단계로 */
   async function pickGoogle(p: GooglePlaceResult) {
@@ -85,6 +98,22 @@ export function CafePicker({
   const debounced = useDebounced(query.trim(), DEBOUNCE_MS)
   const q = submitted === query.trim() ? submitted : debounced
   const mine = useMyCafes(purpose === 'record')
+  const mineNear = useMyCafesNear(photoCountry && photoAt)
+  const nearby = useQuery({
+    queryKey: ['places-nearby', photoCountry, photoAt?.lat, photoAt?.lng],
+    queryFn: () => nearbyCafes(photoCountry!, photoAt!),
+    enabled: photoCountry !== null,
+    // 오프라인이면 기다리지 않고 바로 실패로 알립니다
+    networkMode: 'always',
+    staleTime: 5 * 60 * 1000,
+    retry: false,
+  })
+  // 저장한 매장까지 온 뒤에 보여 줍니다 (누르려는 순간 순서가 바뀌지 않게)
+  const nearbyLoading = nearby.isLoading || mineNear.isLoading
+  const suggestions =
+    photoAt && !nearbyLoading
+      ? nearSuggestions(photoAt, mineNear.data ?? [], nearby.data ?? [])
+      : []
   const search = useQuery({
     queryKey: ['places', country, q],
     queryFn: () => searchPlaces(country, q),
@@ -222,11 +251,7 @@ export function CafePicker({
                         type="button"
                         className={styles.item}
                         lang={p.provider === 'google' ? 'ja' : undefined}
-                        onClick={() =>
-                          p.provider === 'google'
-                            ? void pickGoogle(p)
-                            : onPick({ kind: 'place', place: p })
-                        }
+                        onClick={() => pickPlace(p)}
                       >
                         <span className={styles.itemName}>{p.name}</span>
                         <span className={styles.itemSub}>
@@ -240,35 +265,94 @@ export function CafePicker({
                 {country === 'JP' && search.data && search.data.length > 0 && <GoogleAttribution />}
               </section>
             ) : (
-              purpose === 'record' &&
-              mine.data &&
-              mine.data.length > 0 && (
-                <section aria-labelledby={`${titleId}-mine`}>
-                  <h3 id={`${titleId}-mine`} className={styles.sub}>
-                    저장한 매장
-                  </h3>
-                  <ul className={styles.list}>
-                    {mine.data.map((c) => (
-                      <li key={c.id}>
-                        <button
-                          type="button"
-                          className={styles.item}
-                          onClick={() => onPick({ kind: 'existing', cafe: c })}
-                        >
-                          <span className={styles.itemName} lang={jaLang(c.name)}>
-                            {c.name}
-                          </span>
-                          <span className={styles.itemSub}>
-                            {[c.name_alias, cafeAddress(c) ?? COUNTRY_NAME[c.country]]
-                              .filter(Boolean)
-                              .join(' · ')}
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )
+              <>
+                {photoCountry && (
+                  <section aria-labelledby={`${titleId}-near`} aria-busy={nearbyLoading}>
+                    <h3 id={`${titleId}-near`} className={styles.sub}>
+                      사진을 찍은 곳 근처
+                    </h3>
+                    <p className={styles.nearNote}>
+                      사진의 위치를 {SEARCH_INFO[photoCountry].service}에 보내 300m 안에서 찾아요.
+                    </p>
+                    {nearbyLoading && <p role="status">근처 매장을 찾는 중…</p>}
+                    {nearby.isError && (
+                      <p className={ui.alert} role="alert">
+                        근처 매장을 찾지 못했어요. 이름으로 찾아 주세요.
+                      </p>
+                    )}
+                    {!nearbyLoading && !nearby.isError && suggestions.length === 0 && (
+                      <p role="status">300m 안에서 카페를 찾지 못했어요. 이름으로 찾아 주세요.</p>
+                    )}
+                    {pickError && (
+                      <p className={ui.alert} role="alert">
+                        {pickError}
+                      </p>
+                    )}
+                    <ul className={styles.list}>
+                      {suggestions.map((s) => {
+                        const { name } = s.kind === 'saved' ? s.cafe : s.place
+                        return (
+                          <li key={s.kind === 'saved' ? s.cafe.id : s.place.placeId}>
+                            <button
+                              type="button"
+                              className={styles.item}
+                              onClick={() =>
+                                s.kind === 'saved'
+                                  ? onPick({ kind: 'existing', cafe: s.cafe })
+                                  : pickPlace(s.place)
+                              }
+                            >
+                              <span className={styles.itemName} lang={jaLang(name)}>
+                                {name}
+                              </span>
+                              <span className={styles.itemSub}>
+                                {formatDistance(s.km)} ·{' '}
+                                {s.kind === 'saved' ? (
+                                  '저장한 매장'
+                                ) : (
+                                  <span lang={jaLang(s.place.address)}>
+                                    {s.place.roadAddress ?? s.place.address}
+                                  </span>
+                                )}
+                              </span>
+                            </button>
+                          </li>
+                        )
+                      })}
+                    </ul>
+                    {suggestions.some(
+                      (s) => s.kind === 'place' && s.place.provider === 'google',
+                    ) && <GoogleAttribution />}
+                  </section>
+                )}
+                {purpose === 'record' && mine.data && mine.data.length > 0 && (
+                  <section aria-labelledby={`${titleId}-mine`}>
+                    <h3 id={`${titleId}-mine`} className={styles.sub}>
+                      저장한 매장
+                    </h3>
+                    <ul className={styles.list}>
+                      {mine.data.map((c) => (
+                        <li key={c.id}>
+                          <button
+                            type="button"
+                            className={styles.item}
+                            onClick={() => onPick({ kind: 'existing', cafe: c })}
+                          >
+                            <span className={styles.itemName} lang={jaLang(c.name)}>
+                              {c.name}
+                            </span>
+                            <span className={styles.itemSub}>
+                              {[c.name_alias, cafeAddress(c) ?? COUNTRY_NAME[c.country]]
+                                .filter(Boolean)
+                                .join(' · ')}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+              </>
             )}
 
             <button type="button" className={ui.btnSecondary} onClick={() => setView('pin')}>

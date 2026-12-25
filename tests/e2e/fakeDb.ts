@@ -136,6 +136,8 @@ function matches(row: Row, params: URLSearchParams): boolean {
     const value = rest.join('.')
     if (op === 'eq' && String(row[col]) !== value) return false
     if (op === 'lt' && !(row[col] !== null && String(row[col]) < value)) return false
+    if (op === 'gte' && !(row[col] != null && Number(row[col]) >= Number(value))) return false
+    if (op === 'lte' && !(row[col] != null && Number(row[col]) <= Number(value))) return false
     if (op === 'in') {
       const list = value
         .replace(/^\(|\)$/g, '')
@@ -518,6 +520,19 @@ export async function installFakeBackend(page: Page, db: FakeDb) {
           place: g
             ? { lat: g.lat, lng: g.lng, address: g.address, components: g.components }
             : null,
+        },
+      })
+    }
+    // 사진 근처: 위도·경도 0.003도(300m쯤) 안의 매장
+    if (body.action === 'nearby') {
+      const pool = body.country === 'JP' ? FAKE_GOOGLE_PLACES : FAKE_PLACES
+      return route.fulfill({
+        json: {
+          results: (pool as { lat: number; lng: number }[]).filter(
+            (p) =>
+              Math.abs(p.lat - Number(body.lat)) < 0.003 &&
+              Math.abs(p.lng - Number(body.lng)) < 0.003,
+          ),
         },
       })
     }

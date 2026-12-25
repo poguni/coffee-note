@@ -251,6 +251,28 @@ export function useMyCafes(enabled = true) {
   })
 }
 
+/** 그 자리 300m 남짓 안의 내 매장 (P-05). 최근 20곳만 받는 useMyCafes에 없는 오래된 매장도 찾습니다 */
+export function useMyCafesNear(at: { lat: number; lng: number } | null) {
+  return useQuery({
+    queryKey: [...recordKeys.cafes, 'near', at?.lat, at?.lng],
+    enabled: at !== null,
+    networkMode: 'always',
+    retry: false,
+    queryFn: async (): Promise<Cafe[]> => {
+      const { lat, lng } = at!
+      const { data, error } = await supabase
+        .from('cn_cafes')
+        .select(CAFE_COLUMNS)
+        .gte('lat', lat - 0.003)
+        .lte('lat', lat + 0.003)
+        .gte('lng', lng - 0.0045)
+        .lte('lng', lng + 0.0045)
+      if (error) throw error
+      return (data ?? []) as Cafe[]
+    },
+  })
+}
+
 /**
  * 구글 매장의 주소: 저장하지 않으므로(구현 계획 M3-0) 볼 때 장소 ID로 조회합니다.
  * 이 기기 메모리에만 잠시 두고(1시간), 실패하면 주소 없이 보여 줍니다.

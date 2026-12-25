@@ -4,6 +4,7 @@
 // - { action: 'reverse', lat, lng }             → 좌표로 주소 찾기 (지도에서 직접 위치를 지정할 때)
 // - { action: 'building', query }               → 도로명 주소로 건물 이름 찾기 (매장을 저장할 때 한 번)
 // - { action: 'search', country: 'JP', query }  → 구글 Places 텍스트 검색 (일본 안으로 한정, 일본어 원문)
+// - { action: 'nearby', country, lat, lng }   → 그 자리 근처의 카페, 가까운 순 (사진 위치로 매장 추천, PRD P-05)
 // - { action: 'details', placeId }              → 구글 장소의 좌표·주소 (좌표 30일 갱신, 주소 표시용)
 // 구글 약관(구현 계획 M3-0): 이름·주소는 앱이 저장하지 않고, 좌표는 30일까지만 보관합니다.
 // 비밀값: CN_KAKAO_REST_KEY, CN_GOOGLE_PLACES_KEY (공용 프로젝트라 CN_ 접두사)
@@ -67,7 +68,10 @@ function signedInUser(req: Request): string | null {
 
 async function kakao(path: string, params: Record<string, string>, key: string) {
   const url = `${KAKAO}/${path}?${new URLSearchParams(params)}`
-  const res = await fetch(url, { headers: { Authorization: `KakaoAK ${key}` } })
+  // 연결 오류 문구에는 주소(검색어·좌표)가 들어 있어 로그에 남기지 않습니다
+  const res = await fetch(url, { headers: { Authorization: `KakaoAK ${key}` } }).catch(() => {
+    throw new Error('kakao network')
+  })
   if (!res.ok) throw new Error(`kakao ${res.status}`)
   return await res.json()
 }
@@ -107,6 +111,25 @@ async function searchKorea(query: string, key: string) {
     merged.push(p)
   }
   return merged.slice(0, 15).map(toResult)
+}
+
+/** 근처로 보는 거리 (앱의 photoPlace.ts와 같음) */
+const NEARBY_RADIUS_M = 300
+
+async function nearbyKorea(lat: number, lng: number, key: string) {
+  const data = await kakao(
+    'search/category.json',
+    {
+      category_group_code: 'CE7',
+      x: String(lng),
+      y: String(lat),
+      radius: String(NEARBY_RADIUS_M),
+      sort: 'distance',
+      size: '15',
+    },
+    key,
+  )
+  return (data.documents as KakaoPlace[]).map(toResult)
 }
 
 async function reverseKorea(lat: number, lng: number, key: string) {
@@ -184,6 +207,42 @@ function components(p: GooglePlace) {
     .map((c) => ({ text: c.longText!, types: c.types ?? [] }))
 }
 
+/** 구글 응답 → 앱의 매장 모양. 주소의 나라가 일본인 곳만 남깁니다 (검색 범위에 이웃 나라도 들어감) */
+function toGoogleResults(places: GooglePlace[] | undefined) {
+  return (places ?? [])
+    .filter((p) => p.id && p.displayName?.text && p.location && inJapan(p))
+    .map((p) => ({
+      provider: 'google',
+      placeId: p.id,
+      name: p.displayName!.text,
+      address: p.formattedAddress ?? '',
+      roadAddress: null,
+      lat: p.location!.latitude,
+      lng: p.location!.longitude,
+      category: p.primaryTypeDisplayName?.text ?? '',
+      isCafe: (p.types ?? []).some((t) => t === 'cafe' || t === 'coffee_shop'),
+      components: components(p),
+    }))
+}
+
+/** 필드는 텍스트 검색과 같습니다 (요금: Nearby Search Pro) */
+async function nearbyJapan(lat: number, lng: number, key: string) {
+  const data = await google(`${GOOGLE}/places:searchNearby`, SEARCH_FIELDS, key, {
+    method: 'POST',
+    body: JSON.stringify({
+      includedTypes: ['cafe', 'coffee_shop', 'coffee_roastery'],
+      languageCode: 'ja',
+      regionCode: 'JP',
+      maxResultCount: 15,
+      rankPreference: 'DISTANCE',
+      locationRestriction: {
+        circle: { center: { latitude: lat, longitude: lng }, radius: NEARBY_RADIUS_M },
+      },
+    }),
+  })
+  return toGoogleResults(data?.places)
+}
+
 async function searchJapan(query: string, key: string) {
   const data = await google(`${GOOGLE}/places:searchText`, SEARCH_FIELDS, key, {
     method: 'POST',
@@ -195,23 +254,16 @@ async function searchJapan(query: string, key: string) {
       locationRestriction: JAPAN,
     }),
   })
-  return (
-    ((data?.places ?? []) as GooglePlace[])
-      // 사각형에 한국·러시아 일부도 들어가므로, 주소의 나라가 일본인 곳만 남깁니다
-      .filter((p) => p.id && p.displayName?.text && p.location && inJapan(p))
-      .map((p) => ({
-        provider: 'google',
-        placeId: p.id,
-        name: p.displayName!.text,
-        address: p.formattedAddress ?? '',
-        roadAddress: null,
-        lat: p.location!.latitude,
-        lng: p.location!.longitude,
-        category: p.primaryTypeDisplayName?.text ?? '',
-        isCafe: (p.types ?? []).some((t) => t === 'cafe' || t === 'coffee_shop'),
-        components: components(p),
-      }))
-  )
+  return toGoogleResults(data?.places)
+}
+
+/** 요청의 좌표. 숫자가 아니거나 범위를 벗어나면 null */
+function point(body: Record<string, unknown>): { lat: number; lng: number } | null {
+  const { lat, lng } = body
+  if (typeof lat !== 'number' || typeof lng !== 'number') return null
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180)
+    return null
+  return { lat, lng }
 }
 
 async function detailsJapan(placeId: string, key: string) {
@@ -247,8 +299,9 @@ Deno.serve(async (req) => {
     return json({ error: 'bad_request' }, 400)
   }
 
-  const isGoogle = (body.action === 'search' && body.country === 'JP') || body.action === 'details'
-  if (body.action === 'search' && body.country !== 'KR' && body.country !== 'JP')
+  const byCountry = body.action === 'search' || body.action === 'nearby'
+  const isGoogle = (byCountry && body.country === 'JP') || body.action === 'details'
+  if (byCountry && body.country !== 'KR' && body.country !== 'JP')
     return json({ error: 'country_not_supported' }, 400)
   const key = secret(isGoogle ? 'CN_GOOGLE_PLACES_KEY' : 'CN_KAKAO_REST_KEY')
   if (!key) return json({ error: 'not_configured' }, 500)
@@ -268,16 +321,19 @@ Deno.serve(async (req) => {
       return json({ place: await detailsJapan(placeId, key) })
     }
     if (body.action === 'reverse') {
-      const lat = Number(body.lat)
-      const lng = Number(body.lng)
-      if (
-        !Number.isFinite(lat) ||
-        !Number.isFinite(lng) ||
-        Math.abs(lat) > 90 ||
-        Math.abs(lng) > 180
-      )
-        return json({ error: 'bad_request' }, 400)
-      return json({ address: await reverseKorea(lat, lng, key) })
+      const at = point(body)
+      if (!at) return json({ error: 'bad_request' }, 400)
+      return json({ address: await reverseKorea(at.lat, at.lng, key) })
+    }
+    if (body.action === 'nearby') {
+      const at = point(body)
+      if (!at) return json({ error: 'bad_request' }, 400)
+      return json({
+        results:
+          body.country === 'JP'
+            ? await nearbyJapan(at.lat, at.lng, key)
+            : await nearbyKorea(at.lat, at.lng, key),
+      })
     }
     if (body.action === 'building') {
       const query = typeof body.query === 'string' ? body.query.trim().slice(0, 200) : ''
