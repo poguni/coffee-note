@@ -51,6 +51,7 @@ DB 구조는 `supabase/migrations/`에 SQL 파일로 남깁니다. 파일 이름
 | `20261222135652_cn_cafe_coords_optional.sql` | 구글에서 없어진 매장의 좌표를 비울 수 있게 함 |
 | `20261225104609_cn_bean_purchases.sql` | 원두 구매 기록 테이블, RLS, 권한 |
 | `20261225104611_cn_collections.sql` | 지역 컬렉션 테이블 2개(`cn_collections`, `cn_collection_cafes`), RLS, 권한 |
+| `20261225115058_cn_wishlist_details.sql` | 가 보고 싶은 카페의 별점·다녀온 표시·순서 열(`cn_cafes`) |
 
 새 마이그레이션을 적용하는 순서는 다음과 같습니다.
 
