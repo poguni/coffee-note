@@ -49,7 +49,7 @@ export function BeanPicker({
             onChange={(e) => setQuery(e.target.value)}
           />
         </div>
-        {found.length === 0 && <p role="status">‘{query.trim()}’로 찾은 원두가 없어요.</p>}
+        {found.length === 0 && <p role="status">‘{query.trim()}’에 맞는 원두가 없어요.</p>}
         <ul className={styles.list} aria-label="마셨던 원두">
           {found.map(({ bean, records }) => (
             <li key={bean.id}>

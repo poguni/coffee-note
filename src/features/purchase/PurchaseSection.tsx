@@ -132,7 +132,7 @@ export function PurchaseSection({ cafe }: { cafe: Cafe }) {
       {removing && (
         <ConfirmDialog
           title="구매 기록을 지울까요?"
-          message={`‘${removing.name}’ 구매 기록을 지웁니다. 되돌릴 수 없어요.`}
+          message={`‘${removing.name}’ 구매 기록을 지워요. 되돌릴 수 없어요.`}
           confirmLabel="지우기"
           onClose={() => setRemoving(null)}
           onConfirm={async () => {

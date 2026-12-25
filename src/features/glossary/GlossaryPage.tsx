@@ -201,7 +201,7 @@ function NotFound({ title }: { title: string }) {
     <section className={ui.panel}>
       <h1>그런 용어는 없어요</h1>
       <Link to="/glossary" className={ui.btnSecondary}>
-        {title}로 돌아가기
+        {title}으로 돌아가기
       </Link>
     </section>
   )

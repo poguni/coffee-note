@@ -55,7 +55,7 @@ describe('홈 요약 4칸', () => {
   })
 
   test('지난달 대비 글자', () => {
-    expect(monthDiffText(3, 1)).toBe('지난달보다 2번 더')
+    expect(monthDiffText(3, 1)).toBe('지난달보다 2번 많아요')
     expect(monthDiffText(2, 2)).toBe('지난달과 같아요')
   })
 })

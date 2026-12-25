@@ -79,7 +79,7 @@ test.describe('M9 카페 추천', () => {
     expect(await axe(page)).toEqual([])
 
     await page.getByRole('button', { name: '喫茶ソワレ 지도에서 찾아 담기' }).click()
-    const picker = page.getByRole('dialog', { name: '가 보고 싶은 곳 찾기' })
+    const picker = page.getByRole('dialog', { name: '가 보고 싶은 카페 찾기' })
     await expect(picker.getByRole('radio', { name: /일본/ })).toBeChecked()
     await picker.getByRole('button', { name: /喫茶ソワレ/ }).click()
     const confirm = page.getByRole('dialog', { name: '매장 확인' })

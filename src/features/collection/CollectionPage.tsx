@@ -121,7 +121,7 @@ export function CollectionPage() {
       {open === 'delete' && (
         <ConfirmDialog
           title="컬렉션을 지울까요?"
-          message={`‘${collection.name}’ 컬렉션을 지웁니다. 담긴 매장과 기록은 그대로 남아요.`}
+          message={`‘${collection.name}’ 컬렉션을 지워요. 담긴 매장과 기록은 그대로 남아요.`}
           confirmLabel="지우기"
           onClose={() => setOpen(null)}
           onConfirm={async () => {

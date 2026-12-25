@@ -5,7 +5,7 @@ import { recordKeys } from '../record/api'
 import type { CafeChoice } from '../record/types'
 
 const SAVED_MESSAGE = {
-  saved: (name: string) => `‘${name}’을(를) 가 보고 싶은 곳에 담았어요.`,
+  saved: (name: string) => `‘${name}’을(를) 가 보고 싶은 카페에 담았어요.`,
   already: (name: string) => `‘${name}’은(는) 이미 담아 둔 곳이에요.`,
   visited: (name: string) => `‘${name}’은(는) 이미 다녀온 매장이에요. 지도에서 볼 수 있어요.`,
 }

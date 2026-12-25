@@ -118,7 +118,7 @@ export function SettingsPage() {
         )}
         <div className={styles.row}>
           <div>
-            <span className={styles.rowTitle}>처음 시음 가이드</span>
+            <span className={styles.rowTitle}>첫 시음 가이드</span>
             <p className={styles.help}>커피를 맛보는 5단계를 카드로 보여 줘요.</p>
           </div>
           <button

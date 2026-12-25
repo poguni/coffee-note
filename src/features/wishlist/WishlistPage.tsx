@@ -343,8 +343,8 @@ export function WishlistPage() {
       )}
       {removing && (
         <ConfirmDialog
-          title="가 보고 싶은 곳에서 뺄까요?"
-          message={`‘${removing.cafe.name}’을(를) 목록과 지도에서 뺍니다. 지역 컬렉션에 담아 두었다면 거기서도 빠질 수 있어요.`}
+          title="가 보고 싶은 카페에서 뺄까요?"
+          message={`‘${removing.cafe.name}’을(를) 목록과 지도에서 빼요. 지역 컬렉션에 담아 두었다면 거기서도 빠질 수 있어요.`}
           confirmLabel="빼기"
           onClose={() => setRemoving(null)}
           onConfirm={async () => {

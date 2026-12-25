@@ -41,7 +41,7 @@ test.describe('M3 한일 지도와 가 보고 싶은 카페', () => {
     await expect(page.getByRole('heading', { name: '아직 담아 둔 카페가 없어요' })).toBeVisible()
 
     await page.getByRole('button', { name: '매장 찾아 담기' }).click()
-    const picker = page.getByRole('dialog', { name: '가 보고 싶은 곳 찾기' })
+    const picker = page.getByRole('dialog', { name: '가 보고 싶은 카페 찾기' })
     await picker.getByRole('radio', { name: /일본/ }).check()
     await picker.getByRole('searchbox', { name: '매장 이름이나 동네' }).fill('喫茶')
     await picker.getByRole('button', { name: /喫茶ソワレ/ }).click()
@@ -50,7 +50,7 @@ test.describe('M3 한일 지도와 가 보고 싶은 카페', () => {
     await confirm.getByRole('button', { name: '이 매장 담기' }).click()
 
     await expect(page.getByRole('status').filter({ hasText: '담았어요' })).toHaveText(
-      '‘喫茶ソワレ’을(를) 가 보고 싶은 곳에 담았어요.',
+      '‘喫茶ソワレ’을(를) 가 보고 싶은 카페에 담았어요.',
     )
     expect(server.db.cn_cafes).toHaveLength(1)
     expect(server.db.cn_cafes[0]).toMatchObject({
@@ -123,7 +123,7 @@ test.describe('M3 한일 지도와 가 보고 싶은 카페', () => {
     await page.goto('/wishlist')
 
     await page.getByRole('button', { name: '매장 찾아 담기' }).click()
-    const picker = page.getByRole('dialog', { name: '가 보고 싶은 곳 찾기' })
+    const picker = page.getByRole('dialog', { name: '가 보고 싶은 카페 찾기' })
     // 담기 모드에서는 저장한 매장 목록을 보여 주지 않음
     await expect(picker.getByRole('heading', { name: '저장한 매장' })).toBeHidden()
     await picker.getByRole('searchbox', { name: '매장 이름이나 동네' }).fill('모노')
@@ -134,7 +134,7 @@ test.describe('M3 한일 지도와 가 보고 싶은 카페', () => {
     expect(server.db.cn_cafes.find((c) => c.provider === 'kakao')?.is_wishlist).toBe(false)
 
     await page.getByRole('button', { name: '喫茶ソワレ 빼기' }).click()
-    const ask = page.getByRole('dialog', { name: '가 보고 싶은 곳에서 뺄까요?' })
+    const ask = page.getByRole('dialog', { name: '가 보고 싶은 카페에서 뺄까요?' })
     await ask.getByRole('button', { name: '빼기' }).click()
     await expect(page.getByRole('heading', { name: '아직 담아 둔 카페가 없어요' })).toBeVisible()
     expect(server.db.cn_cafes.map((c) => c.name)).toEqual(['모노 로스터스'])

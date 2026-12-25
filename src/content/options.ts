@@ -132,7 +132,7 @@ export function qualityLabel(stored: string): string {
 export const YES_MAYBE_NO: Choice[] = [
   { id: 'yes', label: '예' },
   { id: 'maybe', label: '글쎄' },
-  { id: 'no', label: '아니오' },
+  { id: 'no', label: '아니요' },
 ]
 
 export function yesMaybeNoLabel(id: string | null) {

@@ -118,7 +118,7 @@ test.describe('M2 한 잔 상세 2차', () => {
     await expect(page.getByText('빠른 기록만 있어요')).toHaveCount(0)
     await expect(page.getByRole('heading', { name: /강도 평가/ })).toBeVisible()
     await expect(page.getByRole('img', { name: '바디 2단계, 진한 차' })).toBeVisible()
-    await expect(page.getByRole('img', { name: '산미 4단계, 밝고 생기' })).toBeVisible()
+    await expect(page.getByRole('img', { name: '산미 4단계, 밝고 생기 있음' })).toBeVisible()
     await expect(page.getByText('에티오피아 · 구지')).toBeVisible()
     await expect(page.getByRole('list', { name: '향미' })).toContainText('꽃 · 자스민')
     await expect(page.getByRole('list', { name: '질 체크' })).toContainText('실키함')

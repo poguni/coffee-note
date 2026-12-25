@@ -3,7 +3,7 @@ export const CAFE_TASTES = [
   { id: 'specialty', label: '스페셜티 매장', prompt: '스페셜티 커피 전문 매장' },
   { id: 'roastery', label: '직접 볶는 로스터리', prompt: '원두를 직접 볶는 로스터리' },
   { id: 'handdrip', label: '핸드드립', prompt: '핸드드립(푸어오버) 커피가 좋은 곳' },
-  { id: 'espresso', label: '에스프레소·라테', prompt: '에스프레소와 우유 음료가 좋은 곳' },
+  { id: 'espresso', label: '에스프레소·라떼', prompt: '에스프레소와 우유 음료가 좋은 곳' },
   { id: 'light', label: '산뜻한 약배전', prompt: '산미가 산뜻한 약배전 커피를 내는 곳' },
   { id: 'dark', label: '진한 강배전', prompt: '쓴맛과 바디가 진한 강배전 커피를 내는 곳' },
   { id: 'signature', label: '시그니처 음료', prompt: '그 집만의 시그니처 음료가 있는 곳' },

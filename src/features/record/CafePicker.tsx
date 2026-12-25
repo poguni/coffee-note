@@ -112,7 +112,7 @@ export function CafePicker({
               : confirming
                 ? '매장 확인'
                 : purpose === 'wishlist'
-                  ? '가 보고 싶은 곳 찾기'
+                  ? '가 보고 싶은 카페 찾기'
                   : '매장 찾기'}
           </h2>
         </header>
@@ -204,7 +204,7 @@ export function CafePicker({
                 )}
                 {search.data && search.data.length === 0 && (
                   <p role="status">
-                    ‘{q}’로 찾은 매장이 없어요.{' '}
+                    ‘{q}’에 맞는 매장이 없어요.{' '}
                     {country === 'KR'
                       ? '다른 이름으로 찾거나 지도에서 직접 지정해 주세요.'
                       : '일본어나 영어 이름으로도 찾아보세요.'}

@@ -46,9 +46,9 @@ export function homeSummary(records: DrinkRecord[], today = new Date()): HomeSum
   }
 }
 
-/** "지난달보다 2번 더" / "지난달과 같아요" / "지난달보다 1번 적어요" */
+/** "지난달보다 2번 많아요" / "지난달과 같아요" / "지난달보다 1번 적어요" */
 export function monthDiffText(thisMonth: number, lastMonth: number): string {
   const diff = thisMonth - lastMonth
   if (diff === 0) return '지난달과 같아요'
-  return diff > 0 ? `지난달보다 ${diff}번 더` : `지난달보다 ${-diff}번 적어요`
+  return diff > 0 ? `지난달보다 ${diff}번 많아요` : `지난달보다 ${-diff}번 적어요`
 }
