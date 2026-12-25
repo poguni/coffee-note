@@ -112,6 +112,15 @@ for (const theme of ['roastery', 'lab', 'kissaten']) {
       lng: 127.1,
       is_wishlist: true,
     })
+    insertRow(db, 'cn_bean_purchases', {
+      cafe_id: kr.cafeId,
+      name: '구지 함벨라',
+      price: 18000,
+      currency: 'KRW',
+      weight_g: 200,
+      roasted_on: '2026-12-10',
+      memo: '핸드드립용',
+    })
     await setStoredTheme(page, theme)
     await loginAsFake(
       page,
@@ -134,6 +143,7 @@ for (const theme of ['roastery', 'lab', 'kissaten']) {
       ['/taste', 'main'],
       ['/taste/recap', 'main'],
       ['/taste/badges', 'main'],
+      ['/purchases', 'main'],
       ['/settings', 'main'],
       ['/new', 'dialog[open]'],
       [`/drinks/${kr.drinkId}/edit`, 'dialog[open]'],

@@ -53,7 +53,7 @@ export async function saveWishlist(choice: CafeChoice): Promise<WishSaveResult> 
 
 /**
  * 가 보고 싶은 곳에서 빼기. 방문 기록이 없는 매장이라 매장째 지웁니다.
- * 그 사이 다른 기기에서 기록을 남겼다면(외래 키 23503) 표시만 끕니다.
+ * 산 원두가 있거나 그 사이 다른 기기에서 기록을 남겼다면(외래 키 23503) 표시만 끕니다.
  */
 export async function removeWishlist(cafeId: string): Promise<void> {
   const del = await supabase.from('cn_cafes').delete().eq('id', cafeId)
@@ -84,7 +84,9 @@ export async function refreshStaleCoords(now = Date.now()): Promise<number> {
   const cutoff = new Date(now - REFRESH_AFTER_DAYS * DAY_MS).toISOString()
   const { data, error } = await supabase
     .from('cn_cafes')
-    .select('id, provider_place_id, coords_fetched_at, visits:cn_visits(id)')
+    .select(
+      'id, provider_place_id, coords_fetched_at, visits:cn_visits(id), purchases:cn_bean_purchases(id)',
+    )
     .eq('provider', 'google')
     .lt('coords_fetched_at', cutoff)
     .order('coords_fetched_at', { ascending: true })
@@ -96,12 +98,13 @@ export async function refreshStaleCoords(now = Date.now()): Promise<number> {
     provider_place_id: string | null
     coords_fetched_at: string | null
     visits: unknown[]
+    purchases: unknown[]
   }[]
   for (const row of rows) {
     if (!row.provider_place_id || !isStale(row.coords_fetched_at, now)) continue
     try {
       const place = await googlePlaceDetails(row.provider_place_id)
-      if (!place && row.visits.length === 0) {
+      if (!place && row.visits.length === 0 && row.purchases.length === 0) {
         // 구글에서 없어진 장소를 가 보고 싶은 곳으로만 담아 두었다면 매장째 지웁니다
         await removeWishlist(row.id)
         updated += 1

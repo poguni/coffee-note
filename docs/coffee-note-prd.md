@@ -101,7 +101,7 @@
 | R-05 | 기록 상태 표시 | 빠른 기록만 있는 기록에 "보완 필요" 배지를 붙이고, 상세 화면에 "빠른 기록만 있어요"를 표시해 보완하도록 유도 | P0 |
 | R-06 | 임시 저장 | 작성 중 앱을 닫아도 초안 보존 (기기 로컬 저장) | P1 |
 | R-07 | 원두 재사용 | 한 번 입력한 원두를 다른 기록에서 검색해 불러오기 | P1 |
-| R-08 | 원두 구매 기록 | 매장에서 원두를 샀을 때 구매일, 가격, 로스팅 날짜 기록 | P2 |
+| R-08 | 원두 구매 기록 | 매장에서 원두를 샀을 때 구매일, 가격, 용량, 로스팅 날짜, 메모 기록 | P2 |
 
 ### 4.2 평가
 
@@ -585,6 +585,26 @@
 | is_cover | boolean | 대표 사진 여부 |
 | sort_order | smallint | 순서 |
 | created_at | timestamptz | |
+
+**`cn_bean_purchases` 원두 구매**
+
+| 컬럼 | 타입 | 설명 |
+|---|---|---|
+| id | uuid (PK) | |
+| user_id | uuid | |
+| cafe_id | uuid | cn_cafes 참조 |
+| name | text | 원두 이름 |
+| purchased_on | date | 구매일 |
+| price | integer | 가격 |
+| currency | text | 'KRW', 'JPY' |
+| weight_g | integer | 용량 (g) |
+| roasted_on | date | 로스팅 날짜 |
+| memo | text | 메모 |
+| created_at, updated_at | timestamptz | |
+
+**`cn_collections` 지역 컬렉션**, **`cn_collection_cafes` 컬렉션에 담긴 매장**
+
+컬렉션은 이름(`name`)을 갖고, 담긴 매장은 (`collection_id`, `cafe_id`)로 잇는다. 컬렉션을 지워도 매장과 기록은 남는다.
 
 ### 9.3 제약과 보안
 

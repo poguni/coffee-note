@@ -13,6 +13,7 @@ export interface FakeDb {
   cn_drinks: Row[]
   cn_beans: Row[]
   cn_photos: Row[]
+  cn_bean_purchases: Row[]
   /** 올린 파일 경로와 형식 */
   uploads: { path: string; contentType: string }[]
   /** 지운 파일 경로 */
@@ -35,6 +36,7 @@ export function emptyDb(): FakeDb {
     cn_drinks: [],
     cn_beans: [],
     cn_photos: [],
+    cn_bean_purchases: [],
     uploads: [],
     removed: [],
     placeCalls: [],
@@ -98,6 +100,15 @@ export function insertRow(db: FakeDb, table: keyof FakeDb, values: Row): Row {
       qualities: [],
     })
   if (table === 'cn_photos') Object.assign(base, { drink_id: null, is_cover: false, sort_order: 0 })
+  if (table === 'cn_bean_purchases')
+    Object.assign(base, {
+      purchased_on: '2026-12-20',
+      price: null,
+      currency: null,
+      weight_g: null,
+      roasted_on: null,
+      memo: null,
+    })
   const row = { ...base, ...values }
   if (table === 'cn_drinks') row.seq = base.seq // 트리거처럼 순번은 서버가 정함
   ;(db[table] as Row[]).push(row)
@@ -208,6 +219,15 @@ async function handleRest(route: Route, db: FakeDb) {
       }))
     }
     if (table === 'cn_cafes') found = [...found].reverse()
+    // 산 원두: 매장을 붙이고 최근에 산 것 먼저
+    if (table === 'cn_bean_purchases' && params.get('select') !== '*')
+      found = found
+        .map((p) => ({ ...p, cafe: db.cn_cafes.find((c) => c.id === p.cafe_id) }) as Row)
+        .sort(
+          (a, b) =>
+            String(b.purchased_on).localeCompare(String(a.purchased_on)) ||
+            String(b.created_at).localeCompare(String(a.created_at)),
+        )
     // 지도·가 보고 싶은 카페: visits:cn_visits(..., drinks:cn_drinks(...), photos:cn_photos(...)) 임베드
     if (table === 'cn_cafes' && (params.get('select') ?? '').includes('visits:'))
       found = found.map((c) => ({
@@ -219,6 +239,7 @@ async function handleRest(route: Route, db: FakeDb) {
             drinks: db.cn_drinks.filter((d) => d.visit_id === v.id),
             photos: db.cn_photos.filter((p) => p.visit_id === v.id),
           })),
+        purchases: db.cn_bean_purchases.filter((p) => p.cafe_id === c.id),
       }))
     const offset = Number(params.get('offset') ?? 0)
     const limit = Number(params.get('limit') ?? 0)
@@ -253,8 +274,11 @@ async function handleRest(route: Route, db: FakeDb) {
   }
   if (method === 'DELETE') {
     const gone = rows.filter((r) => matches(r, params))
-    // 방문이 있는 매장은 지울 수 없음 (외래 키 on delete restrict)
-    if (table === 'cn_cafes' && gone.some((c) => db.cn_visits.some((v) => v.cafe_id === c.id)))
+    // 방문이나 산 원두가 있는 매장은 지울 수 없음 (외래 키 on delete restrict)
+    if (
+      table === 'cn_cafes' &&
+      gone.some((c) => [...db.cn_visits, ...db.cn_bean_purchases].some((v) => v.cafe_id === c.id))
+    )
       return route.fulfill({ status: 409, json: { code: '23503', message: 'foreign key' } })
     ;(db[table] as Row[]) = rows.filter((r) => !gone.includes(r))
     // 잔을 지우면 그 잔의 음료 사진은 연결만 풀립니다 (on delete set null)

@@ -116,6 +116,14 @@ export const routes = [
               import('../features/taste/BadgesPage').then((m) => ({ Component: m.BadgesPage })),
           },
           {
+            // 산 원두 모아 보기 (구현 계획 9-5)
+            path: '/purchases',
+            lazy: () =>
+              import('../features/purchase/PurchasesPage').then((m) => ({
+                Component: m.PurchasesPage,
+              })),
+          },
+          {
             // 가 보고 싶은 카페 (구현 계획 3-6)
             path: '/wishlist',
             lazy: () =>

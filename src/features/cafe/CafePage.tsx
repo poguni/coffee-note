@@ -10,6 +10,7 @@ import { longDate } from '../../lib/dates'
 import { cafeAddress, jaLang, mapAppLink } from '../../lib/places'
 import { CoffeeMap } from '../map/CoffeeMap'
 import { placeArea, type MapPlace } from '../map/places'
+import { PurchaseSection } from '../purchase/PurchaseSection'
 import { recordKeys, useAllRecords, useCoverUrls, useGooglePlaceAddress } from '../record/api'
 import type { DrinkRecord } from '../record/types'
 import { COUNTRY_LABELS, type Country } from '../settings/api'
@@ -18,7 +19,7 @@ import styles from './CafePage.module.css'
 
 /**
  * 매장 상세 (/cafes/:id, PRD L-04, 구현 계획 4-3):
- * 방문 기록 모음, 평균 점수, 작은 지도, 지도 앱에서 열기, 매장 이름·메모·특징 태그 고치기.
+ * 방문 기록 모음, 평균 점수, 작은 지도, 지도 앱에서 열기, 매장 이름·메모·특징 태그 고치기, 산 원두.
  */
 export function CafePage() {
   const { id } = useParams()
@@ -164,6 +165,8 @@ function CafeView({
       </section>
 
       <CafeNotes key={cafe.id} cafe={cafe} />
+
+      <PurchaseSection key={`purchase-${cafe.id}`} cafe={cafe} />
 
       <section aria-labelledby="cafe-records" className={styles.records}>
         <h2 id="cafe-records" className={styles.sectionTitle}>

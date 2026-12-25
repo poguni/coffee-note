@@ -252,6 +252,9 @@ Coffee Note/
 | `cn_beans` | `name`, `roaster`, `origin_country`, `origin_region`, `varieties text[]`, `process`, `roast_level check in (light, medium, dark)`, `roaster_notes text[]`, `is_blend bool` |
 | `cn_drinks` | `(visit_id, user_id) → cn_visits on delete cascade`, `bean_id → cn_beans on delete set null`, `seq int`(사용자별 순번, `unique (user_id, seq)`), `name`, `drink_type check in (black, milk, cream, signature, decaf)`, `temperature check in (hot, ice)`, `brew_method`, `size`, `price int`, `currency check (3자)`, `overall smallint not null check 1~10`, `reorder`, `intensity jsonb`, `qualities text[]`, `flavor_tags text[]`, `type_scores jsonb`, `blind_tags text[]`, `note` |
 | `cn_photos` | `(visit_id, user_id) → cn_visits on delete cascade`, `drink_id → cn_drinks on delete set null`, `kind check in (cafe, drink, bean)`, `storage_path`, `thumb_path`, `width`, `height`, `is_cover bool`, `sort_order` |
+| `cn_bean_purchases` | `(cafe_id, user_id) → cn_cafes on delete restrict`, `name`, `purchased_on date`, `price int`, `currency check (3자)`, `weight_g int`, `roasted_on date`, `memo` (2026-12-25, 9-5) |
+| `cn_collections` | `name`, `unique (id, user_id)` (2026-12-25, 9-6) |
+| `cn_collection_cafes` | `pk (collection_id, cafe_id)`, `(collection_id, user_id) → cn_collections on delete cascade`, `(cafe_id, user_id) → cn_cafes on delete cascade` (2026-12-25, 9-6) |
 
 - 트리거
   - `cn_drinks_seq`: 새 음료에 `cn_settings.last_drink_seq + 1`을 붙입니다. 카운터를 따로 두므로 한 잔을 지워도 번호를 다시 쓰지 않고, 설정 행 잠금으로 동시 저장에도 겹치지 않습니다. 고칠 때는 원래 번호를 지킵니다. (security definer, 사용자는 카운터 열에 쓸 권한이 없음)
@@ -543,7 +546,8 @@ P2 가운데 사용자가 고른 것부터 만듭니다(2026-12-24 선택: 연�
 | 9-2 | 앱에서 바로 묻기: 설정에 OpenRouter API 키와 모델 3단계(고성능·균형·저비용) | 완료 |
 | 9-3 | 추천받은 곳을 카카오·구글 검색으로 찾아 가 보고 싶은 곳에 담기 | 완료 |
 | 9-4 | 수집 배지(A-07): `/taste/badges`. 7가지 배지 20개, 받은 날과 다음 배지까지 남은 수 | 완료 |
-| 9-5 | 원두 구매 기록(R-08), 지역 컬렉션(M-10). DB 변경이 필요한지 먼저 확인 | 예정 |
+| 9-5 | 원두 구매 기록(R-08): 매장 상세의 '여기서 산 원두'와 모아 보기 `/purchases` | 완료 |
+| 9-6 | 지역 컬렉션(M-10). DB 표는 9-5와 함께 만들어 둠 | 예정 |
 
 **카페 추천에서 정한 것 (2026-12-25)**
 - 두 방식(앱에서 묻기, 직접 물어보고 붙여 넣기)은 같은 프롬프트와 같은 JSON 양식(`coffee-note-cafes`)을 씁니다. 취향을 고르지 않으면 대중적으로 인기 있는 카페를 부탁합니다.
@@ -556,6 +560,13 @@ P2 가운데 사용자가 고른 것부터 만듭니다(2026-12-24 선택: 연�
 - 배지: 기록한 잔(10·50·100), 한국 카페(5·10·30), 일본 카페(5·10·30), 다녀온 도시(3·5·10), 원두 산지(3·5·10개국), 가공 방식(3·5), 찾은 향미 범주(4·8·12). 수를 바꾸려면 `src/features/taste/badges.ts`의 `RULES`를 고칩니다.
 - DB에 저장하지 않고 기록에서 바로 셉니다. 기록을 고치거나 지우면 배지와 받은 날도 바뀝니다. 받은 날은 그 수를 채운 방문일입니다.
 - 가공 방식의 "기타"와 직접 적은 향미는 세지 않습니다. 블렌드 산지를 "에티오피아, 콜롬비아"처럼 적으면 나라마다 셉니다.
+
+**원두 구매 기록에서 정한 것 (2026-12-25)**
+- 새 표 `cn_bean_purchases`: 매장, 원두 이름, 구매일, 가격·통화, 용량(g), 로스팅 날짜, 메모. 용량과 메모는 사용자가 골랐습니다. 이름과 구매일만 필수입니다.
+- 적기·고치기·지우기는 매장 상세에서 하고, `/purchases`(내 취향의 '산 원두 보기')에서 모아 봅니다. 통화는 매장 나라를 따르고 원과 엔은 따로 더합니다. 음료 지출 통계에는 더하지 않습니다.
+- 마신 원두(`cn_beans`)와는 잇지 않습니다. 잔이 쓰지 않는 원두는 저절로 지워지는 규칙(R-07)과 부딪히기 때문입니다.
+- 산 원두가 있는 매장은 지워지지 않습니다. 가 보고 싶은 곳에서 빼면 표시만 꺼집니다. 구글에서 없어진 장소라면 방문 기록이 있는 매장처럼 구글 연결을 끊고 좌표만 비웁니다(M3의 좌표 갱신 규칙에 더함).
+- JSON 내보내기에 들어갑니다. CSV는 한 잔이 한 줄이라 넣지 않습니다.
 
 ---
 
@@ -628,6 +639,7 @@ git branch -M main
 | M8 | 끝 | `feat: 연말 결산과 공유 카드` |
 | M9 | 9-1~9-3 끝 | `feat: AI 카페 추천으로 가 보고 싶은 카페 찾기` |
 | M9 | 9-4 끝 | `feat: 기록으로 모으는 수집 배지` |
+| M9 | 9-5 끝 | `feat: 매장에서 산 원두 기록` |
 
 ---
 

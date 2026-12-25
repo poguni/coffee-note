@@ -64,8 +64,8 @@ export function ExportSection({ userId }: { userId: string }) {
         <div>
           <span className={styles.rowTitle}>JSON</span>
           <p className={styles.help} id="export-json">
-            가 보고 싶은 카페와 사진 정보(촬영 시각·위치)까지 모두 담은 백업이에요. 구글에서 찾은
-            매장의 좌표는 약관에 따라 빠져요.
+            가 보고 싶은 카페, 산 원두, 사진 정보(촬영 시각·위치)까지 모두 담은 백업이에요. 구글에서
+            찾은 매장의 좌표는 약관에 따라 빠져요.
           </p>
         </div>
         <button

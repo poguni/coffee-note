@@ -16,7 +16,14 @@ import type { Bean, Cafe, DrinkRecord, Photo } from '../record/types'
 /** 데이터 내보내기 (PRD B-04, 구현 계획 7-4). cn_ 표의 내 행만 읽습니다 */
 
 type Row = Record<string, unknown> & { id: string }
-const TABLES = ['cn_cafes', 'cn_visits', 'cn_beans', 'cn_drinks', 'cn_photos'] as const
+const TABLES = [
+  'cn_cafes',
+  'cn_visits',
+  'cn_beans',
+  'cn_drinks',
+  'cn_photos',
+  'cn_bean_purchases',
+] as const
 type Table = (typeof TABLES)[number]
 const PAGE = 1000
 
@@ -29,6 +36,7 @@ export interface Backup {
   cn_beans: Row[]
   cn_drinks: Row[]
   cn_photos: Row[]
+  cn_bean_purchases: Row[]
 }
 
 async function fetchTable(table: Table, userId: string): Promise<Row[]> {
@@ -68,7 +76,7 @@ export function cleanRow(row: Row): Row {
 
 export async function fetchBackup(userId: string): Promise<Backup> {
   const lists = await Promise.all(TABLES.map((t) => fetchTable(t, userId)))
-  const [cafes, visits, beans, drinks, photos] = lists.map((rows) => rows.map(cleanRow))
+  const [cafes, visits, beans, drinks, photos, purchases] = lists.map((rows) => rows.map(cleanRow))
   return {
     app: 'coffee-note',
     version: 1,
@@ -78,10 +86,11 @@ export async function fetchBackup(userId: string): Promise<Backup> {
     cn_beans: beans,
     cn_drinks: drinks,
     cn_photos: photos,
+    cn_bean_purchases: purchases,
   }
 }
 
-/** 표 다섯 개를 한 잔 단위로 잇습니다 (최근 방문 먼저, 한 방문 안에서는 기록한 순서) */
+/** 매장·방문·원두·잔·사진 표를 한 잔 단위로 잇습니다 (최근 방문 먼저, 한 방문 안에서는 기록한 순서) */
 export function backupRecords(b: Backup): DrinkRecord[] {
   const cafes = new Map(b.cn_cafes.map((c) => [c.id, c]))
   const beans = new Map(b.cn_beans.map((x) => [x.id, x]))

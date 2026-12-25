@@ -1,0 +1,61 @@
+/* 원두 구매 기록 (시안 없음: DESIGN.md 토큰과 부품 규칙으로) */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 14px;
+  background: var(--cn-surface-2);
+  border: 1px solid var(--cn-line);
+  border-radius: var(--cn-radius-sm);
+}
+.text {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.text p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.name {
+  font-family: var(--cn-font-display);
+  font-size: var(--cn-text-lg);
+  font-weight: 700;
+}
+.sub {
+  font-size: var(--cn-text-sm);
+  color: var(--cn-ink-muted);
+}
+.memo {
+  white-space: pre-wrap;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  gap: 14px;
+}
+.grid > * {
+  min-width: 0;
+}
+.cafeLink {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 4px;
+  min-height: var(--cn-touch);
+  font-weight: 700;
+}

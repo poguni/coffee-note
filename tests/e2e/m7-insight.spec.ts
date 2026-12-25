@@ -291,6 +291,7 @@ test.describe('M7 돌아보기와 지도 확장', () => {
     const { db } = thirtyDrinks()
     // 서버 정책이 뚫렸다고 가정해도 다른 사용자의 행은 파일에 넣지 않음
     insertRow(db, 'cn_beans', { name: '남의 원두', user_id: 'someone-else' })
+    insertRow(db, 'cn_bean_purchases', { cafe_id: db.cn_cafes[0].id, name: '산 원두' })
     insertRow(db, 'cn_photos', {
       visit_id: db.cn_visits[0].id,
       kind: 'cafe',
@@ -322,6 +323,7 @@ test.describe('M7 돌아보기와 지도 확장', () => {
     const data = JSON.parse(json.text) as Record<string, Record<string, unknown>[]>
     expect(data.cn_drinks).toHaveLength(30)
     expect(data.cn_beans.map((b) => b.name)).toEqual(['구지', '산토스'])
+    expect(data.cn_bean_purchases.map((b) => b.name)).toEqual(['산 원두'])
     expect(json.text).not.toContain('user_id')
     expect(json.text).not.toContain(FAKE_USER_ID)
     expect(data.cn_photos[0].storage_path).toBe('v/a.webp')

@@ -46,6 +46,11 @@ DB 구조는 `supabase/migrations/`에 SQL 파일로 남깁니다. 파일 이름
 | `20261220132542_cn_hardening.sql` | 코드 리뷰 반영: TRUNCATE 등 권한 회수, 기록 번호 카운터 보호(열 단위 권한), 사진 3장 제한을 옮기기에도 적용 |
 | `20261220150924_cn_road_address_photo_exif.sql` | 매장 도로명 주소·건물명 열, 사진 EXIF 열(exif·taken_at·lat·lng) |
 | `20261220154308_cn_photo_quality.sql` | 설정의 사진 화질 열(`photo_quality`: standard·medium·original)과 열 단위 쓰기 권한, 버킷 장당 한도 5MB → 50MB |
+| `20261222113448_cn_google_place_coords.sql` | 구글 매장 좌표를 받은 시각 열 |
+| `20261222132942_cn_wishlist_visit.sql` | 방문을 남기면 가 보고 싶은 곳 표시를 끄는 트리거 |
+| `20261222135652_cn_cafe_coords_optional.sql` | 구글에서 없어진 매장의 좌표를 비울 수 있게 함 |
+| `20261225104609_cn_bean_purchases.sql` | 원두 구매 기록 테이블, RLS, 권한 |
+| `20261225104611_cn_collections.sql` | 지역 컬렉션 테이블 2개(`cn_collections`, `cn_collection_cafes`), RLS, 권한 |
 
 새 마이그레이션을 적용하는 순서는 다음과 같습니다.
 
@@ -70,6 +75,8 @@ DB 구조는 `supabase/migrations/`에 SQL 파일로 남깁니다. 파일 이름
 | (보완 후) 사진을 3장 찬 방문으로 옮기기 거부, TRUNCATE 거부 | 통과 |
 | 매장·방문·음료가 있는 계정을 지워도 함께 지워지고 막히지 않음 (공용 계정 삭제 보호) | 통과 |
 | 적용 전후 `tn_` 행 수·여행 수첩 사진 파일 수 변화 없음 | 통과 |
+
+2026-12-25에 더한 테이블 3개도 같은 방법으로 검사했습니다: 다른 사용자의 조회 0건·수정 0건·끼워 넣기 거부, 로그인 전 접근 거부, TRUNCATE 거부, 산 원두가 있는 매장 삭제 거부, 계정을 지우면 함께 삭제. 모두 통과했습니다.
 
 `get_advisors`에 남은 경고는 모두 커피 노트와 관계없습니다.
 

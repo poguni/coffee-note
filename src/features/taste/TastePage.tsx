@@ -23,6 +23,11 @@ export function TastePage() {
     )
   const t = tasteSummary(records.data)
   const badges = badgeTotals(badgeGroups(records.data))
+  const purchasesLink = (
+    <Link to="/purchases" className={`${ui.btnSecondary} ${styles.recapLink}`}>
+      산 원두 보기
+    </Link>
+  )
 
   return (
     <div className={styles.page}>
@@ -32,9 +37,12 @@ export function TastePage() {
       </header>
 
       {t.drinks === 0 ? (
-        <p>
-          아직 기록이 없어요. <Link to="/new">첫 한 잔을 기록</Link>하면 취향이 쌓이기 시작해요.
-        </p>
+        <>
+          <p>
+            아직 기록이 없어요. <Link to="/new">첫 한 잔을 기록</Link>하면 취향이 쌓이기 시작해요.
+          </p>
+          {purchasesLink}
+        </>
       ) : (
         <>
           <dl className={styles.stats}>
@@ -62,6 +70,7 @@ export function TastePage() {
             <Link to="/taste/badges" className={`${ui.btnSecondary} ${styles.recapLink}`}>
               수집 배지 {badges.earned}/{badges.all}
             </Link>
+            {purchasesLink}
           </div>
           <ProfileSection records={records.data} />
           <FlavorCloud records={records.data} />

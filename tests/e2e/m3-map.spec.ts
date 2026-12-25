@@ -246,9 +246,20 @@ test.describe('M3 한일 지도와 가 보고 싶은 카페', () => {
       coords_fetched_at: old,
       is_wishlist: true,
     })
+    // 방문 없이 원두만 산 매장도 남기고 좌표만 지움
+    const shop = insertRow(db, 'cn_cafes', {
+      ...KYOTO_CAFE,
+      name: '사라진 원두 가게',
+      provider_place_id: 'ChIJ-gone',
+      coords_fetched_at: old,
+      is_wishlist: true,
+    })
+    insertRow(db, 'cn_bean_purchases', { cafe_id: shop.id, name: '교토 블렌드' })
     const server = await loginAsFake(page, undefined, { db })
     await page.goto('/map?tab=jp')
-    await expect.poll(() => server.db.cn_cafes.length).toBe(1)
+    await expect.poll(() => server.db.cn_cafes.length).toBe(2)
+    await expect.poll(() => server.db.cn_cafes[1].provider).toBe('manual')
+    expect(server.db.cn_cafes[1]).toMatchObject({ name: '사라진 원두 가게', lat: null, lng: null })
     await expect.poll(() => server.db.cn_cafes[0].provider).toBe('manual')
     expect(server.db.cn_cafes[0]).toMatchObject({
       provider_place_id: null,

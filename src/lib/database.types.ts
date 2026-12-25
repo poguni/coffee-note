@@ -14,6 +14,60 @@ export type Database = {
   }
   public: {
     Tables: {
+      cn_bean_purchases: {
+        Row: {
+          cafe_id: string
+          created_at: string
+          currency: string | null
+          id: string
+          memo: string | null
+          name: string
+          price: number | null
+          purchased_on: string
+          roasted_on: string | null
+          updated_at: string
+          user_id: string
+          weight_g: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          cafe_id: string
+          created_at?: string
+          currency?: string | null
+          id?: string
+          memo?: string | null
+          name: string
+          price?: number | null
+          purchased_on?: string
+          roasted_on?: string | null
+          updated_at?: string
+          user_id?: string
+          weight_g?: number | null
+        }
+        Update: {
+          cafe_id?: string
+          created_at?: string
+          currency?: string | null
+          id?: string
+          memo?: string | null
+          name?: string
+          price?: number | null
+          purchased_on?: string
+          roasted_on?: string | null
+          updated_at?: string
+          user_id?: string
+          weight_g?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cn_bean_purchases_cafe_id_user_id_fkey"
+            columns: ["cafe_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "cn_cafes"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       cn_beans: {
         Row: {
           created_at: string
@@ -131,6 +185,68 @@ export type Database = {
           provider_place_id?: string | null
           road_address?: string | null
           tags?: string[]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      cn_collection_cafes: {
+        Row: {
+          cafe_id: string
+          collection_id: string
+          created_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          cafe_id: string
+          collection_id: string
+          created_at?: string
+          user_id?: string
+        }
+        Update: {
+          cafe_id?: string
+          collection_id?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "cn_collection_cafes_cafe_id_user_id_fkey"
+            columns: ["cafe_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "cn_cafes"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "cn_collection_cafes_collection_id_user_id_fkey"
+            columns: ["collection_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "cn_collections"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      cn_collections: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
           updated_at?: string
           user_id?: string
         }
