@@ -7,6 +7,7 @@ import { supabase } from '../../lib/supabase'
 import { COUNTRIES, COUNTRY_LABELS, useSaveSettings, useSettings } from './api'
 import styles from './SettingsPage.module.css'
 import { ExportSection } from '../export/ExportSection'
+import { RestoreSection } from '../export/RestoreSection'
 import { AiSection } from '../recommend/AiSection'
 import { TastingGuide } from '../guide/TastingGuide'
 import { ThemePicker } from './ThemePicker'
@@ -176,6 +177,8 @@ export function SettingsPage() {
       {user && <AiSection key={user.id} userId={user.id} />}
 
       {user && <ExportSection userId={user.id} />}
+
+      {user && <RestoreSection userId={user.id} />}
 
       <section className={`${ui.panel} ${styles.section}`} aria-labelledby="account-title">
         <h2 id="account-title" className={styles.sectionTitle}>

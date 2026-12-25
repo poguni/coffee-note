@@ -15,8 +15,8 @@ import type { Bean, Cafe, DrinkRecord, Photo } from '../record/types'
 
 /** 데이터 내보내기 (PRD B-04, 구현 계획 7-4). cn_ 표의 내 행만 읽습니다 */
 
-type Row = Record<string, unknown> & { id: string }
-const TABLES = [
+export type Row = Record<string, unknown> & { id: string }
+export const TABLES = [
   'cn_cafes',
   'cn_visits',
   'cn_beans',
@@ -26,7 +26,7 @@ const TABLES = [
   'cn_collections',
   'cn_collection_cafes',
 ] as const
-type Table = (typeof TABLES)[number]
+export type Table = (typeof TABLES)[number]
 const PAGE = 1000
 
 export interface Backup {
