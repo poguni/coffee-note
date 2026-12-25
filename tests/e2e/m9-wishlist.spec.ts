@@ -41,8 +41,12 @@ function sixWishes() {
 const names = (page: Page) => page.getByRole('main').getByRole('heading', { level: 2 })
 const region = (page: Page, name: string) =>
   page.getByRole('group', { name: / 지역$/ }).getByRole('button', { name })
-/** 끄는 동안 저절로 스크롤되지 않게 목록을 화면 위쪽으로 올립니다 */
-const toTop = (handle: Locator) => handle.evaluate((el) => el.scrollIntoView({ block: 'start' }))
+/** 끄는 동안 저절로 스크롤되지 않게 목록을 화면 위쪽으로 올립니다. 줄 높이가 바뀌지 않게 글꼴을 먼저 기다립니다 */
+const toTop = (handle: Locator) =>
+  handle.evaluate(async (el) => {
+    await document.fonts.ready
+    el.scrollIntoView({ block: 'start' })
+  })
 
 test.describe('가 보고 싶은 카페: 지역·별점·다녀온 표시·순서', () => {
   for (const theme of ['roastery', 'lab', 'kissaten'])

@@ -34,11 +34,12 @@ export function SettingsPage() {
   // 이 기기의 커피 노트에서만 로그아웃합니다 (scope: 'local'). 다른 기기와 여행 수첩은 그대로 둡니다.
   async function logout() {
     setLogoutError(false)
-    const { error } = await supabase.auth.signOut({ scope: 'local' })
-    if (error) return setLogoutError(true)
-    // 이 기기에 저장해 둔 사진과 쓰던 기록도 지웁니다. AI 키는 AuthProvider가 지웁니다 (같이 쓰는 기기에서 다음 사람이 보거나 쓰지 않게)
+    // 이 기기에 저장해 둔 사진과 쓰던 기록을 먼저 지웁니다. AI 키는 AuthProvider가 지웁니다 (같이 쓰는 기기에서 다음 사람이 보거나 쓰지 않게)
+    // 이 기기의 로그인은 서버 응답과 상관없이 바로 풀려, 로그아웃한 뒤에 지우면 남을 수 있습니다
     await clearDrafts()
     await window.caches?.delete('cn-photos').catch(() => false)
+    const { error } = await supabase.auth.signOut({ scope: 'local' })
+    if (error) setLogoutError(true)
   }
 
   return (

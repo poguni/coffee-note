@@ -213,19 +213,25 @@ test.describe('M6 임시 저장 (R-06)', () => {
     await expect(page.getByText('쓰던 내용을 이어서')).toHaveCount(0)
   })
 
-  test('로그아웃하면 이 기기의 임시 저장을 지운다', async ({ page }) => {
-    await loginAsFake(page)
-    await page.goto('/new')
-    const dialog = page.getByRole('dialog', { name: '빠른 기록' })
-    await dialog.getByRole('textbox', { name: '무엇을 마셨나요?' }).fill('남기지 않을 커피')
-    await settle(page)
-    await page.goto('/settings')
-    await page.getByRole('button', { name: '로그아웃' }).click()
-    await expect(page).toHaveURL(/\/login/)
-    // 가짜 로그인 정보는 페이지를 열 때마다 다시 들어가므로 같은 계정으로 다시 열린 것과 같습니다
-    await page.goto('/new')
-    await expect(dialog.getByRole('textbox', { name: '무엇을 마셨나요?' })).toHaveValue('')
-  })
+  // 이 기기의 로그인은 서버 응답을 기다리지 않고 풀리므로, 응답이 없거나 끊겨도 지워져 있어야 합니다
+  for (const network of ['정상', '응답 없음', '끊김'])
+    test(`로그아웃하면 이 기기의 임시 저장을 지운다 (서버 ${network})`, async ({ page }) => {
+      await loginAsFake(page)
+      if (network !== '정상')
+        await page.route('**/auth/v1/logout**', (route) =>
+          network === '끊김' ? route.abort() : new Promise<void>(() => {}),
+        )
+      await page.goto('/new')
+      const dialog = page.getByRole('dialog', { name: '빠른 기록' })
+      await dialog.getByRole('textbox', { name: '무엇을 마셨나요?' }).fill('남기지 않을 커피')
+      await settle(page)
+      await page.goto('/settings')
+      await page.getByRole('button', { name: '로그아웃' }).click()
+      await expect(page).toHaveURL(/\/login/)
+      // 가짜 로그인 정보는 페이지를 열 때마다 다시 들어가므로 같은 계정으로 다시 열린 것과 같습니다
+      await page.goto('/new')
+      await expect(dialog.getByRole('textbox', { name: '무엇을 마셨나요?' })).toHaveValue('')
+    })
 })
 
 test.describe('M6 원두 재사용 (R-07)·원두 상세 (L-05)', () => {
