@@ -160,10 +160,13 @@ describe('탭', () => {
     expect(placesForTab(kr, 'all', true)).toHaveLength(1)
   })
 
-  test('처음 여는 탭: 마지막 탭, 없으면 기본 국가', () => {
-    expect(initialTab('all', 'KR')).toBe('all')
-    expect(initialTab(null, 'JP')).toBe('jp')
-    expect(initialTab(null, 'KR')).toBe('kr')
+  test('처음 여는 탭: 일본에 있으면 일본, 아니면 마지막 탭, 없으면 기본 국가', () => {
+    expect(initialTab('all', 'KR', null)).toBe('all')
+    expect(initialTab(null, 'JP', null)).toBe('jp')
+    expect(initialTab(null, 'KR', null)).toBe('kr')
+    expect(initialTab('kr', 'KR', 'JP')).toBe('jp')
+    // 한국에서 일본 여행을 준비하는 중이면 보던 탭 그대로
+    expect(initialTab('jp', 'KR', 'KR')).toBe('jp')
   })
 
   test('지도 머리말의 매장 수는 다녀온 곳만 센다', () => {

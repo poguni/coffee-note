@@ -4,6 +4,7 @@ import { useTheme } from '../../theme/ThemeContext'
 import { readStoredTheme } from '../../theme/themes'
 import { useAuth } from '../auth/AuthContext'
 import { ensureSettings, saveSettings, settingsKey } from './api'
+import { useHereCountry } from './hereCountry'
 
 /**
  * 로그인한 동안 테마를 계정(cn_settings)과 맞춥니다. 화면에는 아무것도 그리지 않습니다 (DESIGN.md 3.1).
@@ -17,6 +18,8 @@ export function SettingsSync() {
   const { syncTheme, onUserChange } = useTheme()
   const qc = useQueryClient()
   const userId = user?.id
+  // 매장 찾기와 지도를 열기 전에 지금 있는 나라를 미리 찾아 둡니다 (켠 기기에서만)
+  useHereCountry(userId !== undefined)
 
   useEffect(() => {
     if (!userId) return

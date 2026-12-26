@@ -15,6 +15,7 @@ import {
 } from '../../lib/places'
 import { formatDistance, type LatLng } from '../map/nearby'
 import { COUNTRIES, COUNTRY_LABELS, type Country, useSettings } from '../settings/api'
+import { useHereCountry } from '../settings/hereCountry'
 import { findSavedCafe, useMyCafes, useMyCafesNear } from './api'
 import styles from './CafePicker.module.css'
 import { countryAt, nearSuggestions } from './photoPlace'
@@ -73,7 +74,14 @@ export function CafePicker({
   const settings = useSettings()
   const photoCountry = photoAt && countryAt(photoAt)
   const [picked, setPicked] = useState<Country | null>(initial?.country ?? null)
-  const country = picked ?? photoCountry ?? settings.data?.defaultCountry ?? 'KR'
+  const { here } = useHereCountry()
+  // 가 보고 싶은 곳은 한국에서 일본 매장을 찾는 일이 많아, 일본에 있을 때만 현재 위치를 따릅니다
+  const hereCountry = purpose === 'record' || here === 'JP' ? here : null
+  const country = picked ?? photoCountry ?? hereCountry ?? settings.data?.defaultCountry ?? 'KR'
+  /** 찾거나 적기 시작하면, 늦게 온 현재 위치 때문에 나라가 바뀌지 않게 합니다 */
+  const keepCountry = () => {
+    if (!settings.isPending) setPicked(country)
+  }
   const [confirming, setConfirming] = useState<GooglePlaceResult | null>(null)
   const [pickError, setPickError] = useState<string | null>(null)
 
@@ -210,7 +218,10 @@ export function CafePicker({
                 autoComplete="off"
                 enterKeyHint="search"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  keepCountry()
+                  setQuery(e.target.value)
+                }}
               />
               <button type="submit" className={ui.btnPrimary}>
                 <Icon name="search" size={18} />
@@ -355,7 +366,14 @@ export function CafePicker({
               </>
             )}
 
-            <button type="button" className={ui.btnSecondary} onClick={() => setView('pin')}>
+            <button
+              type="button"
+              className={ui.btnSecondary}
+              onClick={() => {
+                keepCountry()
+                setView('pin')
+              }}
+            >
               <Icon name="pin" size={18} />
               지도에서 직접 위치 지정
             </button>

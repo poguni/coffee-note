@@ -5,6 +5,7 @@ import { clearDrafts } from '../../lib/drafts'
 import { PHOTO_QUALITIES, type PhotoQuality } from '../../lib/photo'
 import { supabase } from '../../lib/supabase'
 import { COUNTRIES, COUNTRY_LABELS, useSaveSettings, useSettings } from './api'
+import { HereCountryRow } from './HereCountryRow'
 import styles from './SettingsPage.module.css'
 import { ExportSection } from '../export/ExportSection'
 import { RestoreSection } from '../export/RestoreSection'
@@ -23,7 +24,7 @@ const QUALITY_OPTIONS: Record<PhotoQuality, { label: string; detail: string }> =
   },
 }
 
-/** 설정 (/settings): 디자인 테마, 입문 모드, 기본 국가, 사진 화질, 데이터 내보내기, 로그아웃, 앱 정보 (PRD 8장, 구현 계획 4-6) */
+/** 설정 (/settings): 디자인 테마, 입문 모드, 기본 국가, 현재 위치로 나라 고르기, 사진 화질, 데이터 내보내기, 로그아웃, 앱 정보 (PRD 8장, 구현 계획 4-6) */
 export function SettingsPage() {
   const { user } = useAuth()
   const { data: settings, isPending, isError } = useSettings()
@@ -118,6 +119,7 @@ export function SettingsPage() {
             )}
           </>
         )}
+        <HereCountryRow />
         <div className={styles.row}>
           <div>
             <span className={styles.rowTitle}>첫 시음 가이드</span>

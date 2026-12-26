@@ -150,8 +150,13 @@ export function placesForTab(places: MapPlace[], tab: MapTab, showWish: boolean)
   })
 }
 
-/** 처음 여는 탭: 마지막으로 본 탭, 없으면 기본 국가의 탭 */
-export function initialTab(lastMapTab: MapTab | null, defaultCountry: Country): MapTab {
+/** 처음 여는 탭: 지금 일본에 있으면 일본 탭, 아니면 마지막으로 본 탭, 없으면 기본 국가의 탭 (PRD 7.2) */
+export function initialTab(
+  lastMapTab: MapTab | null,
+  defaultCountry: Country,
+  here: Country | null,
+): MapTab {
+  if (here === 'JP') return 'jp'
   return lastMapTab ?? (defaultCountry === 'JP' ? 'jp' : 'kr')
 }
 

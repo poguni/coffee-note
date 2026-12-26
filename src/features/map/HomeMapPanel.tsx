@@ -4,6 +4,7 @@ import { CountryTabs } from '../../components/CountryTabs/CountryTabs'
 import { useTheme } from '../../theme/ThemeContext'
 import type { Theme } from '../../theme/themes'
 import { type MapTab, useSettings } from '../settings/api'
+import { useHereCountry } from '../settings/hereCountry'
 import { useMapPlaces } from './api'
 import { CoffeeMap } from './CoffeeMap'
 import { initialTab, journeyPath, placesForTab, visitedCounts } from './places'
@@ -29,9 +30,11 @@ export function HomeMapPanel({
   const { theme } = useTheme()
   const panelId = useId()
   const settings = useSettings()
+  const { here, locating } = useHereCountry()
   const [picked, setPicked] = useState<MapTab | null>(null)
   const tab =
-    picked ?? initialTab(settings.data?.lastMapTab ?? null, settings.data?.defaultCountry ?? 'KR')
+    picked ??
+    initialTab(settings.data?.lastMapTab ?? null, settings.data?.defaultCountry ?? 'KR', here)
   const places = useMapPlaces()
   const all = places.data ?? []
   const shown = placesForTab(all, tab, false)
@@ -52,7 +55,7 @@ export function HomeMapPanel({
         />
       </div>
       <div className={styles.map}>
-        {!settings.isPending && (
+        {!settings.isPending && !locating && (
           <CoffeeMap
             tab={tab}
             panelId={panelId}

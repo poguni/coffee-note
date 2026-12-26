@@ -8,6 +8,7 @@ import { useTheme } from '../../theme/ThemeContext'
 import type { Theme } from '../../theme/themes'
 import { useAuth } from '../auth/AuthContext'
 import { isMapTab, type MapTab, useSaveSettings, useSettings } from '../settings/api'
+import { useHereCountry } from '../settings/hereCountry'
 import { useMapPlaces } from './api'
 import { CoffeeMap } from './CoffeeMap'
 import { revealBelowMap } from './motion'
@@ -35,6 +36,7 @@ export function MapPage() {
   const { user } = useAuth()
   const panelId = useId()
   const settings = useSettings()
+  const { here: hereCountry, locating: findingCountry } = useHereCountry()
   const save = useSaveSettings(user?.id)
   const [params, setParams] = useSearchParams()
   const fromUrl = params.get('tab')
@@ -47,7 +49,11 @@ export function MapPage() {
     ? 'all'
     : isMapTab(fromUrl)
       ? fromUrl
-      : initialTab(settings.data?.lastMapTab ?? null, settings.data?.defaultCountry ?? 'KR')
+      : initialTab(
+          settings.data?.lastMapTab ?? null,
+          settings.data?.defaultCountry ?? 'KR',
+          hereCountry,
+        )
   const [showWish, setShowWish] = useState(true)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   // 여정선: 브루 랩은 시안대로 꺼 둔 채 시작하고, 원하면 켭니다 (DESIGN.md 6.6)
@@ -176,8 +182,8 @@ export function MapPage() {
           </p>
         )}
 
-        {/* 마지막 탭을 불러온 뒤에 지도를 그립니다 (다른 지도를 한 번 더 불러오지 않게) */}
-        {settings.isPending && !isMapTab(fromUrl) ? (
+        {/* 마지막 탭과 지금 있는 나라를 안 뒤에 지도를 그립니다 (다른 지도를 한 번 더 불러오지 않게) */}
+        {(settings.isPending || findingCountry) && !isMapTab(fromUrl) ? (
           <p role="status">지도를 준비하는 중…</p>
         ) : (
           <>
