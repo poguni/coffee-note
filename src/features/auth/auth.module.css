@@ -7,6 +7,40 @@
   gap: var(--cn-space-6);
   padding: var(--cn-space-8) var(--cn-space-4);
 }
+/*
+ * 페이퍼 아트 배경: 크래프트 색 그림이라 로스터리 크래프트 테마에만 둡니다.
+ * 넓은 화면은 가운데 빈 종이(그림 너비의 약 34%) 위에 로고와 카드가 놓입니다.
+ */
+:global([data-theme='roastery']) .screen {
+  background: #edd2a9 url('/coffee-note-home.webp') center / cover no-repeat;
+}
+/* 휴대폰: 그림의 하늘은 맨 위, 마을은 맨 아래에 붙이고 사이는 종이 색으로 이어, 내용이 길어도 그림을 가리지 않습니다 */
+@media (max-width: 640px) {
+  :global([data-theme='roastery']) .screen {
+    position: relative;
+    isolation: isolate;
+    justify-content: flex-start;
+    padding-top: 30vw;
+    padding-bottom: 52vw;
+    background: #ecc88e;
+  }
+  :global([data-theme='roastery']) .screen::before,
+  :global([data-theme='roastery']) .screen::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: 40vw;
+    background: url('/coffee-note-mobile.webp') top / 100% auto no-repeat;
+    mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  }
+  :global([data-theme='roastery']) .screen::after {
+    inset: auto 0 0;
+    height: 60vw;
+    background-position: bottom;
+    mask-image: linear-gradient(to top, #000 82%, transparent);
+  }
+}
 .brand {
   display: flex;
   flex-direction: column;
