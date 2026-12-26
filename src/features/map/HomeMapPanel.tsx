@@ -4,7 +4,7 @@ import { CountryTabs } from '../../components/CountryTabs/CountryTabs'
 import { useTheme } from '../../theme/ThemeContext'
 import type { Theme } from '../../theme/themes'
 import { type MapTab, useSettings } from '../settings/api'
-import { useHereCountry } from '../settings/hereCountry'
+import { useHereCountryAtOpen } from '../settings/hereCountry'
 import { useMapPlaces } from './api'
 import { CoffeeMap } from './CoffeeMap'
 import { initialTab, journeyPath, placesForTab, visitedCounts } from './places'
@@ -30,7 +30,7 @@ export function HomeMapPanel({
   const { theme } = useTheme()
   const panelId = useId()
   const settings = useSettings()
-  const { here, locating } = useHereCountry()
+  const { here, locating } = useHereCountryAtOpen()
   const [picked, setPicked] = useState<MapTab | null>(null)
   const tab =
     picked ??
@@ -55,7 +55,7 @@ export function HomeMapPanel({
         />
       </div>
       <div className={styles.map}>
-        {!settings.isPending && !locating && (
+        {!settings.isPending && (picked || !locating) && (
           <CoffeeMap
             tab={tab}
             panelId={panelId}
@@ -73,7 +73,7 @@ export function HomeMapPanel({
       </div>
       <p className={styles.note}>
         한국 {counts.KR}곳 · 일본 {counts.JP}곳을 방문했어요. 핀을 누르면 아래 상세가 바뀌어요.{' '}
-        <Link to={`/map?tab=${tab}`}>크게 보기</Link>
+        <Link to={locating && !picked ? '/map' : `/map?tab=${tab}`}>크게 보기</Link>
       </p>
     </section>
   )

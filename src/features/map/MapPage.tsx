@@ -8,7 +8,7 @@ import { useTheme } from '../../theme/ThemeContext'
 import type { Theme } from '../../theme/themes'
 import { useAuth } from '../auth/AuthContext'
 import { isMapTab, type MapTab, useSaveSettings, useSettings } from '../settings/api'
-import { useHereCountry } from '../settings/hereCountry'
+import { useHereCountryAtOpen } from '../settings/hereCountry'
 import { useMapPlaces } from './api'
 import { CoffeeMap } from './CoffeeMap'
 import { revealBelowMap } from './motion'
@@ -36,7 +36,7 @@ export function MapPage() {
   const { user } = useAuth()
   const panelId = useId()
   const settings = useSettings()
-  const { here: hereCountry, locating: findingCountry } = useHereCountry()
+  const { here: hereCountry, locating: findingCountry } = useHereCountryAtOpen()
   const save = useSaveSettings(user?.id)
   const [params, setParams] = useSearchParams()
   const fromUrl = params.get('tab')

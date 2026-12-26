@@ -1,5 +1,6 @@
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query'
 import { countryAt } from '../record/photoPlace'
+import { useState } from 'react'
 import type { Country } from './api'
 
 /**
@@ -65,16 +66,32 @@ export function useHereCountry(signedIn = true): { here: Country | null; locatin
     queryKey: KEY,
     queryFn: async () => {
       // 브라우저가 위치 사용을 묻는 창을 그대로 두어도 화면이 계속 기다리지 않게 합니다
-      const late = new Promise<Located>((r) => setTimeout(() => r('failed'), TIMEOUT_MS))
-      const found = await Promise.race([locate(), late])
+      const answer = locate()
+      const late = new Promise<'late'>((r) => setTimeout(() => r('late'), TIMEOUT_MS))
+      const first = await Promise.race([answer, late])
+      if (first === 'late')
+        void answer.then((found) => {
+          if (found === 'KR' || found === 'JP') qc.setQueryData<Country | null>(KEY, found)
+        })
+      const found = first === 'late' ? 'failed' : first
       if (found === 'denied') return null
       // 잠깐 못 찾은 것이면 앞서 찾은 나라를 그대로 씁니다
       return found === 'failed' ? (qc.getQueryData<Country | null>(KEY) ?? null) : found
     },
-    enabled: signedIn && readHereOn(),
+    // 끈 뒤 화면이 다시 그려지지 않아도 위치를 묻지 않도록, 그때그때 읽습니다
+    enabled: () => signedIn && readHereOn(),
     networkMode: 'always',
     staleTime: FRESH_MS,
     gcTime: Infinity,
   })
-  return { here: data ?? null, locating: isLoading }
+  // 찾는 중에 껐으면 늦게 온 답을 쓰지 않습니다
+  return { here: readHereOn() ? (data ?? null) : null, locating: isLoading }
+}
+
+/** 화면을 열 때의 나라 (지도용). 보는 중에 위치가 늦게 오거나 바뀌어도 탭이 넘어가지 않게 처음 값을 지킵니다 */
+export function useHereCountryAtOpen(): { here: Country | null; locating: boolean } {
+  const { here, locating } = useHereCountry()
+  const [opened, setOpened] = useState<{ here: Country | null } | null>(null)
+  if (!opened && !locating) setOpened({ here })
+  return { here: opened ? opened.here : here, locating: !opened && locating }
 }

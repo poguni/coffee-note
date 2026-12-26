@@ -112,6 +112,27 @@ test.describe('M10 현재 위치로 나라 고르기', () => {
     await expect(mapTab(page, /한국/)).toHaveAttribute('aria-selected', 'true', { timeout: 8000 })
   })
 
+  test('위치를 늦게 허용해도 보던 지도 탭은 그대로이고, 다시 열면 일본이다', async ({ page }) => {
+    await page.addInitScript(() => {
+      navigator.geolocation.getCurrentPosition = (ok) => {
+        ;(window as unknown as { answer: () => void }).answer = () =>
+          ok({ coords: { latitude: 35.68, longitude: 139.76 } } as GeolocationPosition)
+      }
+    })
+    await turnedOn(page)
+    await loginAsFake(page)
+    await page.goto('/map')
+    await expect(mapTab(page, /한국/)).toHaveAttribute('aria-selected', 'true', { timeout: 8000 })
+    await page.evaluate('window.answer()')
+    await page.waitForTimeout(300)
+    await expect(mapTab(page, /한국/)).toHaveAttribute('aria-selected', 'true')
+    // 앱 안에서 다른 화면에 갔다가 다시 엽니다
+    await page.getByRole('link', { name: '지역 컬렉션' }).click()
+    await expect(page).toHaveURL(/\/collections$/)
+    await page.getByRole('link', { name: /지도/ }).first().click()
+    await expect(mapTab(page, /일본/)).toHaveAttribute('aria-selected', 'true')
+  })
+
   for (const theme of ['roastery', 'lab', 'kissaten'])
     test(`켠 화면: 가로 스크롤 없음, 접근성 위반 없음 (${theme})`, async ({ page, context }) => {
       await standAt(context, TOKYO)
