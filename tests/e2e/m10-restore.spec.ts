@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import AxeBuilder from '@axe-core/playwright'
-import type { Page } from '@playwright/test'
+import type { Page, Route } from '@playwright/test'
 import { emptyDb, type FakeDb, insertRow, seedRecord } from './fakeDb'
 import { expect, FAKE_USER, loginAsFake, setStoredTheme, test } from './fixtures'
 
@@ -111,7 +111,7 @@ test.describe('M10 백업 불러오기 (B-04)', () => {
 
     await section(page).getByRole('button', { name: '불러오기', exact: true }).click()
     await expect(section(page).getByRole('status')).toHaveText(
-      '불러왔어요: 기록 2잔, 매장 2곳, 원두 1개, 산 원두 1개, 컬렉션 1개, 컬렉션에 담은 매장 1곳, 사진 1장. 사진 1장은 파일이 남아 있지 않아 되살리지 못했어요.',
+      '불러왔어요: 기록 2잔, 매장 2곳, 원두 1개, 산 원두 1개, 컬렉션 1개, 컬렉션에 담은 매장 1곳, 사진 1장. 사진 1장은 파일이 없거나 망가져 되살리지 못했어요.',
     )
     const after = [...before]
     after[TABLES.indexOf('cn_photos')] = 1
@@ -208,7 +208,7 @@ test.describe('M10 백업 불러오기 (B-04)', () => {
     await loginAsFake(page)
     await page.goto('/settings')
     await pick(page, { name: 'a.json', mimeType: 'application/json', buffer: Buffer.from('{}') })
-    await expect(section(page).getByRole('alert')).toContainText('JSON 백업 파일이 아니에요')
+    await expect(section(page).getByRole('alert')).toContainText('커피 노트의 백업 파일이 아니에요')
     await expect(section(page).getByRole('button', { name: '불러오기', exact: true })).toHaveCount(
       0,
     )
@@ -228,4 +228,196 @@ test.describe('M10 백업 불러오기 (B-04)', () => {
       ).toBeLessThanOrEqual(0)
       expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([])
     })
+})
+
+/** 사진 저장소 대역: 올리고 받은 내용이 그대로 남습니다 */
+async function photoStore(page: Page) {
+  const files = new Map<string, Buffer>()
+  const types = new Map<string, string>()
+  await page.route('**/storage/v1/object/**', (route) => {
+    const req = route.request()
+    const path = decodeURIComponent(new URL(req.url()).pathname)
+      .replace(/^.*\/storage\/v1\/object\//, '')
+      .replace(/^cn-photos\//, '')
+    if (path === 'sign/cn-photos') {
+      const { paths } = req.postDataJSON() as { paths: string[] }
+      return route.fulfill({
+        json: paths.map((p) =>
+          files.has(p)
+            ? { path: p, signedURL: `/object/sign/cn-photos/${p}?token=fake`, error: null }
+            : { path: p, signedURL: null, error: 'Either the object does not exist' },
+        ),
+      })
+    }
+    if (req.method() === 'GET') {
+      const body = files.get(path)
+      return body
+        ? route.fulfill({ contentType: 'image/webp', body })
+        : route.fulfill({
+            status: 400,
+            json: { statusCode: '404', error: 'not_found', message: 'Object not found' },
+          })
+    }
+    if (files.has(path))
+      return route.fulfill({ status: 400, json: { statusCode: '409', error: 'Duplicate' } })
+    files.set(path, req.postDataBuffer()!)
+    types.set(path, req.headers()['content-type'])
+    return route.fulfill({ json: { Key: path, Id: path } })
+  })
+  return { files, types }
+}
+
+const PHOTO_FILES = ['a.webp', 'at.webp', 'lt.webp'].map((n) => `${FAKE_USER.id}/v/${n}`)
+
+test.describe('M10 사진까지 백업 (B-04)', () => {
+  /** 사진 한 장은 파일 둘 다 있고, 한 장은 보기용 파일이 이미 사라진 계정에서 ZIP을 받습니다 */
+  async function zipBackup(page: Page) {
+    const db = seeded()
+    const store = await loginAsFake(page, undefined, { db }).then(() => photoStore(page))
+    for (const path of PHOTO_FILES)
+      store.files.set(path, Buffer.from(`사진 ${path.split('/').at(-1)}`))
+    await page.goto('/settings')
+    const [file] = await Promise.all([
+      page.waitForEvent('download'),
+      page.getByRole('button', { name: '사진까지 받기' }).click(),
+    ])
+    expect(file.suggestedFilename()).toMatch(/^coffee-note-\d{4}-\d{2}-\d{2}\.zip$/)
+    await expect(
+      page.getByRole('region', { name: '데이터 내보내기' }).getByRole('status'),
+    ).toHaveText(
+      /^2잔의 기록과 사진 1장을 coffee-note-.*\.zip 파일\(0\.1MB\)로 만들었어요\. 사진 1장은 서버에 파일이 없어 담지 못했어요\.$/,
+    )
+    const buffer = await readFile(await file.path())
+    return { db, ...store, zip: { name: 'b.zip', mimeType: 'application/zip', buffer } }
+  }
+
+  test('기록과 사진 파일을 모두 잃어도 ZIP으로 되살린다', async ({ page }) => {
+    const { db, files, types, zip } = await zipBackup(page)
+    expect(zip.buffer.includes(FAKE_USER.id + '/')).toBe(false)
+    const saved = new Map(files)
+    files.clear()
+    for (const t of TABLES) (db[t] as unknown[]).length = 0
+
+    await pick(page, zip)
+    await expect(section(page).getByRole('status')).toContainText(
+      '컬렉션에 담은 매장 1곳, 사진 1장.',
+    )
+    await expect(section(page).getByText('서버에 파일이 남아 있는 것만')).toHaveCount(0)
+    expect(files.size).toBe(0)
+    await section(page).getByRole('button', { name: '불러오기', exact: true }).click()
+    await expect(section(page).getByRole('status')).toContainText(
+      '사진 1장. 사진 1장은 파일이 없거나',
+    )
+
+    for (const path of PHOTO_FILES.slice(0, 2)) {
+      expect(files.get(path)).toEqual(saved.get(path))
+      expect(types.get(path)).toBe('image/webp')
+    }
+    expect(files.size).toBe(2)
+    expect(db.cn_photos.map((p) => p.storage_path)).toEqual([PHOTO_FILES[0]])
+    await pick(page, zip)
+    await expect(section(page).getByRole('status')).toContainText('더할 수 있는 기록이 없어요.')
+  })
+
+  test('기록은 있고 사진 파일만 사라졌으면 그 파일만 다시 올린다', async ({ page }) => {
+    const { db, files, zip } = await zipBackup(page)
+    const before = counts(db)
+    const thumb = files.get(PHOTO_FILES[1])
+    files.delete(PHOTO_FILES[0])
+
+    await pick(page, zip)
+    await expect(section(page).getByRole('status')).toContainText(
+      '더할 것: 파일이 사라진 사진의 파일 1장.',
+    )
+    await section(page).getByRole('button', { name: '불러오기', exact: true }).click()
+    await expect(section(page).getByRole('status')).toHaveText(
+      '불러왔어요: 파일이 사라진 사진의 파일 1장.',
+    )
+    expect(files.get(PHOTO_FILES[0])!.toString()).toBe('사진 a.webp')
+    expect(files.get(PHOTO_FILES[1])).toBe(thumb)
+    expect(counts(db)).toEqual(before)
+  })
+
+  test('사진을 올리다 끊기면 알리고, 다시 불러오면 이어서 들어간다', async ({ page }) => {
+    const { db, files, zip } = await zipBackup(page)
+    files.clear()
+    for (const t of TABLES) (db[t] as unknown[]).length = 0
+    const cut = (route: Route) =>
+      route.request().method() === 'POST' ? route.abort() : route.fallback()
+    await page.route('**/storage/v1/object/cn-photos/**', cut)
+    await pick(page, zip)
+    await section(page).getByRole('button', { name: '불러오기', exact: true }).click()
+    await expect(section(page).getByRole('alert')).toContainText('불러오다가 멈췄어요.')
+    expect(db.cn_photos).toHaveLength(0)
+    expect(db.cn_drinks).toHaveLength(2)
+
+    await page.unroute('**/storage/v1/object/cn-photos/**', cut)
+    await section(page).getByRole('button', { name: '불러오기', exact: true }).click()
+    await expect(section(page).getByRole('status')).toContainText('불러왔어요: 사진 1장.')
+    expect(db.cn_photos).toHaveLength(1)
+    expect(files.size).toBe(2)
+  })
+
+  test('사진을 받지 못하면 반쪽 파일을 만들지 않고 알린다', async ({ page }) => {
+    const db = seeded()
+    await loginAsFake(page, undefined, { db })
+    await page.route('**/storage/v1/object/cn-photos/**', (route) => route.abort())
+    await page.goto('/settings')
+    let downloads = 0
+    page.on('download', () => downloads++)
+    await page.getByRole('button', { name: '사진까지 받기' }).click()
+    const box = page.getByRole('region', { name: '데이터 내보내기' })
+    await expect(box.getByText('사진 2장 중 0장')).toBeVisible()
+    await expect(box.getByRole('alert')).toContainText('내보내지 못했어요', { timeout: 15_000 })
+    expect(downloads).toBe(0)
+  })
+
+  test('받는 중에 로그인이 풀리면 사진이 없다고 하지 않고 실패로 알린다', async ({ page }) => {
+    await loginAsFake(page, undefined, { db: seeded() })
+    await photoStore(page)
+    await page.goto('/settings')
+    let downloads = 0
+    page.on('download', () => downloads++)
+    const button = page.getByRole('button', { name: '사진까지 받기' })
+    await expect(button).toBeVisible()
+    await page.evaluate(() => localStorage.clear())
+    await button.click()
+    await expect(
+      page.getByRole('region', { name: '데이터 내보내기' }).getByRole('alert'),
+    ).toContainText('로그인을 확인하고', { timeout: 15_000 })
+    expect(downloads).toBe(0)
+  })
+
+  test('ZIP에서 썸네일만 망가졌으면 원래 사진은 되살린다', async ({ page }) => {
+    const { db, files, zip } = await zipBackup(page)
+    files.clear()
+    for (const t of TABLES) (db[t] as unknown[]).length = 0
+    zip.buffer[zip.buffer.indexOf('사진 at.webp')] ^= 1
+    await pick(page, zip)
+    await section(page).getByRole('button', { name: '불러오기', exact: true }).click()
+    await expect(section(page).getByRole('status')).toContainText('불러왔어요: 기록 2잔')
+    expect(db.cn_photos).toHaveLength(1)
+    expect([...files.keys()]).toEqual([PHOTO_FILES[0]])
+  })
+
+  test('ZIP에서 원래 사진이 망가졌으면 그 사진만 빼고 알린다', async ({ page }) => {
+    const { db, files, zip } = await zipBackup(page)
+    files.clear()
+    for (const t of TABLES) (db[t] as unknown[]).length = 0
+    zip.buffer[zip.buffer.indexOf('사진 a.webp')] ^= 1
+    await pick(page, zip)
+    await section(page).getByRole('button', { name: '불러오기', exact: true }).click()
+    await expect(section(page).getByRole('status')).toContainText(
+      '사진 2장은 파일이 없거나 망가져 되살리지 못했어요.',
+    )
+    expect(db.cn_drinks).toHaveLength(2)
+    expect(db.cn_photos).toHaveLength(0)
+    expect(files.size).toBe(0)
+  })
+
+  test('덜 받아진 ZIP이면 알린다', async ({ page }) => {
+    const { zip } = await zipBackup(page)
+    await pick(page, { ...zip, buffer: zip.buffer.subarray(0, zip.buffer.length - 30) })
+    await expect(section(page).getByRole('alert')).toContainText('백업 ZIP 파일을 읽을 수 없어요.')
+  })
 })

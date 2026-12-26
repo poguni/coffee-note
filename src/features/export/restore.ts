@@ -2,9 +2,11 @@ import { googlePlaceDetails } from '../../lib/places'
 import { supabase } from '../../lib/supabase'
 import { BUCKET } from '../record/api'
 import { type Backup, fetchBackup, type Row, type Table, TABLES } from './backup'
+import { BACKUP_JSON, eachAtOnce, pathsOf, zipName } from './photoFiles'
+import { isZip, type Unzipped, unzip } from './zip'
 
 /**
- * 백업 불러오기: JSON 백업에 있고 지금은 없는 것만 더합니다. 있는 기록은 고치거나 지우지 않습니다.
+ * 백업 불러오기: 백업(JSON, 사진까지 담은 ZIP)에 있고 지금은 없는 것만 더합니다. 있는 기록은 고치거나 지우지 않습니다.
  * 그래서 중간에 끊겨도 다시 부르면 나머지만 이어서 들어갑니다.
  */
 
@@ -24,7 +26,7 @@ export function parseBackup(text: string): Backup {
   }
   if (!isRow(data) || data.app !== 'coffee-note')
     throw new RestoreError(
-      '커피 노트의 JSON 백업 파일이 아니에요. JSON으로 받은 파일을 골라 주세요.',
+      '커피 노트의 백업 파일이 아니에요. JSON이나 ZIP으로 받은 파일을 골라 주세요.',
     )
   if (data.version !== 1)
     throw new RestoreError('이 앱에서 읽을 수 없는 버전의 백업이에요. 앱을 새로 고친 뒤 해 보세요.')
@@ -37,6 +39,26 @@ export function parseBackup(text: string): Backup {
     return [table, rows]
   })
   return { ...data, ...Object.fromEntries(lists) } as Backup
+}
+
+/** 고른 백업 파일. files는 ZIP에 담긴 사진 파일 (JSON이면 비어 있음) */
+export interface BackupFile {
+  data: Backup
+  files: Unzipped
+}
+
+export async function openBackup(picked: Blob): Promise<BackupFile> {
+  if (!(await isZip(picked))) return { data: parseBackup(await picked.text()), files: new Map() }
+  const files = await unzip(picked).catch((e: unknown): Unzipped => {
+    console.warn('ZIP을 열지 못했어요', e)
+    return new Map()
+  })
+  const json = await files.get(BACKUP_JSON)?.()
+  if (!json)
+    throw new RestoreError(
+      '백업 ZIP 파일을 읽을 수 없어요. 다 받아지지 않았거나 다시 압축한 파일일 수 있으니, 처음 받은 파일로 해 주세요.',
+    )
+  return { data: parseBackup(new TextDecoder().decode(json)), files }
 }
 
 export type RestorePlan = Pick<Backup, Table>
@@ -166,47 +188,120 @@ async function insertGoogleCafes(cafes: Row[], userId: string): Promise<Set<stri
   return failed
 }
 
-/** 지금 없는 사진 가운데 파일이 서버에 남아 있는 것만, 경로에 계정 폴더를 붙여 돌려줍니다 (백업에는 파일이 없음) */
-async function photosWithFile(file: Backup, now: Backup, userId: string): Promise<Row[]> {
+interface PhotoFiles {
+  /** 지금 없는 사진 가운데 보기용 파일이 서버나 ZIP에 있는 것 */
+  alive: Row[]
+  /** 되살릴 사진의 id → 먼저 올릴 파일의 경로 */
+  refills: Map<string, string[]>
+  /** 기록은 남아 있는데 서버의 파일만 사라진 사진과, ZIP에서 올릴 파일의 경로. noFull은 썸네일만 채울 수 있음 */
+  broken: { photo: Row; paths: string[]; noFull: boolean }[]
+}
+
+/** 백업의 사진 파일이 서버에 있는지 보고, 없으면 ZIP에서 찾습니다 */
+async function checkPhotoFiles(
+  { data: file, files }: BackupFile,
+  now: Backup,
+  userId: string,
+): Promise<PhotoFiles> {
   const have = new Set(now.cn_photos.map((p) => p.id))
-  const photos = file.cn_photos.filter((p) => !have.has(p.id))
-  const alive: Row[] = []
+  // 이미 있는 사진은 ZIP으로 채울 수 있을 때만 살핍니다
+  const photos = file.cn_photos.filter(
+    (p) => !have.has(p.id) || pathsOf(p).some((path) => files.has(zipName(path))),
+  )
+  const found: PhotoFiles = { alive: [], refills: new Map(), broken: [] }
   for (let i = 0; i < photos.length; i += CHUNK) {
-    const part = photos.slice(i, i + CHUNK).map((p) => ({
-      ...p,
-      storage_path: `${userId}/${String(p.storage_path)}`,
-      thumb_path: `${userId}/${String(p.thumb_path)}`,
-    }))
+    const part = photos.slice(i, i + CHUNK)
     const { data, error } = await supabase.storage.from(BUCKET).createSignedUrls(
-      part.map((p) => p.storage_path),
+      part.flatMap(pathsOf).map((path) => `${userId}/${path}`),
       60,
     )
     if (error) throw error
-    const found = new Set(data.filter((d) => !d.error).map((d) => d.path))
-    alive.push(...part.filter((p) => found.has(p.storage_path)))
+    const onServer = new Set(data.filter((d) => !d.error).map((d) => d.path))
+    for (const photo of part) {
+      const missing = pathsOf(photo).filter((path) => !onServer.has(`${userId}/${path}`))
+      const paths = missing.filter((path) => files.has(zipName(path)))
+      const [full] = pathsOf(photo)
+      const noFull = missing.includes(full) && !paths.includes(full)
+      if (have.has(photo.id)) {
+        if (paths.length) found.broken.push({ photo, paths, noFull })
+        continue
+      }
+      if (noFull) continue
+      found.alive.push(photo)
+      if (paths.length) found.refills.set(photo.id, paths)
+    }
   }
-  return alive
+  return found
+}
+
+/**
+ * ZIP의 사진 파일을 서버의 원래 자리에 올립니다. 꼭 있어야 하는 파일(required)이 ZIP 안에서 망가졌으면 false.
+ * 썸네일만 망가졌으면 원래 사진은 살립니다.
+ */
+async function uploadFiles(
+  paths: string[],
+  required: string,
+  files: Unzipped,
+  userId: string,
+): Promise<boolean> {
+  for (const path of paths) {
+    const bytes = await files.get(zipName(path))?.()
+    if (!bytes) {
+      if (path === required) return false
+      continue
+    }
+    const { error } = await supabase.storage.from(BUCKET).upload(`${userId}/${path}`, bytes, {
+      contentType: path.endsWith('.webp') ? 'image/webp' : 'image/jpeg',
+    })
+    // 그 사이 다른 기기에서 올렸으면 그대로 둡니다
+    if (error && error.status !== 409 && error.statusCode !== '409') throw error
+  }
+  return true
+}
+
+/** 사진 행을 넣을 때는 경로에 계정 폴더를 붙입니다 */
+const withUser = (photo: Row, userId: string): Row => ({
+  ...photo,
+  storage_path: `${userId}/${String(photo.storage_path)}`,
+  thumb_path: `${userId}/${String(photo.thumb_path)}`,
+})
+
+export interface RestorePreview {
+  plan: RestorePlan
+  /** 기록은 있는데 사라진 파일을 ZIP으로 채울 사진 수 */
+  brokenPhotos: number
 }
 
 /** 불러오기 전에 보여 줄, 더할 것들 */
-export async function previewRestore(file: Backup, userId: string): Promise<RestorePlan> {
+export async function previewRestore(file: BackupFile, userId: string): Promise<RestorePreview> {
   const now = await fetchBackup(userId)
-  return planRestore({ ...file, cn_photos: await photosWithFile(file, now, userId) }, now)
+  const { alive, broken } = await checkPhotoFiles(file, now, userId)
+  return {
+    plan: planRestore({ ...file.data, cn_photos: alive }, now),
+    brokenPhotos: broken.length,
+  }
 }
 
 export interface RestoreResult {
   /** 실제로 넣은 것 */
   added: RestorePlan
-  /** 파일이 없어 되살리지 못한 사진 */
+  /** 사라진 파일을 채운 사진 */
+  fixedPhotos: number
+  /** 파일이 없거나 망가져 되살리지 못한 사진 */
   lostPhotos: number
   /** 위치를 받지 못해 넣지 못한 구글 매장 (그 매장의 기록도 빠짐) */
   failedCafes: number
 }
 
-export async function restoreBackup(file: Backup, userId: string): Promise<RestoreResult> {
+export async function restoreBackup(
+  backupFile: BackupFile,
+  userId: string,
+  onProgress: (done: number, total: number) => void,
+): Promise<RestoreResult> {
+  const { data: file, files } = backupFile
   // 미리 본 뒤 다른 기기에서 바뀌었을 수 있어 지금 상태로 다시 고릅니다
   const now = await fetchBackup(userId)
-  const alive = await photosWithFile(file, now, userId)
+  const { alive, refills, broken } = await checkPhotoFiles(backupFile, now, userId)
   const { cn_cafes: cafes } = planRestore(file, now)
   const isGoogle = (c: Row) => c.provider === 'google'
   await insertRows(
@@ -221,10 +316,38 @@ export async function restoreBackup(file: Backup, userId: string): Promise<Resto
   const all = planRestore({ ...file, cn_cafes }, now)
   const added = planRestore({ ...file, cn_cafes, cn_photos: alive }, now)
   for (const table of TABLES)
-    if (table !== 'cn_cafes') await insertRows(table, added[table], userId)
+    if (table !== 'cn_cafes' && table !== 'cn_photos') await insertRows(table, added[table], userId)
+
+  // 파일이 서버에 있는 사진은 행만 넣고, 나머지는 한 장씩 파일을 올린 뒤 넣습니다 (끊겨도 이어서 할 수 있게)
+  const photos = added.cn_photos
+  await insertRows(
+    'cn_photos',
+    photos.filter((p) => !refills.has(p.id)).map((p) => withUser(p, userId)),
+    userId,
+  )
+  const damaged = new Set<string>()
+  const uploads = [
+    ...photos.flatMap((p) => {
+      const paths = refills.get(p.id)
+      return paths ? [{ photo: p, paths, isNew: true }] : []
+    }),
+    ...broken.map((b) => ({ ...b, isNew: false })),
+  ]
+  let done = 0
+  if (uploads.length) onProgress(0, uploads.length)
+  await eachAtOnce(uploads, async ({ photo, paths, isNew }) => {
+    const required = isNew ? pathsOf(photo)[0] : paths[0]
+    if (!(await uploadFiles(paths, required, files, userId))) damaged.add(photo.id)
+    else if (isNew) await insertRows('cn_photos', [withUser(photo, userId)], userId)
+    onProgress(++done, uploads.length)
+  })
+
+  const restored = photos.filter((p) => !damaged.has(p.id))
+  const fixedPhotos = broken.filter((b) => !b.noFull && !damaged.has(b.photo.id)).length
   return {
-    added,
-    lostPhotos: all.cn_photos.length - added.cn_photos.length,
+    added: { ...added, cn_photos: restored },
+    fixedPhotos,
+    lostPhotos: all.cn_photos.length - restored.length + (broken.length - fixedPhotos),
     failedCafes: failed.size,
   }
 }
