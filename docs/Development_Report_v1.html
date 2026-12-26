@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>커피 노트 개발 보고서 (v1)</title>
+<style>
+  /* 말랑(cute) 테마 — Reading Diary 앱의 디자인 토큰에서 가져옴. 모든 개발 보고서가 같은 모양을 쓴다. */
+  :root {
+    --sidebar-w: 268px;
+    --bg: #FFF3EA; --surface: #FFFFFF; --surface-2: #FFF0F3;
+    --ink: #45303C; --ink-2: #86606F; --line: #F6D9E1;
+    --primary: #CF3D67; --primary-text: #C0365E; --focus: #C0365E;
+    --radius: 24px; --radius-sm: 16px;
+    --shadow: 0 4px 0 #F6DCCF;
+    --side-active-bg: #FFE3EA; --side-active-ink: #B8325A;
+    --brand-bg: #FFD3DE; --brand-ink: #B8325A;
+    --quote-bg: #E6F8F0; --quote-line: #BFEBD8; --quote-ink: #23453A;
+    --timer-bg: #FFE7A6; --timer-line: #F5D27A;
+    --font-display: "Gowun Dodum", "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    --font-ui: "Pretendard Variable", "Pretendard", -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; font-family: var(--font-ui); font-size: 15px; line-height: 1.7; color: var(--ink);
+    background-color: var(--bg);
+    background-image: radial-gradient(#F6D8C8 1.3px, transparent 1.6px); background-size: 22px 22px;
+    word-break: keep-all; overflow-wrap: anywhere;
+  }
+  .layout { display: flex; min-height: 100vh; }
+
+  /* 왼쪽 패널: 둥근 흰 카드 + 알약 모양 메뉴 */
+  nav.sidebar {
+    position: sticky; top: 16px; align-self: flex-start; width: var(--sidebar-w); flex-shrink: 0;
+    height: calc(100vh - 32px); overflow-y: auto; margin: 16px 0 16px 16px; padding: 22px 14px;
+    background: var(--surface); border: 2px solid #F8DCE4; border-radius: 28px; box-shadow: 0 5px 0 #F6DCCF;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 4px; }
+  .brand-mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--brand-bg); color: var(--brand-ink); flex: none; }
+  .brand-mark svg { width: 22px; height: 22px; }
+  nav.sidebar h1 { margin: 0; font-family: var(--font-display); font-weight: 400; font-size: 18px; line-height: 1.25; }
+  nav.sidebar h1 small { display: block; font-family: var(--font-ui); font-size: 11.5px; font-weight: 700; color: var(--ink-2); }
+  nav.sidebar .meta { margin: 10px 8px 14px; padding: 6px 12px; border-radius: 999px; background: var(--timer-bg); font-size: 12px; font-weight: 700; color: #6A4A12; display: inline-block; transform: rotate(-1.5deg); }
+  nav.sidebar .links { display: flex; flex-direction: column; gap: 2px; }
+  nav.sidebar a {
+    display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 7px 12px; border-radius: 999px;
+    font-size: 13.5px; font-weight: 600; color: var(--ink); text-decoration: none;
+  }
+  nav.sidebar a .num { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--surface-2); color: var(--ink-2); font-size: 11.5px; font-weight: 800; flex: none; }
+  nav.sidebar a:hover { background: var(--surface-2); }
+  nav.sidebar a.active { background: var(--side-active-bg); color: var(--side-active-ink); }
+  nav.sidebar a.active .num { background: var(--primary); color: #fff; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .nav-toggle { display: none; }
+
+  /* 본문 */
+  main { flex: 1; min-width: 0; padding: 32px 40px 80px; max-width: 980px; }
+  .hero { position: relative; margin: 8px 0 32px; padding: 30px 32px 26px; background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .hero::before { content: ""; position: absolute; top: -12px; left: 50%; width: 120px; height: 26px; margin-left: -60px; background: rgba(255,190,210,.75); transform: rotate(-4deg); border-radius: 3px; }
+  .hero h1 { margin: 0 0 12px; font-family: var(--font-display); font-weight: 400; font-size: 30px; line-height: 1.3; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 4px 12px; border-radius: 999px; background: var(--quote-bg); border: 1.5px solid var(--quote-line); color: var(--quote-ink); font-size: 13px; font-weight: 700; }
+
+  main section.card { margin-bottom: 28px; padding: 26px 30px 22px; background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); scroll-margin-top: 24px; }
+  main h2 { margin: 0 0 14px; padding-bottom: 10px; font-family: var(--font-display); font-weight: 400; font-size: 23px; border-bottom: 2px dashed var(--line); }
+  main h3 { margin: 22px 0 8px; font-size: 16.5px; color: var(--primary-text); }
+  main p { margin: 10px 0; }
+  main ul, main ol { margin: 8px 0 12px; padding-left: 22px; }
+  main li { margin: 4px 0; }
+  main li::marker { color: var(--primary); }
+  main strong { color: var(--primary-text); }
+  .table-wrap { overflow-x: auto; margin: 12px 0; border: 2px solid var(--line); border-radius: var(--radius-sm); }
+  main table { border-collapse: collapse; width: 100%; }
+  main th, main td { padding: 9px 12px; font-size: 14px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+  main th { background: var(--surface-2); font-weight: 700; white-space: nowrap; }
+  main tr:last-child td { border-bottom: 0; }
+  main td + td, main th + th { border-left: 1px solid var(--line); }
+  main code { background: var(--quote-bg); color: var(--quote-ink); padding: 1px 6px; border-radius: 6px; font-size: 0.88em; }
+  main pre { background: #FFF8E1; border: 2px solid var(--timer-line); color: var(--ink); padding: 16px 18px; border-radius: var(--radius-sm); overflow-x: auto; line-height: 1.55; box-shadow: 0 4px 0 #EFC765; }
+  main pre code { background: none; color: inherit; padding: 0; font-size: 13px; }
+  .foot { text-align: center; color: var(--ink-2); font-size: 12.5px; }
+
+  @media (max-width: 860px) {
+    .layout { flex-direction: column; }
+    nav.sidebar { position: sticky; top: 0; z-index: 5; align-self: stretch; width: auto; height: auto; max-height: 100vh; margin: 0; padding: 10px 16px; border-radius: 0 0 24px 24px; border-top: 0; }
+    .brand { padding: 0; }
+    nav.sidebar .meta { display: none; }
+    .nav-toggle { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; min-height: 44px; padding: 0 16px; border: 2px solid var(--line); border-radius: 999px; background: var(--surface-2); color: var(--ink); font: 700 13.5px var(--font-ui); cursor: pointer; }
+    nav.sidebar .links { display: none; margin-top: 10px; }
+    nav.sidebar.open .links { display: flex; }
+    main { padding: 20px 16px 60px; }
+    .hero { padding: 24px 20px 20px; }
+    .hero h1 { font-size: 24px; }
+    main section.card { padding: 20px 18px 16px; scroll-margin-top: 80px; }
+  }
+  @media print {
+    body { background: #fff; }
+    nav.sidebar { display: none; }
+    main { max-width: none; padding: 0; }
+    main section.card, .hero { box-shadow: none; break-inside: avoid-page; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="sidebar" id="sidebar" aria-label="목차">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+      </span>
+      <h1>커피 노트<small>Coffee Note</small></h1>
+      <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks">목차</button>
+    </div>
+    <div class="meta">개발 보고서 v1 · 2026-12-27</div>
+    <div class="links" id="navLinks">
+      <a href="#sec-1"><span class="num">1</span>개요</a>
+      <a href="#sec-2"><span class="num">2</span>목표 및 배경</a>
+      <a href="#sec-3"><span class="num">3</span>주요 기능</a>
+      <a href="#sec-4"><span class="num">4</span>기술 스택 및 아키텍처</a>
+      <a href="#sec-5"><span class="num">5</span>개발 과정 (타임라인)</a>
+      <a href="#sec-6"><span class="num">6</span>주요 의사결정과 이유</a>
+      <a href="#sec-7"><span class="num">7</span>문제 해결 기록</a>
+      <a href="#sec-8"><span class="num">8</span>보안/성능 고려사항</a>
+      <a href="#sec-9"><span class="num">9</span>테스트 및 검증</a>
+      <a href="#sec-10"><span class="num">10</span>배포</a>
+      <a href="#sec-11"><span class="num">11</span>알려진 한계</a>
+      <a href="#sec-12"><span class="num">12</span>향후 개선 아이디어 / 업데이트 계획</a>
+    </div>
+  </nav>
+  <main id="content">
+    <header class="hero">
+      <h1>커피 노트 개발 보고서 (v1)</h1>
+      <div class="chips"><span class="chip">작성일: 2026-12-27</span><span class="chip">버전: v1</span><span class="chip">앱 버전: 0.4.0 (<code>package.json</code>)</span><span class="chip">기준 커밋: <code>ad599d3</code></span></div>
+    </header>
+    <section id="sec-1" class="card">
+      <h2>1. 개요</h2>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th></tr></thead><tbody><tr><td>앱 이름</td><td>커피 노트 (Coffee Note)</td></tr><tr><td>한 줄 소개</td><td>기록은 30초, 쌓이면 내 취향이 보이는 한일 카페 다이어리</td></tr><tr><td>사용자</td><td>본인 1명 (개인용 앱). 커피 입문 단계이고 한국과 일본의 카페를 찾아다니는 사람</td></tr><tr><td>개발 기간</td><td>2026-12-20 ~ 2026-12-27 (8일, 커밋 55개)</td></tr><tr><td>형태</td><td>휴대폰 홈 화면에 설치하는 웹앱 (PWA), 컴퓨터에서도 사용</td></tr><tr><td>함께 쓰는 것</td><td>여행 수첩(Travel Notebook)과 같은 Supabase 프로젝트, 같은 계정</td></tr></tbody></table></div>
+<p>이 보고서는 2026-12-27 기준으로 앱 전체를 정리한 첫 보고서입니다. 앞으로 만들 것은 12장에 자세히 적었습니다.</p>
+    </section>
+    <section id="sec-2" class="card">
+      <h2>2. 목표 및 배경</h2>
+<p>한국과 일본의 카페를 다니며 마신 커피를 남기고 싶었지만, 기존 앱은 홈브루잉 위주로 너무 전문적이거나 맛 평가가 너무 단순했습니다. 해외 앱은 한국과 일본 매장을 찾고 지도에 표시하는 데도 약했습니다.</p>
+<div class="table-wrap"><table><thead><tr><th>번호</th><th>목표</th><th>어떻게 풀었나</th></tr></thead><tbody><tr><td>G1</td><td>커피가 식기 전에 기록을 끝낸다 (30초)</td><td>매장, 음료 이름, 점수만 필수인 빠른 기록. 나머지는 나중에 보완</td></tr><tr><td>G2</td><td>커피 용어를 몰라도 평가할 수 있다</td><td>항목마다 도움말, 입문 모드, 용어 사전 52개, 질문형 맛 표현 도우미</td></tr><tr><td>G3</td><td>두 나라의 매장을 정확히 찾고 표시한다</td><td>한국은 카카오맵, 일본은 구글 지도</td></tr><tr><td>G4</td><td>쌓이면 내 취향을 알 수 있다</td><td>맛 레이더, 취향 프로필, 통계, 연말 결산, 배지</td></tr></tbody></table></div>
+<p>처음부터 하지 않기로 한 것은 홈브루잉 레시피 기록, 다른 사용자와의 공유(소셜), 스토어에 올리는 네이티브 앱입니다.</p>
+    </section>
+    <section id="sec-3" class="card">
+      <h2>3. 주요 기능</h2>
+<h3>기록하기</h3>
+<ul><li><strong>빠른 기록</strong>: 매장, 음료 이름, 유형, HOT/ICE, 사진 3장, 0.5점 단위 원두 점수, 한 줄 감상(예시 문장 20개)</li><li><strong>자세한 기록</strong>: 한 방문에 여러 잔, 원두 정보, 강도 6항목, 질 체크, 향미, 가격, 매장 평가. 음료 유형마다 평가 항목이 바뀜</li><li><strong>쓰기 도우미</strong>: 라벨 사진을 AI로 읽어 빈칸 채우기, 마셨던 원두 다시 쓰기, 컵 노트를 가리고 맞혀 보기, 쓰던 기록 30일 임시 저장</li><li><strong>매장 찾기</strong>: 카카오·구글 검색, 사진을 찍은 곳 300m 안의 매장 추천, 현재 위치로 나라 고르기, 지도에서 직접 위치 지정</li></ul>
+<h3>찾아다니기</h3>
+<ul><li><strong>한일 지도</strong>: 한국·일본·전체 탭, 방문 횟수와 점수를 나타내는 핀, 커피 여정선, 내 주변 기록</li><li><strong>가 보고 싶은 카페</strong>: 지역 탭과 구·별점·방문 필터, 끌어서 순서 바꾸기</li><li><strong>AI 카페 추천</strong>: 나라·도시·취향으로 추천받고, 지도 검색으로 실제 매장을 확인해 한꺼번에 담기</li><li><strong>지역 컬렉션</strong>: "교토 카페 투어"처럼 매장 묶기</li></ul>
+<h3>돌아보기</h3>
+<ul><li><strong>전체 기록</strong>: 검색과 필터 7가지, 매장 상세, 원두 상세</li><li><strong>내 취향</strong>: 맛 레이더, 취향 프로필, 향미 구름, 월별 방문, 원·엔 지출, 산 원두 모아 보기</li><li><strong>재미 요소</strong>: 연말 결산, 공유 카드 이미지, 수집 배지 20개</li></ul>
+<h3>앱 전체</h3>
+<ul><li><strong>테마 3종</strong>: 로스터리 크래프트(기본), 브루 랩 노트, 킷사텐 패스포트</li><li><strong>백업</strong>: CSV, JSON, 사진까지 담은 ZIP 내보내기와 불러오기(없는 기록만 더함)</li><li><strong>설치와 오프라인</strong>: 홈 화면 설치, 인터넷 없이 용어 사전 보기</li></ul>
+    </section>
+    <section id="sec-4" class="card">
+      <h2>4. 기술 스택 및 아키텍처</h2>
+<div class="table-wrap"><table><thead><tr><th>영역</th><th>선택</th><th>이유</th></tr></thead><tbody><tr><td>화면</td><td>React 19, TypeScript, Vite</td><td>여행 수첩과 같은 구성이라 코드와 경험을 다시 쓸 수 있음</td></tr><tr><td>화면 이동</td><td>React Router</td><td>로그인 보호, 컴퓨터에서 모달로 여는 빠른 기록</td></tr><tr><td>데이터 읽기</td><td>TanStack Query</td><td>저장한 뒤 관련 화면을 한꺼번에 새로 고침</td></tr><tr><td>스타일</td><td>CSS Modules와 <code>--cn-</code> 토큰</td><td>같은 구조에 테마 3종을 입힘</td></tr><tr><td>데이터·로그인·사진</td><td>Supabase</td><td>행 단위 보안(RLS), 비공개 사진 보관</td></tr><tr><td>장소 검색</td><td>Edge Function <code>cn-place-search</code></td><td>카카오·구글 서버 키를 브라우저에 드러내지 않음</td></tr><tr><td>지도</td><td>카카오맵 SDK, Google Maps JavaScript API</td><td>나라마다 가장 정확한 지도 사용</td></tr><tr><td>AI</td><td>OpenRouter (사용자 키)</td><td>모델을 골라 쓰고, 쓴 만큼만 비용을 냄</td></tr><tr><td>배포</td><td>Vercel</td><td><code>main</code>에 푸시하면 자동 배포</td></tr></tbody></table></div>
+<h3>구조</h3>
+<pre><code>휴대폰·컴퓨터 브라우저 (React 앱, 서비스 워커)
+ ├─ Supabase  로그인 · 데이터(cn_ 표 9개) · 사진(cn-photos)
+ ├─ Edge Function cn-place-search
+ │    ├─ 카카오 로컬 API   한국 매장
+ │    └─ Google Places API  일본 매장
+ ├─ 카카오맵 SDK · Google Maps SDK   지도 화면에서만 불러옴
+ └─ OpenRouter   카페 추천 · 라벨 읽기 (키를 넣은 탭에서만)</code></pre>
+<h3>데이터</h3>
+<div class="table-wrap"><table><thead><tr><th>표</th><th>담는 것</th></tr></thead><tbody><tr><td><code>cn_settings</code></td><td>테마, 입문 모드, 기본 국가, 사진 화질</td></tr><tr><td><code>cn_cafes</code></td><td>매장(나라, 위치, 태그, 가 보고 싶은 곳 표시와 별점)</td></tr><tr><td><code>cn_visits</code></td><td>방문(날짜, 매장 평가, 메모)</td></tr><tr><td><code>cn_drinks</code></td><td>한 잔(점수, 강도, 향미, 가격, 기록 번호)</td></tr><tr><td><code>cn_beans</code></td><td>원두(산지, 가공 방식, 컵 노트)</td></tr><tr><td><code>cn_photos</code></td><td>사진 경로와 촬영 정보</td></tr><tr><td><code>cn_bean_purchases</code></td><td>매장에서 산 원두</td></tr><tr><td><code>cn_collections</code>, <code>cn_collection_cafes</code></td><td>지역 컬렉션</td></tr></tbody></table></div>
+<h3>규모</h3>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>수치</th></tr></thead><tbody><tr><td>앱 코드</td><td>TypeScript 약 22,900줄, CSS 약 6,300줄 (테스트 제외)</td></tr><tr><td>데이터베이스 마이그레이션</td><td>12개</td></tr><tr><td>단위·컴포넌트 테스트</td><td>파일 46개, 테스트 260개</td></tr><tr><td>화면 테스트</td><td>파일 24개, 테스트 573개 (세 가지 화면 크기 합계)</td></tr></tbody></table></div>
+<p>차트, ZIP, 공유 카드, 끌어서 순서 바꾸기는 라이브러리를 더하지 않고 직접 만들었습니다.</p>
+    </section>
+    <section id="sec-5" class="card">
+      <h2>5. 개발 과정 (타임라인)</h2>
+<div class="table-wrap"><table><thead><tr><th>날짜</th><th>단계</th><th>한 일</th></tr></thead><tbody><tr><td>12-20</td><td>M0 준비</td><td>구현 계획, 프로젝트 뼈대, DB와 보안 정책, 테마 3종, 로그인</td></tr><tr><td>12-20 ~ 21</td><td>M1 빠른 기록</td><td>카카오 검색, 빠른 기록, 사진, 기록 카드, 사진 촬영 정보와 화질 설정</td></tr><tr><td>12-21 ~ 22</td><td>M2 평가와 도움말</td><td>자세한 기록, 도움말, 용어 사전, 테마별 홈 그림</td></tr><tr><td>12-22</td><td>M3 한일 지도</td><td>구글 장소 검색, 지도 3탭, 가 보고 싶은 카페</td></tr><tr><td>12-22 ~ 23</td><td>M4 찾기, M5 마무리</td><td>검색·필터, 매장 상세, PWA, 접근성·성능 점검, 배포 준비</td></tr><tr><td>12-23 ~ 24</td><td>M6 기록 편의와 배우기</td><td>임시 저장, 원두 다시 쓰기, 블라인드 기록, 시음 가이드</td></tr><tr><td>12-24</td><td>M7 돌아보기, M8 결산</td><td>맛 레이더, 취향 프로필, 통계, 여정선, 내보내기, 연말 결산, 공유 카드</td></tr><tr><td>12-25</td><td>M9 추천과 모으기</td><td>AI 카페 추천, 배지, 산 원두, 컬렉션, 가 보고 싶은 카페 개편, 문구 다듬기</td></tr><tr><td>12-26</td><td>M10 자동 입력과 백업</td><td>새 앱 아이콘, 라벨 읽기, 사진 위치 추천, 백업 불러오기, ZIP 백업, 현재 위치</td></tr><tr><td>12-27</td><td>마무리</td><td>로그인 화면 페이퍼 크래프트 배경</td></tr></tbody></table></div>
+<p>12월 26일에 현재 위치 기능까지만 만들고, 나머지는 이 보고서의 업데이트 계획으로 넘기기로 정했습니다.</p>
+    </section>
+    <section id="sec-6" class="card">
+      <h2>6. 주요 의사결정과 이유</h2>
+<div class="table-wrap"><table><thead><tr><th>결정</th><th>이유</th></tr></thead><tbody><tr><td>지도를 나라별로 나눔</td><td>카카오맵은 일본을, 구글 지도는 한국 매장을 잘 보여 주지 못함. 데이터는 한 표에 두고 화면에서만 나눔</td></tr><tr><td>구글 매장은 장소 ID와 내가 확인한 이름만 저장</td><td>구글 약관이 이름·주소 저장을 막고 좌표는 30일까지만 허용함. 좌표는 앱이 다시 받고, 주소는 볼 때 조회함</td></tr><tr><td>구글 매장을 카카오맵에 그리지 않음</td><td>구글 장소 데이터를 다른 회사 지도와 함께 쓸 수 없음</td></tr><tr><td>여행 수첩과 같은 Supabase 프로젝트 사용</td><td>계정 하나로 두 앱을 씀. 충돌을 막으려고 모든 이름을 <code>cn_</code>으로 시작하고 <code>tn_</code> 표는 건드리지 않음</td></tr><tr><td>필수 입력을 세 개로 줄임</td><td>30초 목표를 지키고, 모자란 기록은 "보완 필요" 배지로 나중에 채움</td></tr><tr><td>검색과 통계를 기기에서 계산</td><td>혼자 쓰는 기록이라 양이 적고, 한국어·일본어 검색을 자유롭게 만들 수 있음</td></tr><tr><td>AI가 추천한 매장은 지도 검색으로 확인한 뒤 저장</td><td>AI가 없는 매장을 말할 수 있음</td></tr><tr><td>AI 키는 탭을 닫으면 지움</td><td>키가 기기나 서버에 남지 않게 함</td></tr><tr><td>백업 불러오기는 없는 것만 더함</td><td>지금 기록을 덮어쓰거나 지우지 않아, 중간에 끊겨도 다시 할 수 있음</td></tr><tr><td>공유 카드에 지도 그림을 넣지 않음</td><td>지도 화면을 이미지로 옮기는 것은 지도 서비스 약관에 걸릴 수 있음</td></tr></tbody></table></div>
+    </section>
+    <section id="sec-7" class="card">
+      <h2>7. 문제 해결 기록</h2>
+<div class="table-wrap"><table><thead><tr><th>문제</th><th>원인</th><th>해결</th></tr></thead><tbody><tr><td>일본 매장 검색이 가끔 실패</td><td>구글 주소 구성 요소에 종류(<code>types</code>)가 빠진 응답이 있음</td><td>종류가 없는 값도 받도록 수정</td></tr><tr><td>오프라인에서 용어 사전 대신 로그인 화면이 나옴</td><td>만료된 로그인 토큰을 새로 받지 못함</td><td>용어 사전은 로그인 없이 열리게 함</td></tr><tr><td>저장을 다시 하면 사진이 빠짐</td><td>뒤쪽 사진 올리기가 실패한 뒤, 앞에서 올린 사진을 이미 올린 것으로 봄</td><td>다시 저장할 때 모든 사진을 새로 올림</td></tr><tr><td>배포한 뒤 열려 있던 탭에서 화면이 안 열림</td><td>지난 빌드 파일을 찾음</td><td>없는 파일은 404로 답하고, 앱이 한 번만 새로 고침</td></tr><tr><td>로그아웃한 뒤 임시 저장이 기기에 남음</td><td>로그아웃이 먼저 끝나 지우는 일이 빠질 수 있음</td><td>임시 저장과 사진을 먼저 지운 뒤 로그아웃</td></tr><tr><td>ZIP 백업이 멀쩡한 사진을 "없음"으로 알림</td><td>로그인이 풀렸을 때의 404를 파일이 없는 것으로 봄</td><td>로그인 상태를 나눠 확인하고, 반쪽 백업을 만들지 않음</td></tr><tr><td>현재 위치를 끈 뒤에도 나라가 바뀜</td><td>늦게 온 위치 답을 그대로 적용함</td><td>끈 뒤이거나 이미 찾기 시작했으면 적용하지 않음</td></tr><tr><td>휴대폰 로그인 배경에서 로고가 그림과 겹침</td><td>세로 그림을 화면에 통째로 깔면 카드가 마을을 가림</td><td>하늘은 위, 마을은 아래에 붙이고 사이는 종이 색으로 채움</td></tr><tr><td>화면 테스트가 모두 실패</td><td>테스트용 브라우저 파일이 지워짐</td><td>브라우저를 다시 받아 해결 (앱 문제 아님)</td></tr></tbody></table></div>
+    </section>
+    <section id="sec-8" class="card">
+      <h2>8. 보안/성능 고려사항</h2>
+<h3>보안과 개인정보</h3>
+<ul><li><code>cn_</code> 표 9개 모두 행 단위 보안을 켜서 내 행만 읽고 쓸 수 있습니다. 사진도 비공개 보관함에 두고 1시간짜리 주소로만 보여 줍니다.</li><li>서버 키(카카오 REST, 구글 Places)는 Edge Function 비밀값에만 있습니다. 장소 검색은 로그인한 사용자만 쓸 수 있고 1분에 60번으로 제한합니다.</li><li>사진 파일은 다시 그리면서 위치 정보를 지웁니다. 단, 화질을 "원본"으로 두면 JPEG·WebP 파일을 그대로 올리므로 사진 안의 위치 정보도 남습니다. 촬영 위치는 내 DB에 따로 저장하며, JSON·ZIP 백업에 들어갑니다.</li><li>2026-12-27에 Supabase 보안 점검을 다시 돌렸습니다. <code>cn_</code> 표와 함수에 대한 경고는 없고, 공용 프로젝트에 대한 경고 두 가지가 있습니다.</li></ul>
+<div class="table-wrap"><table><thead><tr><th>경고</th><th>내용</th><th>할 일</th></tr></thead><tbody><tr><td><code>rls_auto_enable()</code> 함수를 누구나 부를 수 있음</td><td>커피 노트가 만든 함수가 아님. 로그인하지 않은 사용자도 부를 수 있다고 나옴</td><td>무엇이 만든 함수인지 확인한 뒤 실행 권한 회수 (12.2)</td></tr><tr><td>유출된 비밀번호 차단이 꺼져 있음</td><td>Supabase 유료 요금제(Pro)부터 켤 수 있음</td><td>무료로 쓰는 동안은 길고 다른 곳에서 쓰지 않는 비밀번호 사용</td></tr></tbody></table></div>
+<h3>성능</h3>
+<ul><li>화면마다 코드를 나눠 받고, 지도 SDK는 지도를 열 때만 불러옵니다.</li><li>2026-12-22 로컬 빌드의 Lighthouse 모바일 결과는 주요 화면 성능 0.87~1.00, 접근성 1.00, 첫 화면 약 0.9초였습니다. 그 뒤에 더한 기능과 로그인 배경을 넣고는 다시 재지 않았습니다.</li><li>빌드 결과 약 13MB 가운데 약 10.8MB가 앱에서 쓰지 않는 원본 PNG 5개입니다. 화면을 느리게 하지는 않지만 정리할 필요가 있습니다(12.2).</li></ul>
+    </section>
+    <section id="sec-9" class="card">
+      <h2>9. 테스트 및 검증</h2>
+<div class="table-wrap"><table><thead><tr><th>검사</th><th>마지막 결과</th><th>날짜</th></tr></thead><tbody><tr><td>단위·컴포넌트 테스트</td><td>260개 통과</td><td>2026-12-27</td></tr><tr><td>타입 검사, 린트, 빌드</td><td>통과</td><td>2026-12-27</td></tr><tr><td>화면 테스트 전체</td><td>573개 중 569개 통과, 4개 건너뜀</td><td>2026-12-26 (현재 위치 기능까지)</td></tr><tr><td>로그인 배경을 넣은 뒤 화면 테스트</td><td>관련 78개 통과. 전체는 다시 돌리지 않음</td><td>2026-12-27</td></tr></tbody></table></div>
+<ul><li>화면 테스트는 휴대폰·태블릿·컴퓨터 세 크기에서 가짜 DB로 돌고, 지도와 장소 검색도 가짜로 바꿉니다. 그래서 비용이 들지 않지만 실제 서비스의 변화는 잡지 못합니다.</li><li>모든 화면을 세 테마로 열어 가로 넘침, 누르는 영역 44px, 글자 대비를 자동으로 확인합니다.</li></ul>
+<h3>아직 확인하지 못한 것</h3>
+<ul><li>아이폰에서 용량이 큰 ZIP 백업을 받고 다시 불러오기</li><li>실제 Supabase에서 ZIP으로 지운 기록과 사진 되살리기</li><li>일본 현지에서 현재 위치로 나라 고르기</li><li>매장에서 실제로 30초 안에 기록이 끝나는지</li></ul>
+    </section>
+    <section id="sec-10" class="card">
+      <h2>10. 배포</h2>
+<ul><li>GitHub 저장소의 <code>main</code>에 푸시하면 Vercel이 자동으로 배포합니다. 순서는 <code>docs/guide/deploy.md</code>에 있습니다.</li><li>배포 주소는 저장소 문서에 적혀 있지 않아 이 보고서에도 넣지 않았습니다.</li><li>배포 주소는 Supabase Redirect URL, 카카오 JavaScript SDK 도메인, 구글 브라우저 키의 웹사이트 제한에 등록해야 합니다.</li><li>Edge Function은 Vercel과 따로 Supabase에 배포합니다.</li></ul>
+    </section>
+    <section id="sec-11" class="card">
+      <h2>11. 알려진 한계</h2>
+<div class="table-wrap"><table><thead><tr><th>한계</th><th>설명</th></tr></thead><tbody><tr><td>한국·일본 밖의 매장은 검색할 수 없음</td><td>PRD 7.6에는 수동 핀으로 기록할 수 있게 한다고 적었지만, 지금 앱은 한국·일본만 고를 수 있음 (12.5)</td></tr><tr><td>인터넷이 없으면 기록을 저장할 수 없음</td><td>쓰던 내용은 기기에 남지만, 연결된 뒤 직접 저장해야 함</td></tr><tr><td>카카오맵 바탕색을 바꿀 수 없음</td><td>테마와 다크 모드에서도 한국 탭은 밝은 지도로 보임</td></tr><tr><td>무료 요금제 한도</td><td>파일 1GB와 전송량 월 5GB를 여행 수첩과 나눠 씀. 자동 백업이 없고, 1주일 동안 쓰지 않으면 멈춤</td></tr><tr><td>ZIP 백업은 4GB까지</td><td>ZIP64 형식을 쓰지 않음</td></tr><tr><td>AI 결과가 틀릴 수 있음</td><td>추천은 지도 검색으로, 라벨은 사용자가 확인. 웹 검색 기능은 OpenRouter의 베타 기능</td></tr><tr><td>현재 위치 기능의 작은 불편 3가지</td><td>로그인 직후 지도가 최대 5초 늦게 열릴 수 있음, 위치 창에 답하지 않으면 "확인 중…"이 계속됨, 저장소를 막은 브라우저에서도 "켰어요"로 보임</td></tr></tbody></table></div>
+    </section>
+    <section id="sec-12" class="card">
+      <h2>12. 향후 개선 아이디어 / 업데이트 계획</h2>
+<p>2026-12-27에 앱 코드, 여행 수첩의 DB 구조, 외부 서비스의 공식 문서를 조사해 정리했습니다. 정해 둔 항목 4가지는 12.3~12.6에, 새로 제안하는 항목은 12.2와 12.7에 있습니다. 조사에 쓴 문서는 12.9에 모았습니다.</p>
+<h3>12.1 한눈에 보기</h3>
+<div class="table-wrap"><table><thead><tr><th>버전</th><th>항목</th><th>구분</th><th>크기</th><th>DB 변경</th></tr></thead><tbody><tr><td>v0.5</td><td>배포 전 다듬기 (12.2)</td><td>제안</td><td>작음</td><td>없음</td></tr><tr><td>v0.6</td><td>여행 수첩과 연결 1단계 (12.3)</td><td>정해 둠</td><td>중간</td><td>없음</td></tr><tr><td>v0.6</td><td>일본 매장의 한국어 별칭 제안 (12.4)</td><td>정해 둠</td><td>작음</td><td>없음</td></tr><tr><td>v0.7</td><td>한국·일본 밖의 매장 (12.5)</td><td>정해 둠</td><td>큼</td><td>소수 가격만</td></tr><tr><td>v0.8</td><td>다크 모드 (12.6)</td><td>정해 둠</td><td>큼</td><td>없음</td></tr><tr><td>그 뒤</td><td>더 해 볼 만한 것 (12.7)</td><td>제안</td><td>다름</td><td>다름</td></tr></tbody></table></div>
+<p>버전 번호는 순서를 나타내는 안입니다. 크기는 고칠 파일 수와 다시 확인할 화면 수로 정했습니다. 작음은 파일 몇 개, 중간은 새 화면이나 새 데이터 읽기가 있는 일, 큼은 앱 전체를 다시 확인해야 하는 일입니다.</p>
+<p>순서를 이렇게 잡은 이유는 다음과 같습니다.</p>
+<ul><li>여행 수첩 연결과 별칭 제안은 DB를 바꾸지 않으면서 일본 여행에서 바로 쓸모가 있습니다.</li><li>한국·일본 밖의 매장은 그 나라에 갈 계획이 생기면 가장 먼저로 올립니다. 계획이 없으면 미뤄도 됩니다.</li><li>다크 모드는 편의 기능인데 모든 화면을 다시 확인해야 합니다. 화면이 더 늘기 전에 하거나, 어두운 킷사텐 테마로 충분하면 하지 않아도 됩니다.</li></ul>
+<h3>12.2 v0.5 배포 전 다듬기 (제안)</h3>
+<p>새 기능이 아니라 이번 조사에서 찾은 정리할 것들입니다.</p>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>지금</th><th>할 일</th></tr></thead><tbody><tr><td>쓰지 않는 원본 그림</td><td><code>public</code>의 PNG 5개(약 10.8MB)가 배포에 함께 올라감</td><td><code>design/</code>으로 옮김. 앱은 WebP만 쓰므로 화면은 그대로</td></tr><tr><td>구글 무료 한도 표기</td><td>PRD 7.1은 장소 검색도 월 1만 건 무료라고 적음</td><td>텍스트 검색·주변 검색(Pro 등급)은 월 5,000건으로 고침. 구글 콘솔의 일일 상한도 이 수에 맞춰 확인</td></tr><tr><td>PRD 변경 이력</td><td>v0.5(12-21)에서 멈춤</td><td>12-25~26에 더한 기능을 v0.6 이력으로 추가</td></tr><tr><td>공용 함수 권한</td><td><code>rls_auto_enable()</code>을 로그인 없이 부를 수 있다는 경고</td><td>여행 수첩에 영향이 없는지 확인한 뒤 실행 권한 회수</td></tr><tr><td>현재 위치의 작은 불편 3가지</td><td>11장 참고</td><td>기다리는 시간 줄이기, 답이 없을 때 안내, 저장되지 않았을 때 알림</td></tr><tr><td>실제 기기 점검</td><td>9장의 "아직 확인하지 못한 것"</td><td>휴대폰에서 하나씩 해 보고 결과를 기록</td></tr><tr><td>성능 다시 재기</td><td>12-22 측정이 마지막</td><td>배포 주소로 <code>npm run perf</code> 실행</td></tr><tr><td>백업 알림</td><td>알림이 없어 백업을 잊기 쉬움. 무료 요금제에는 자동 백업도 없음</td><td>마지막 백업 날짜를 기억해 30일이 지나고 새 기록이 있으면 설정과 홈에 안내. 여행 수첩에 같은 기능이 있어 방식을 옮길 수 있음</td></tr></tbody></table></div>
+<p>백업 알림은 이 가운데 가장 먼저 하기를 권합니다. ZIP 백업을 만들어 두었어도 받지 않으면 사진을 지킬 수 없기 때문입니다. 날짜를 기기에만 두면 DB를 바꾸지 않아도 되고, 여러 기기에서 함께 보려면 <code>cn_settings</code>에 열 하나가 필요합니다.</p>
+<h3>12.3 여행 수첩과 연결 (Q3)</h3>
+<p><strong>하고 싶은 것</strong>: "교토 여행" 기록에서 그때 마신 커피를 보고, 커피 기록에서 어느 여행이었는지 봅니다.</p>
+<p><strong>조사 결과</strong></p>
+<ul><li>두 앱은 같은 Supabase 프로젝트와 같은 계정을 씁니다. 그래서 새 서버나 연동 키 없이 커피 노트에서 내 여행을 읽을 수 있습니다. 여행 수첩의 보안 정책도 내 행만 보여 줍니다.</li><li>여행(<code>tn_trips</code>)에는 시작일과 종료일이, 커피 방문(<code>cn_visits</code>)에는 방문일이 있습니다. 날짜가 여행 기간 안에 들면 이을 수 있어 새 열이 필요 없습니다.</li><li>날짜만 맞추면 틀릴 수 있습니다. 여행 기간이 겹치거나, 출발하는 날 집 근처 카페에 들를 수 있기 때문입니다. 여행의 통화(<code>currency_code</code>)와 매장의 나라를 함께 보면 많이 걸러집니다.</li><li>여행 수첩에는 날짜별 화면(<code>/trips/:id/days/:date</code>)이 있고, 커피 노트의 전체 기록은 기간 필터(<code>from</code>, <code>to</code>)를 주소로 받습니다. 서로 링크를 거는 데 필요한 주소가 이미 있습니다.</li><li>두 앱은 주소가 달라 로그인 상태를 나누지 않습니다. 처음 넘어갈 때 한 번 더 로그인해야 합니다.</li></ul>
+<p><strong>단계</strong></p>
+<div class="table-wrap"><table><thead><tr><th>단계</th><th>내용</th><th>고칠 곳</th></tr></thead><tbody><tr><td>1</td><td>커피 노트에서 여행을 읽기만 함. 한 잔 상세에 "교토 여행 2일째", 전체 기록에 여행 필터, 여행별 커피 모아 보기</td><td>새 폴더 <code>src/features/trip/</code>, <code>records/filter.ts</code>, <code>DrinkPage.tsx</code></td></tr><tr><td>2</td><td>여행 수첩의 날짜별 화면에 "이날 마신 커피" 링크</td><td>여행 수첩 저장소. <code>/records?from=날짜&amp;to=날짜</code>로 연결</td></tr><tr><td>3</td><td>원할 때만 커피값을 여행 경비로, 카페를 여행 장소로 보내기</td><td><code>tn_expenses</code>, <code>tn_places</code>에 쓰기</td></tr></tbody></table></div>
+<p><strong>주의할 점</strong></p>
+<ul><li>지금까지 "<code>tn_</code> 표는 건드리지 않는다"는 규칙을 지켜 왔습니다. 1단계는 읽기만 하므로 데이터를 바꾸지 않지만, 규칙을 "읽기는 괜찮다"로 고칠지 먼저 정해야 합니다.</li><li>두 앱의 표를 외래 키로 묶지 않기를 권합니다. 한쪽에서 여행을 지울 때 다른 앱의 기록까지 영향을 받지 않게 하기 위해서입니다.</li><li>여행 수첩의 표 구조가 바뀌면 커피 노트가 깨질 수 있습니다. 여행을 읽지 못하면 커피 기록은 그대로 보이고 여행 표시만 빠지게 만듭니다.</li><li>3단계는 같은 커피값이 두 번 들어갈 수 있으니, 보낸 표시를 남기고 사용자가 누를 때만 보냅니다.</li></ul>
+<p><strong>다 됐다고 볼 기준</strong>: 여행 기간의 커피만 묶임. 겹치는 여행이 있으면 직접 고를 수 있음. 여행 데이터를 읽지 못해도 커피 노트의 모든 화면이 열림. <code>tn_</code> 표의 행이 바뀌지 않음(1·2단계).</p>
+<h3>12.4 일본 매장의 한국어 별칭 제안 (Q6)</h3>
+<p><strong>하고 싶은 것</strong>: 「喫茶ソワレ」를 고르면 별칭 칸에 "킷사 소와레"가 미리 들어가, 확인만 하고 저장합니다. 지금은 직접 적습니다.</p>
+<p><strong>방법 비교</strong></p>
+<div class="table-wrap"><table><thead><tr><th>방법</th><th>좋은 점</th><th>문제</th><th>판단</th></tr></thead><tbody><tr><td>구글에 한국어 이름 묻기 (<code>languageCode=ko</code>)</td><td>실제로 쓰는 한국어 이름을 받을 수 있음. 키를 새로 만들지 않음</td><td>한국어 이름이 없으면 가장 가까운 다른 언어로 옴</td><td><strong>먼저 시도</strong></td></tr><tr><td>가나를 한글로 옮기는 표를 앱에 넣기</td><td>무료이고 인터넷이 없어도 됨</td><td>한자는 읽을 수 없음 (喫茶, 珈琲 등)</td><td>구글 결과가 없을 때 보조</td></tr><tr><td>AI에게 묻기 (OpenRouter)</td><td>한자도 읽음</td><td>키를 넣은 탭에서만 되고 비용이 듦. 구글에서 받은 이름을 다른 회사로 보내게 됨</td><td>하지 않음</td></tr></tbody></table></div>
+<p><strong>구현 방법</strong></p>
+<ol><li>매장을 고르면 장소 ID로 구글에 한 번 더 물어 한국어 이름(<code>displayName</code>)만 받습니다.</li><li>답에는 이름과 함께 그 이름의 언어가 옵니다. 한국어일 때만 별칭 칸에 채웁니다.</li><li>사용자가 고치거나 지울 수 있고, 저장을 눌러야 남습니다.</li></ol>
+<p>고칠 곳은 <code>cn-place-search</code>의 새 요청 하나와 매장 확인 화면(<code>CafePicker.tsx</code>), 매장 이름 고치기(<code>CafePage.tsx</code>)입니다.</p>
+<p><strong>주의할 점</strong></p>
+<ul><li>이름을 받는 요청은 Place Details Pro 등급입니다. 월 5,000건까지 무료이고 그 뒤에는 1,000건에 17달러입니다. 매장을 고를 때 한 번만 부르므로 혼자 쓰면 무료 안에 들어옵니다.</li><li>구글은 매장 이름을 복사해 저장하지 말라고 안내합니다. 지금 앱은 일본 매장 이름을 "내가 확인하고 고친 값"으로 저장하기로 정했습니다. 별칭에도 같은 방식을 쓸지 만들기 전에 약관을 다시 읽고 정합니다. 어렵다면 채우지 않고 참고로만 보여 줍니다.</li><li>일본 카페에 한국어 이름이 얼마나 있는지는 문서로 알 수 없습니다. 자주 가는 매장 20곳으로 먼저 시험해 보고, 절반도 나오지 않으면 가나 변환을 먼저 넣습니다.</li></ul>
+<p><strong>다 됐다고 볼 기준</strong>: 한국어 이름이 있는 매장은 별칭이 채워짐. 다른 언어로 온 이름은 넣지 않음. 이미 적은 별칭은 바꾸지 않음. 구글 요청이 실패해도 저장할 수 있음.</p>
+<h3>12.5 한국·일본 밖의 매장 (PRD 7.6)</h3>
+<p><strong>하고 싶은 것</strong>: 대만이나 홍콩에서 마신 커피도 검색해서 기록합니다. 세계 전체보다 대만과 홍콩을 먼저 열기를 권합니다.</p>
+<p><strong>지금 막혀 있는 곳</strong></p>
+<p>나라 값(<code>KR</code>, <code>JP</code>)을 직접 다루는 파일이 앱에 38개, Edge Function에 1개 있습니다. DB는 두 글자 나라 코드와 세 글자 통화 코드를 받게 되어 있어 대부분 그대로 쓸 수 있습니다.</p>
+<div class="table-wrap"><table><thead><tr><th>영역</th><th>지금</th><th>바꿀 것</th></tr></thead><tbody><tr><td>장소 검색 (<code>cn-place-search</code>)</td><td>한국·일본이 아니면 거절. 검색 범위, 언어, 결과 거르기가 일본으로 고정</td><td>나라별 표(범위, 언어, 나라 코드)로 바꿈. 대만은 <code>zh-TW</code>, 홍콩은 <code>zh-HK</code></td></tr><tr><td>나라 구분 (<code>photoPlace.ts</code>의 <code>countryAt</code>)</td><td>좌표를 한국·일본으로만 나눔</td><td>대만과 홍콩 추가. 홍콩은 선전과 붙어 있어 사각형으로 나누면 틀릴 수 있으니, 사용자가 바꿀 수 있게 둠</td></tr><tr><td>통화 (<code>options.ts</code>의 <code>currencyFor</code>)</td><td>일본이 아니면 모두 원으로 봄</td><td>나라별 통화 표. 대만 달러(TWD), 홍콩 달러(HKD)</td></tr><tr><td>가격 칸</td><td>정수만 저장</td><td>홍콩은 48.5달러 같은 값이 있어 <code>price</code>를 소수로 바꾸는 마이그레이션 필요. 정수로 반올림해 적는다면 필요 없음</td></tr><tr><td>통계·결산·산 원두</td><td>원과 엔 두 칸으로 고정</td><td>기록에 있는 통화만큼 칸을 만듦</td></tr><tr><td>지도 탭</td><td>한국·일본·전체</td><td>새 탭을 만들지 않고 전체 탭(구글 지도)에 표시. 탭 이름 저장 규칙도 그대로 둠</td></tr><tr><td>가 보고 싶은 카페의 지역 탭</td><td>두 나라의 지역이 고정</td><td>다른 나라는 도시 이름으로 저절로 묶음</td></tr><tr><td>색과 이름표</td><td>한국·일본 색 두 가지</td><td>세 번째 "그 밖의 나라" 색을 테마마다 하나씩 추가</td></tr><tr><td>글꼴</td><td>한국어·일본어 글꼴만</td><td>한자 모양이 일본식으로 보일 수 있어 매장 이름에 언어 표시(<code>lang</code>)를 붙이고 기기 글꼴로 대신함</td></tr><tr><td>배지·추천·한국어 별칭</td><td>한국·일본 기준</td><td>배지는 그대로 두고, 카페 추천에 나라 추가</td></tr></tbody></table></div>
+<p><strong>단계</strong></p>
+<ol><li><strong>준비</strong>: 나라 정보를 한 파일에 모읍니다(이름, 통화, 언어, 검색 범위, 지도, 색). 이때는 화면이 바뀌지 않아야 하므로 지금 테스트가 모두 그대로 통과하는지로 확인합니다.</li><li><strong>직접 위치 지정</strong>: 다른 나라도 구글 지도에서 핀을 놓고 이름을 적어 기록할 수 있게 합니다. 검색 없이도 PRD 7.6의 약속은 지킬 수 있습니다.</li><li><strong>검색</strong>: 대만과 홍콩의 구글 검색을 엽니다.</li><li><strong>통화와 통계</strong>: 나라별 지출을 따로 보여 줍니다.</li></ol>
+<p><strong>주의할 점</strong></p>
+<ul><li>구글 매장의 저장 규칙(장소 ID, 좌표 30일, 카카오맵에 그리지 않음)은 모든 나라에 똑같이 적용합니다.</li><li>백업 파일에 새 나라와 통화가 들어가므로, 예전 백업도 불러올 수 있는지 함께 확인합니다.</li><li>검색 요금은 일본과 같은 한도(Pro 월 5,000건)를 나눠 씁니다.</li></ul>
+<p><strong>다 됐다고 볼 기준</strong>: 타이베이 카페를 검색해 기록하고, 전체 탭과 통계에 대만 달러로 나옴. 한국·일본 기록의 화면은 전과 같음. 예전 백업을 불러올 수 있음.</p>
+<h3>12.6 다크 모드 (B-06)</h3>
+<p><strong>하고 싶은 것</strong>: 휴대폰이 어두운 화면일 때 로스터리 크래프트와 브루 랩 노트도 어둡게 보입니다. 킷사텐 패스포트는 원래 어두워 그대로 둡니다.</p>
+<p><strong>조사 결과</strong></p>
+<ul><li>화면 색은 대부분 테마 파일의 토큰(<code>--cn-bg</code> 등)에서 옵니다. 테마 파일에 어두운 값을 더하면 많은 화면이 함께 바뀝니다.</li><li>토큰을 쓰지 않고 색을 직접 적은 파일이 14개 있습니다. 용어 사전, 향미 색, 칩, 지도 핀, 로그인 화면이 대표적이며 하나씩 정해야 합니다.</li><li>CSS의 <code>light-dark()</code> 함수는 주요 브라우저가 모두 지원하고, 2026년에 "널리 쓸 수 있음" 단계가 되었습니다. 한 줄에 밝은 값과 어두운 값을 함께 적을 수 있어 빠뜨린 색을 찾기 쉽습니다.</li><li>구글 지도는 지도 ID 하나에 밝은 스타일과 어두운 스타일을 하나씩 붙일 수 있어, 지금 쓰는 지도 ID 3개를 그대로 씁니다. 다만 지도를 만들 때만 색을 정할 수 있어, 화면이 어두워지면 지도를 다시 만들어야 합니다.</li><li><strong>카카오맵은 다크 모드를 지원하지 않습니다.</strong> 앱용 SDK에 대해 카카오가 2026년 9월에 지원하지 않는다고 답했고, 웹 지도에 CSS로 색을 뒤집는 방법도 2026년 11월에 권장하지 않는다고 답했습니다. 한국 탭은 밝은 지도를 그대로 두고 테두리와 카드만 어둡게 합니다.</li></ul>
+<p><strong>색 후보</strong></p>
+<p>만들기 전에 가늠해 보려고 색 후보의 대비를 계산했습니다. 세 숫자는 차례로 바탕, 카드, 안쪽 카드 위의 대비입니다. 글자는 4.5 이상, 입력칸 테두리 같은 요소는 3 이상이어야 합니다.</p>
+<div class="table-wrap"><table><thead><tr><th>쓰임</th><th>로스터리 크래프트</th><th>대비</th><th>브루 랩 노트</th><th>대비</th></tr></thead><tbody><tr><td>바탕 / 카드 / 안쪽 카드</td><td><code>#1c1410</code> / <code>#2a1f18</code> / <code>#35281f</code></td><td>-</td><td><code>#121a24</code> / <code>#1a2532</code> / <code>#223042</code></td><td>-</td></tr><tr><td>글자</td><td><code>#f3e6cf</code></td><td>14.7 / 13.0 / 11.6</td><td><code>#e8edf5</code></td><td>14.9 / 13.2 / 11.4</td></tr><tr><td>흐린 글자</td><td><code>#cbb799</code></td><td>9.3 / 8.2 / 7.3</td><td><code>#aab7c6</code></td><td>8.6 / 7.6 / 6.6</td></tr><tr><td>강조 글자</td><td><code>#f0b184</code></td><td>9.8 / 8.7 / 7.7</td><td><code>#9fb6f5</code></td><td>8.7 / 7.7 / 6.7</td></tr><tr><td>한국 색</td><td><code>#ee9468</code></td><td>7.8 / 6.9 / 6.2</td><td><code>#9fb6f5</code></td><td>8.7 / 7.7 / 6.7</td></tr><tr><td>일본 색</td><td><code>#8fbf9b</code></td><td>8.7 / 7.7 / 6.8</td><td><code>#eeb365</code></td><td>9.4 / 8.3 / 7.2</td></tr><tr><td>테두리</td><td><code>#8c745c</code></td><td>4.1 / 3.7 / 3.2</td><td><code>#6f8196</code></td><td>4.4 / 3.9 / 3.4</td></tr></tbody></table></div>
+<p>모두 기준을 넘습니다. 숫자만 확인한 후보이므로 실제 화면에서 보고 조정해야 합니다.</p>
+<p><strong>구현 방법</strong></p>
+<ol><li>테마 파일 두 개에 어두운 값을 더하고 <code>color-scheme</code>을 켭니다.</li><li>색을 직접 적은 14개 파일을 토큰으로 바꾸거나 어두운 값을 정합니다.</li><li>그림을 정리합니다. 홈 그림(<code>hero-roastery.webp</code>, <code>hero-lab.webp</code>)과 로그인 배경은 밝은 종이 그림이라 어두운 화면용 그림을 따로 만들거나 어둡게 눌러 보여 줍니다.</li><li>구글 지도에 어두운 스타일을 붙이고, 화면이 바뀌면 지도를 다시 만듭니다.</li><li>휴대폰 상태 막대 색(<code>theme-color</code>)을 화면에 맞춥니다.</li><li>공유 카드는 밝은 색으로 고정합니다. 받는 사람에게 늘 같은 모양으로 보이게 하기 위해서입니다.</li><li>접근성 화면 테스트(<code>m5-sweep.spec.ts</code>)에 두 테마의 어두운 화면을 더합니다. 지금 세 벌인 확인이 다섯 벌이 되어 테스트 시간이 늘어납니다.</li></ol>
+<p><strong>정할 것</strong>: 시스템 설정만 따를지, 설정에 "자동 / 밝게 / 어둡게"를 둘지 정합니다. PRD는 시스템 설정을 따른다고 적었습니다. 먼저 자동만 만들고, 불편하면 선택을 더하기를 권합니다. 기기마다 다르게 쓰기 쉬운 값이라 선택은 DB가 아니라 기기에 저장하는 편이 맞습니다.</p>
+<p><strong>다 됐다고 볼 기준</strong>: 두 테마의 모든 화면이 어두운 상태에서 대비 검사를 통과. 앱을 열 때 밝은 화면이 번쩍이지 않음. 밝은 화면은 지금과 똑같음.</p>
+<h3>12.7 더 해 볼 만한 것 (제안)</h3>
+<p>사용 흐름을 따라가며 새로 제안하는 항목입니다. 아직 만들기로 정한 것은 아닙니다.</p>
+<p><strong>다음에 하면 좋을 것</strong></p>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>왜</th><th>어떻게</th><th>조사한 점</th></tr></thead><tbody><tr><td>인터넷 없이 빠른 기록 저장</td><td>지하 카페나 로밍이 약한 여행지에서 저장이 막힘</td><td>저장을 누르면 기기에 모아 두고, 앱을 다시 열거나 연결되면 올림. 임시 저장(IndexedDB)을 넓혀 씀</td><td>앱을 닫아도 올려 주는 기능(Background Sync)은 아이폰 Safari가 지원하지 않음. 그래서 "앱을 열 때 올리기"로 만들어야 함. 매장 검색도 인터넷이 필요해 저장한 매장만 고를 수 있음</td></tr><tr><td>산 원두의 마시기 좋은 때</td><td>로스팅 날짜를 적어 두고도 쓰는 곳이 없음</td><td>산 원두 목록에 "로스팅 12일째", "지금이 좋을 때" 표시</td><td>로스터리 안내를 보면 필터는 4~7일, 에스프레소는 5~7일 이상 쉰 뒤, 대체로 2~4주 안을 권함. 원두마다 다르므로 단정하지 않고 참고로 표시</td></tr><tr><td>내 취향으로 카페 추천</td><td>추천의 취향을 매번 직접 고름</td><td>취향 프로필(좋아하는 산지·향미)을 추천 프롬프트에 넣는 버튼</td><td>취향 프로필은 4점 이상인 잔이 3잔 이상일 때 나옴. 내 기록 일부가 AI로 가므로 보낼 내용을 먼저 보여 줌</td></tr><tr><td>새 버전 알림</td><td>설치한 앱은 언제 새 버전이 되는지 알기 어려움</td><td>새 버전을 받으면 "새 버전이 있어요" 띠와 새로 고침 버튼</td><td>지금은 새 서비스 워커가 바로 적용됨. 쓰던 기록이 있을 때 저절로 새로 고치지 않게 함</td></tr></tbody></table></div>
+<p><strong>여유 있으면</strong></p>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>조사한 점</th></tr></thead><tbody><tr><td>원으로 환산한 지출 합계</td><td>원과 엔을 따로 보여 주되 "원으로 약 얼마"를 덧붙임</td><td>Frankfurter는 키 없이 지난 날짜의 환율을 주고, 새 주소(v2)는 원·엔·대만 달러·홍콩 달러를 모두 지원함. 여행 수첩이 쓰는 환율 주소는 오늘 환율만 줌</td></tr><tr><td>작년 오늘</td><td>1년 전 이날 마신 커피를 홈에 한 장</td><td>기록이 1년 쌓인 2027년 12월부터 쓸모가 있음</td></tr><tr><td>AI 답 양식 강제</td><td>추천과 라벨 읽기의 답을 정해진 양식으로만 받기</td><td>OpenRouter가 JSON 양식 지정을 지원하지만, 지키는 정도는 모델 제공사마다 다름. 지금의 답 검사는 그대로 두어야 함</td></tr><tr><td>사진 저장 공간 보기</td><td>설정에 지금까지 쓴 사진 용량 표시</td><td>무료 1GB를 여행 수첩과 나눠 씀. 한 장 500KB로 치면 약 2,000장이고, 썸네일을 더하면 이보다 적음</td></tr></tbody></table></div>
+<p><strong>아이디어</strong></p>
+<div class="table-wrap"><table><thead><tr><th>항목</th><th>내용</th><th>걸리는 점</th></tr></thead><tbody><tr><td>사진 앱에서 바로 기록 시작</td><td>휴대폰 사진의 "공유"에서 커피 노트를 골라 빠른 기록 열기</td><td>안드로이드 Chrome은 되지만 아이폰은 지원하지 않음</td></tr><tr><td>기록 많아졌을 때 대비</td><td>통계와 검색을 서버에서 계산</td><td>지금은 1,000건씩 나눠 받아 충분함. 느려지면 시작</td></tr><tr><td>영어 화면</td><td>외국 친구에게 보여 줄 때</td><td>화면 문구가 코드 안에 흩어져 있어 큰 일. 혼자 쓰는 앱이라 우선순위가 낮음</td></tr></tbody></table></div>
+<h3>12.8 만들기 전에 정할 것</h3>
+<div class="table-wrap"><table><thead><tr><th>번호</th><th>정할 것</th><th>권하는 답</th></tr></thead><tbody><tr><td>1</td><td>커피 노트가 여행 수첩의 여행을 읽어도 되는가</td><td>읽기만 허용. 쓰기는 3단계에서 다시 정함</td></tr><tr><td>2</td><td>구글이 준 한국어 이름을 별칭 칸에 채워도 되는가</td><td>약관을 다시 확인한 뒤, 사용자가 확인하고 저장하는 방식으로</td></tr><tr><td>3</td><td>다음에 갈 나라는 어디인가</td><td>정해지면 그 나라부터. 없으면 12.5는 미룸</td></tr><tr><td>4</td><td>홍콩 가격의 소수를 적을 것인가</td><td>반올림으로 시작하면 DB를 바꾸지 않아도 됨</td></tr><tr><td>5</td><td>다크 모드에 직접 고르는 설정을 둘 것인가</td><td>자동만 먼저</td></tr><tr><td>6</td><td>백업 알림 날짜를 기기에 둘지 계정에 둘지</td><td>기기에 두고 시작</td></tr></tbody></table></div>
+<h3>12.9 조사에 쓴 문서</h3>
+<p>2026-12-27에 확인했습니다. 요금과 정책은 바뀔 수 있으니 만들기 직전에 다시 확인합니다.</p>
+<div class="table-wrap"><table><thead><tr><th>주제</th><th>확인한 내용</th><th>문서</th></tr></thead><tbody><tr><td>구글 요금</td><td>텍스트 검색·주변 검색·장소 상세 Pro는 월 5,000건, 지도 표시·장소 상세 Essentials는 월 10,000건 무료</td><td><code>developers.google.com/maps/billing-and-pricing/pricing</code></td></tr><tr><td>구글 데이터 저장</td><td>장소 ID는 계속, 좌표는 30일. 이름·주소는 복사해 저장하지 않음</td><td><code>developers.google.com/maps/documentation/places/web-service/policies</code></td></tr><tr><td>구글 검색 언어</td><td>고른 언어의 이름이 없으면 가장 가까운 것을 줌</td><td><code>developers.google.com/maps/documentation/places/web-service/text-search</code></td></tr><tr><td>구글 지도의 어두운 화면</td><td>지도를 만들 때만 정할 수 있음</td><td><code>developers.google.com/maps/documentation/javascript/mapcolorscheme</code></td></tr><tr><td>구글 지도 ID</td><td>밝은 스타일과 어두운 스타일을 하나씩 붙일 수 있음</td><td><code>developers.google.com/maps/documentation/javascript/cloud-customization/map-styles</code></td></tr><tr><td>카카오맵 다크 모드</td><td>앱용 SDK에서 지원하지 않음 (2026-09-21 답변)</td><td><code>devtalk.kakao.com/t/sdk-v2-mapstyle/151789</code></td></tr><tr><td>카카오맵 색 뒤집기</td><td>권장하지 않음 (2026-11-05 답변)</td><td><code>devtalk.kakao.com/t/js-api-css/152592</code></td></tr><tr><td><code>light-dark()</code></td><td>널리 쓸 수 있음(Baseline Widely available)</td><td><code>developer.mozilla.org/en-US/docs/Web/CSS/color_value/light-dark</code></td></tr><tr><td>글자 대비 기준</td><td>보통 글자 4.5:1, 큰 글자 3:1</td><td><code>www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html</code></td></tr><tr><td>아이폰의 앱 기능</td><td>Background Sync와 공유 대상 등록을 지원하지 않음</td><td><code>github.com/mdn/browser-compat-data</code></td></tr><tr><td>Supabase 요금</td><td>무료: DB 500MB, 파일 1GB, 전송 5GB, 자동 백업 없음, 1주일 미사용 시 중지</td><td><code>supabase.com/pricing</code></td></tr><tr><td>비밀번호 유출 차단</td><td>Pro 요금제부터</td><td><code>supabase.com/docs/guides/auth/password-security</code></td></tr><tr><td>환율</td><td>키 없음, 지난 날짜 조회 가능. 대만 달러는 v2에만 있음</td><td><code>frankfurter.dev</code></td></tr><tr><td>AI 답 양식</td><td>제공사마다 지키는 정도가 다름</td><td><code>openrouter.ai/docs/guides/features/structured-outputs</code></td></tr><tr><td>AI 웹 검색</td><td>아직 베타</td><td><code>openrouter.ai/docs/guides/features/server-tools/web-search</code></td></tr><tr><td>원두 마시기 좋은 때</td><td>필터 4~7일, 대체로 2~4주 안</td><td><code>www.seattlecoffeegear.com/blogs/learning-center/coffee-freshness-roast-dates-degassing</code></td></tr><tr><td>에스프레소 원두 쉬는 기간</td><td>최소 5일쯤, 7~11일에 더 안정됨</td><td><code>clivecoffee.com/blogs/learn/is-your-coffee-too-fresh</code></td></tr></tbody></table></div>
+<p>구글이 한국어·번체 중국어를 지원한다는 것은 도움말의 요약으로만 확인했고, 원두 관련 두 문서는 검색 결과의 요약으로 확인했습니다. 대만·홍콩 매장이 실제로 어떻게 검색되는지와 일본 매장의 한국어 이름이 얼마나 있는지는 구글에 직접 물어보지 않았습니다. 만들기 시작할 때 시험 요청으로 먼저 확인합니다.</p>
+    </section>
+    <p class="foot">커피 노트 · 개발 보고서 v1</p>
+  </main>
+</div>
+<script>
+  const sidebar = document.getElementById('sidebar');
+  const toggle = document.getElementById('navToggle');
+  const links = document.querySelectorAll('nav.sidebar a');
+  const sections = [...links].map(a => document.querySelector(a.getAttribute('href')));
+  const setActive = (id) => links.forEach(a => {
+    const on = a.getAttribute('href') === '#' + id;
+    a.classList.toggle('active', on);
+    if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+  });
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => { if (entry.isIntersecting) setActive(entry.target.id); });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+  sections.forEach((el) => el && observer.observe(el));
+  // 모바일: 목차 접기·펼치기, 항목을 누르면 접는다
+  toggle.addEventListener('click', () => {
+    const open = sidebar.classList.toggle('open');
+    toggle.setAttribute('aria-expanded', String(open));
+  });
+  links.forEach(a => a.addEventListener('click', () => {
+    setActive(a.getAttribute('href').slice(1));
+    sidebar.classList.remove('open');
+    toggle.setAttribute('aria-expanded', 'false');
+  }));
+  if (sections[0]) setActive(sections[0].id);
+</script>
+</body>
+</html>
